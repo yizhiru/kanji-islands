@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Download, Upload, X } from 'lucide-react';
-import { n2Book as n2 } from '../core/n2';
+import { n2Book as n2, shikkenBooks, shikkenLevels } from '../core/shikken';
 import { useNotebookPracticeBook } from '../core/notebook';
 import {
   deletePracticeBook,
@@ -22,7 +22,7 @@ const groupKey = (id: string) => `kanji-islands.practice-group.${id}`;
 
 // Imported rows are immutable. Shikken's ranks can change between editions.
 function cardKey(book: PracticeBook, card: PracticeCard, row: number) {
-  return book.id === n2.id ? JSON.stringify([card.word, card.reading]) : String(row);
+  return shikkenLevels.has(book.id) ? JSON.stringify([card.word, card.reading]) : String(row);
 }
 
 function lastGroup(book: PracticeBook) {
@@ -60,14 +60,15 @@ export default function PracticeLibrary({
   const [books, setBooks] = useState<PracticeBook[]>([]);
   const [removals, setRemovals] = useState(new Map<string, Set<string>>());
   const notebook = useNotebookPracticeBook(words, vocab);
-  const choices = [notebook, n2, ...books];
+  const choices = [notebook, ...shikkenBooks, ...books];
   const [selected, setSelected] = useState(words.size ? notebook.id : n2.id);
   const book = choices.find((item) => item.id === selected) ?? n2;
   const personal = book.id === notebook.id;
+  const shikkenLevel = shikkenLevels.get(book.id);
   const [group, setGroup] = useState(() => (personal ? 0 : lastGroup(n2)));
   const catalog = useMemo(() => {
     const result = new Map<string, { groups: PracticeCard[][]; count: number }>();
-    for (const source of [n2, ...books]) {
+    for (const source of [...shikkenBooks, ...books]) {
       const excluded = removals.get(source.id);
       const groups: PracticeCard[][] = [];
       let count = 0;
@@ -241,14 +242,14 @@ export default function PracticeLibrary({
           ))}
         </select>
       </label>
-      {book.id === n2.id && (
+      {shikkenLevel && (
         <p className="library-note">
           <a
-            href="https://shikken.app/en/jlpt-n2-vocabulary-list/"
+            href={`https://shikken.app/en/jlpt-${shikkenLevel.toLowerCase()}-vocabulary-list/`}
             target="_blank"
             rel="noreferrer"
           >
-            Shikken N2 词表
+            Shikken {shikkenLevel} 词表
           </a>{' '}
           按词频排列。词形、读音和英文释义来自 EDRDG / JMdict，采用 CC BY-SA 4.0 许可。
         </p>
@@ -332,7 +333,7 @@ export default function PracticeLibrary({
           >
             <Download size={15} /> 下载示例
           </a>
-          {!personal && book.id !== n2.id && !confirmDelete && (
+          {!personal && !shikkenLevel && !confirmDelete && (
             <button className="text-button" disabled={busy} onClick={() => setConfirmDelete(true)}>
               删除此词本
             </button>
@@ -365,6 +366,7 @@ export default function PracticeLibrary({
           title={book.name}
           group={personal ? undefined : group + 1}
           cards={cards}
+          matchEnglishSense={Boolean(shikkenLevel)}
           onSetRemoved={changeCardRemoval}
           vocab={vocab}
           speech={speech}

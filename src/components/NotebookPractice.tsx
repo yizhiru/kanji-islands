@@ -34,6 +34,7 @@ function shuffled(cards: readonly PracticeCard[]) {
 
 interface Props {
   cards: readonly PracticeCard[];
+  matchEnglishSense?: boolean;
   title: string;
   returnLabel?: string;
   group?: number;
@@ -48,6 +49,7 @@ interface Props {
 
 export function NotebookPractice({
   cards,
+  matchEnglishSense,
   title,
   returnLabel = '返回词本选择',
   group,
@@ -61,6 +63,8 @@ export function NotebookPractice({
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const help = useRef<HTMLDialogElement>(null);
+  const wordButton = useRef<HTMLButtonElement>(null);
+  const exitButton = useRef<HTMLButtonElement>(null);
   // A round keeps its original order and length as familiar words are removed.
   const [deck, setDeck] = useState(() => shuffled(cards));
   const [index, setIndex] = useState(0);
@@ -69,7 +73,7 @@ export function NotebookPractice({
   const [removed, setRemoved] = useState<PracticeCard | null>(null);
   const [saving, setSaving] = useState(false);
   const card = deck[index];
-  const answer = card && practiceAnswer(card, vocab);
+  const answer = card && practiceAnswer(card, vocab, matchEnglishSense);
   const { stop } = speech;
   useEffect(() => {
     const element = dialog.current!;
@@ -79,6 +83,14 @@ export function NotebookPractice({
       element.close();
     };
   }, [stop]);
+
+  useEffect(() => {
+    const element = dialog.current;
+    // Removing a card can disable or unmount the button that held focus.
+    if (!saving && element?.open && !element.contains(document.activeElement)) {
+      (wordButton.current ?? exitButton.current)?.focus({ preventScroll: true });
+    }
+  }, [index, saving]);
 
   const moveTo = (position: number) => {
     stop();
@@ -158,6 +170,7 @@ export function NotebookPractice({
             </button>
             <button
               className="secondary-button"
+              ref={exitButton}
               aria-keyshortcuts={shortcuts.exit.key}
               onClick={onClose}
             >
@@ -178,6 +191,7 @@ export function NotebookPractice({
               <section className="practice-card" aria-label="当前单词">
                 <button
                   className="practice-word"
+                  ref={wordButton}
                   lang="ja"
                   aria-keyshortcuts={shortcuts.speak.key}
                   aria-label={`朗读${card.word}`}

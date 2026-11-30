@@ -1,6 +1,8 @@
 import { ArrowUpRight, BookOpen, Eye, EyeOff, GitBranch, Plus } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import type { Filter, Network } from '../core/types';
+import type { RelatedSort, VocabularyOrder } from '../core/vocabularyOrder';
+import { VocabularyOrderControl } from './VocabularyOrderControl';
 import { BATCH_SIZE } from '../core/network';
 import { entriesFor, referencesFor, wordReferences, Vocabulary } from '../core/vocabulary';
 import { partsOfSpeech } from '../core/partsOfSpeech';
@@ -34,8 +36,10 @@ interface Props {
   speech: PronunciationController;
   notebook: ReadonlySet<string>;
   onToggleNotebook: (id: string) => void;
-  relatedSort: 'default' | 'notebook';
-  onRelatedSort: (sort: 'default' | 'notebook') => void;
+  relatedSort: RelatedSort;
+  onRelatedSort: (sort: RelatedSort) => void;
+  vocabularyOrder: VocabularyOrder;
+  onVocabularyOrder: (order: VocabularyOrder) => void;
   collapsed: boolean;
 }
 
@@ -51,6 +55,8 @@ export function WordDetails({
   onToggleNotebook,
   relatedSort,
   onRelatedSort,
+  vocabularyOrder,
+  onVocabularyOrder,
   collapsed,
 }: Props) {
   const [showMeaning, setShowMeaning] = useState(true);
@@ -69,7 +75,13 @@ export function WordDetails({
   }, [network.expansions]);
   const active = word.kanji.includes(chosenKanji) ? chosenKanji : word.kanji[0];
   const related = active
-    ? vocab.related(active, filter, word.id, relatedSort === 'notebook' ? notebook : undefined)
+    ? vocab.related(
+        active,
+        filter,
+        word.id,
+        relatedSort === 'notebook' ? notebook : undefined,
+        vocabularyOrder,
+      )
     : [];
   const relatedKey = (kanji: string) => JSON.stringify([filter.scope, kanji]);
   const relatedLimit = active ? (relatedPages[relatedKey(active)] ?? 12) : 12;
@@ -199,7 +211,7 @@ export function WordDetails({
         {word.kanji.length ? (
           <div className="kanji-choices">
             {word.kanji.map((k) => {
-              const count = vocab.related(k, filter, word.id).length;
+              const count = vocab.related(k, filter, word.id, undefined, vocabularyOrder).length;
               return (
                 <button
                   key={k}
@@ -314,12 +326,16 @@ export function WordDetails({
           <select
             aria-label="候选单词排序"
             value={relatedSort}
-            onChange={(event) => onRelatedSort(event.target.value as 'default' | 'notebook')}
+            onChange={(event) => onRelatedSort(event.target.value as RelatedSort)}
           >
-            <option value="default">N2 → 标日 → 其他</option>
+            <option value="default">默认顺序</option>
+            <option value="custom">自定义词库</option>
             <option value="notebook">生词优先</option>
           </select>
         </label>
+        {relatedSort === 'custom' && (
+          <VocabularyOrderControl order={vocabularyOrder} onChange={onVocabularyOrder} />
+        )}
         {word.kanji.length > 1 && (
           <div className="character-tabs" aria-label="查看其他汉字的候选">
             {word.kanji.map((k) => (

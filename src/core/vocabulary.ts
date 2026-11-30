@@ -1,5 +1,6 @@
 import { normalize, hiragana, wordId, kanjiOf } from './japaneseText';
-import { isN2Reading } from './n2';
+import { shikkenSources } from './shikken';
+import { DEFAULT_VOCABULARY_ORDER, type VocabularyOrder } from './vocabularyOrder';
 export { normalize, hiragana, wordId, kanjiOf } from './japaneseText';
 import type { Dataset, Entry, Filter, PackedDataset, LessonSource, Word } from './types';
 
@@ -42,10 +43,15 @@ function wordMatches(word: Word, filter: Filter) {
   return filter.scope === 'all' || !!word.lessonSources?.some((s) => sourceMatches(s, filter));
 }
 
-function studyRank(word: Word, entries: Entry[], filter: Filter) {
-  if (isN2Reading(word.text, entries)) return 0;
-  const sources = word.lessonSources?.filter((s) => sourceMatches(s, filter)) ?? [];
-  return sources.some((s) => s.level === '初级') ? 1 : sources.length ? 2 : 3;
+function studyRank(word: Word, entries: Entry[], filter: Filter, order: VocabularyOrder) {
+  const shikken = shikkenSources(word.id, entries);
+  const textbook = word.lessonSources?.filter((source) => sourceMatches(source, filter)) ?? [];
+  for (const [index, source] of order.entries()) {
+    if (source === '标日' && textbook.length)
+      return index * 2 + (textbook.some((item) => item.level === '初级') ? 0 : 1);
+    if (shikken.includes(source)) return index * 2;
+  }
+  return order.length * 2;
 }
 
 export function referencesFor(entries: Entry[], filter?: Filter): string {
@@ -87,6 +93,7 @@ export class Vocabulary {
   private searchable = new Map<string, string>();
   private scopes = new Map<string, Word[]>();
   private relations = new Map<string, Word[]>();
+  private relationOrder = '';
   private randomPools = new Map<string, Word[]>();
 
   constructor(readonly data: Dataset) {
@@ -161,7 +168,13 @@ export class Vocabulary {
     filter: Filter,
     exclude?: string,
     preferred?: ReadonlySet<string>,
+    order: VocabularyOrder = DEFAULT_VOCABULARY_ORDER,
   ): Word[] {
+    const rankKey = order.join(',');
+    if (rankKey !== this.relationOrder) {
+      this.relations.clear();
+      this.relationOrder = rankKey;
+    }
     const key = `${kanji}:${filter.scope}`;
     if (!this.relations.has(key))
       this.relations.set(
@@ -173,7 +186,7 @@ export class Vocabulary {
             const entries = entriesFor(word, filter);
             return {
               word,
-              studyRank: studyRank(word, entries, filter),
+              studyRank: studyRank(word, entries, filter, order),
               priority: entries.length ? Math.max(...entries.map((e) => e.priority ?? 0)) : 0,
             };
           })
@@ -193,7 +206,12 @@ export class Vocabulary {
       : words;
   }
 
-  search(query: string, filter: Filter, limit = 8): Word[] {
+  search(
+    query: string,
+    filter: Filter,
+    limit = 8,
+    order: VocabularyOrder = DEFAULT_VOCABULARY_ORDER,
+  ): Word[] {
     const q = hiragana(query).toLowerCase();
     if (!q) return [];
     const normalizedQuery = normalize(query);
@@ -222,7 +240,7 @@ export class Vocabulary {
                 : normalize(word.text).startsWith(normalizedQuery)
                   ? 2
                   : 3,
-          studyRank: studyRank(word, entries, filter),
+          studyRank: studyRank(word, entries, filter, order),
           priority: entries.length ? Math.max(...entries.map((e) => e.priority ?? 0)) : 0,
         };
       })

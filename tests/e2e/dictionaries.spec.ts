@@ -251,8 +251,8 @@ test('rejects broken packages without replacing the saved dictionary and escapes
 });
 
 test('describes both scopes and actual definition sources concisely', async ({ page }) => {
-  await page.getByRole('button', { name: '词库与来源', exact: true }).click();
-  const about = page.getByRole('dialog');
+  await page.getByRole('button', { name: '关于', exact: true }).click();
+  const about = page.getByRole('dialog', { name: '关于汉字岛' });
   await expect(about).toContainText('标准词库：');
   await expect(about).toContainText('标日词库：');
   await expect(about).toContainText('词典释义不等于教材原文');

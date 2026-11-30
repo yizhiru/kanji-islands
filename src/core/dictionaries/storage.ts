@@ -1,4 +1,4 @@
-import { hiragana, normalize } from '../vocabulary';
+import { hiragana, normalize } from '../japaneseText';
 import type { Entry } from '../types';
 import type {
   DictionaryEntry,

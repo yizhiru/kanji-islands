@@ -1,4 +1,5 @@
 import { hiragana, wordId } from './japaneseText';
+import type { Entry } from './types';
 import type { Vocabulary } from './vocabulary';
 
 export interface PracticeCard {
@@ -14,7 +15,24 @@ export interface PracticeBook {
   cards: PracticeCard[];
 }
 
-export function practiceAnswer(card: PracticeCard, vocab: Vocabulary) {
+const normalizeGloss = (gloss: string) =>
+  gloss.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+
+function matchChineseSense(english: string, entries: Entry[]) {
+  const target = normalizeGloss(english);
+  // Require a complete gloss or complete gloss list. Shared words alone can match the wrong sense.
+  const translations = new Set<string>();
+  for (const entry of entries) {
+    for (const sense of entry.senses) {
+      const glosses = sense.en.map(normalizeGloss);
+      if (glosses.includes(target) || glosses.join('; ') === target)
+        translations.add(sense.zh.join('；'));
+    }
+  }
+  return translations.size === 1 ? [...translations][0] : '';
+}
+
+export function practiceAnswer(card: PracticeCard, vocab: Vocabulary, matchEnglishSense = false) {
   const entries = vocab
     .get(wordId(card.word))
     .entries.filter(
@@ -25,6 +43,10 @@ export function practiceAnswer(card: PracticeCard, vocab: Vocabulary) {
     : [...new Set(entries.map((entry) => entry.reading_hiragana).filter(Boolean))];
   if (!readings.length && /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(card.word))
     readings.push(hiragana(card.word));
+  if (matchEnglishSense && card.meaning_en) {
+    const chinese = card.reading ? matchChineseSense(card.meaning_en, entries) : '';
+    return { readings, meaning: chinese || card.meaning_en };
+  }
   const meaning =
     card.meaning ||
     [...new Set(entries.flatMap((entry) => entry.meanings_zh))].join('；') ||

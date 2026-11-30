@@ -1,5 +1,5 @@
 import { Unzip, UnzipInflate } from 'fflate';
-import { hiragana, normalize } from '../vocabulary';
+import { hiragana, normalize } from '../japaneseText';
 import type { DictionaryBlock, DictionaryEntry, ParsedDictionary } from './types';
 
 const MAX_ZIP = 50 * 1024 * 1024;

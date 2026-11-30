@@ -141,7 +141,7 @@ test('selects card borders and blank space, reads automatically, and preserves c
   await search.fill('');
   await search.press('Control+Enter');
   expect(await spoken()).toHaveLength(2);
-  await page.getByRole('button', { name: '词库与来源', exact: true }).click();
+  await page.getByRole('button', { name: '关于', exact: true }).click();
   await page.keyboard.press('Control+Enter');
   expect(await spoken()).toHaveLength(2);
 });

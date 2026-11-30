@@ -1270,7 +1270,32 @@ button:hover:not(:disabled) {
   font-weight: 500;
   font-size: 27px;
   letter-spacing: 1px;
-  margin: 10px 0 17px;
+  margin: 0;
+  color: var(--ink);
+}
+.about-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #58684f;
+}
+.about-meta strong {
+  font-variant-numeric: tabular-nums;
+}
+.about-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--green);
+  text-underline-offset: 3px;
+}
+.about-dialog .about-sources-title {
+  margin: 22px 0 0;
+  font-size: 14px;
+  color: var(--ink);
 }
 .about-dialog p {
   font-size: 12px;
@@ -1787,6 +1812,77 @@ button:hover:not(:disabled) {
   padding: 8px;
   background: white;
   color: inherit;
+}
+.vocabulary-order {
+  margin-bottom: 10px;
+}
+.vocabulary-order-list {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+.vocabulary-order-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 1px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.vocabulary-order-tile svg {
+  flex: 0 1 auto;
+  color: var(--green);
+}
+.vocabulary-order-list button:hover {
+  background: #edf0e4;
+}
+.vocabulary-order-list[data-reordering] li {
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.vocabulary-order-list li[data-placeholder] {
+  border-radius: 5px;
+  background: #e7ecdf;
+  outline: 1px dashed #75876a;
+  outline-offset: -1px;
+}
+.vocabulary-order-list li[data-placeholder] button {
+  opacity: 0;
+  cursor: grabbing;
+}
+.vocabulary-order-floating {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 50;
+  pointer-events: none;
+  background: #f7faef;
+  border-color: #829477;
+  box-shadow: 0 5px 12px #243c2c29;
+  will-change: transform;
+}
+.vocabulary-order-actions {
+  margin-top: 6px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #58684f;
+}
+.vocabulary-order-actions button {
+  flex-shrink: 0;
 }
 .notebook-search {
   width: 100%;

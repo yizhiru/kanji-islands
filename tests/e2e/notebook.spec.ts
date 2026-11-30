@@ -141,11 +141,11 @@ test('removes and restores a bookmarked island without changing the current sele
   await page.goto('/');
   await page.getByRole('button', { name: '加入生词本', exact: true }).click();
   await page.getByRole('button', { name: '展开汉字発', exact: true }).click();
-  await page.getByRole('button', { name: '选中词汇発電', exact: true }).click();
+  await page.getByRole('button', { name: '选中词汇発音', exact: true }).click();
   const marker = page.getByRole('button', { name: '将発表移出生词本' });
   await marker.click();
   await expect(marker).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: '発電', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '発音', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '撤回', exact: true }).click();
   await expect(marker).toBeVisible();
   await page.getByRole('button', { name: '生词本 · 1' }).click();

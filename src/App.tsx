@@ -1,7 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
+  ArrowUpRight,
+  Info,
   Check,
   Dices,
   Eye,
@@ -19,6 +20,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
+import { version as appVersion } from '../package.json';
 import type { Dataset, PackedDataset, Filter, Network, Scope } from './core/types';
 import {
   MAX_WORDS,
@@ -29,6 +31,7 @@ import {
   startNetwork,
 } from './core/network';
 import { HISTORY_LIMIT, loadExploration, saveExploration } from './core/explorationHistory';
+import { DEFAULT_VOCABULARY_ORDER } from './core/vocabularyOrder';
 import { loadDisplaySettings, saveDisplaySettings } from './core/displaySettings';
 import { Notebook } from './components/Notebook';
 import { useNotebook } from './core/notebook';
@@ -58,6 +61,7 @@ const scopeNames: Record<Scope, string> = {
 
 function About({ vocab, onClose }: { vocab: Vocabulary; onClose: () => void }) {
   const [notices, setNotices] = useState('');
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -67,19 +71,28 @@ function About({ vocab, onClose }: { vocab: Vocabulary; onClose: () => void }) {
     <dialog
       ref={dialog}
       className="about-dialog"
+      aria-labelledby={titleId}
       onCancel={onClose}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div className="modal-heading">
-        <span className="eyebrow">关于汉字岛</span>
-        <button className="icon-button" aria-label="关闭词库说明" onClick={onClose}>
+        <h2 id={titleId}>关于汉字岛</h2>
+        <button className="icon-button" aria-label="关闭关于" onClick={onClose}>
           <X size={19} />
         </button>
       </div>
-      <h2>一词出发，一字相连。</h2>
+      <div className="about-meta">
+        <span>
+          版本 <strong>{appVersion}</strong>
+        </span>
+        <a href="https://github.com/yizhiru" target="_blank" rel="noreferrer">
+          开发者 GitHub <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      </div>
       <p>词汇成岛，汉字相连。点击词中的汉字，探索关联词。</p>
+      <h3 className="about-sources-title">词库与来源</h3>
       <div className="about-stat">
         <strong>{vocab.data.metadata.entryCount.toLocaleString()}</strong>
         <span>已整合词条</span>
@@ -142,15 +155,35 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
   const [speechRequest, setSpeechRequest] = useState(0);
   const [autoCollapse, setAutoCollapse] = useState(initialDisplay.autoCollapse);
   const [visibleKanjiCount, setVisibleKanjiCount] = useState(initialDisplay.visibleKanjiCount);
+  const [relatedSort, setRelatedSort] = useState(initialDisplay.relatedSort);
+  const [vocabularyOrder, setVocabularyOrder] = useState(initialDisplay.vocabularyOrder);
+  const activeOrder = relatedSort === 'custom' ? vocabularyOrder : DEFAULT_VOCABULARY_ORDER;
   useEffect(() => {
-    saveDisplaySettings({ autoCollapse, visibleKanjiCount, showReading, showPartOfSpeech });
-  }, [autoCollapse, visibleKanjiCount, showReading, showPartOfSpeech]);
+    saveDisplaySettings({
+      autoCollapse,
+      visibleKanjiCount,
+      showReading,
+      showPartOfSpeech,
+      relatedSort,
+      vocabularyOrder,
+    });
+  }, [
+    autoCollapse,
+    visibleKanjiCount,
+    showReading,
+    showPartOfSpeech,
+    relatedSort,
+    vocabularyOrder,
+  ]);
   const [detailsCollapsed, setDetailsCollapsed] = useState(false);
   const [about, setAbout] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const suggestions = useMemo(() => vocab.search(query, filter), [vocab, query, filter]);
+  const suggestions = useMemo(
+    () => vocab.search(query, filter, undefined, activeOrder),
+    [vocab, query, filter, activeOrder],
+  );
   const graph = graphOf(network, vocab);
   const visibleNetwork = useMemo(
     () => (autoCollapse ? collapsedNetwork(network, vocab, visibleKanjiCount) : network),
@@ -176,7 +209,6 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
   const dictionaries = useDictionaries(notify);
   const [notebookOpen, setNotebookOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
-  const [relatedSort, setRelatedSort] = useState<'default' | 'notebook'>('default');
   const selectedWord = vocab.get(network.selected);
   const speech = usePronunciation(
     selectedWord.text,
@@ -228,7 +260,7 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
     }
     let id = wordId(text);
     if (!vocab.words.has(id) && !kanjiOf(text).length) {
-      const matches = vocab.search(text, filter);
+      const matches = vocab.search(text, filter, undefined, activeOrder);
       if (matches.length) id = matches[0].id;
       else {
         notify('这个输入没有可连接的汉字。请从搜索建议选择词汇，或输入含汉字的日语词。');
@@ -252,6 +284,7 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
       vocab,
       filter,
       relatedSort === 'notebook' ? notebook.words : undefined,
+      activeOrder,
     );
     if (next === base) {
       notify(`当前范围没有其他含「${kanji}」的词。`);
@@ -315,8 +348,8 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
             设置
           </button>
           <button className="about-button" onClick={() => setAbout(true)}>
-            <BookOpen size={16} />
-            词库与来源
+            <Info size={16} aria-hidden="true" />
+            关于
           </button>
         </div>
       </header>
@@ -556,6 +589,8 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
             onToggleNotebook={notebook.toggle}
             relatedSort={relatedSort}
             onRelatedSort={setRelatedSort}
+            vocabularyOrder={activeOrder}
+            onVocabularyOrder={setVocabularyOrder}
             collapsed={detailsCollapsed}
           />
         </div>

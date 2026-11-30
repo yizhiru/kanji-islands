@@ -106,6 +106,70 @@ test('practices Shikken in groups, remembers the group and includes the final 19
   await expect(practice.getByText('本组还有 18 个词条可复习。')).toBeVisible();
 });
 
+test('offers all levels, keeps alternate readings and uses the original English when the sense differs', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.999999;
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: '词本练习', exact: true }).click();
+  const library = page.getByRole('dialog', { name: '词本练习', exact: true });
+  const choose = library.getByLabel('选择词本');
+  const group = library.getByLabel('练习分组');
+  const start = library.getByRole('button', { name: '开始练习' });
+  for (const [level, groups] of [
+    ['N5', 34],
+    ['N4', 32],
+    ['N3', 83],
+    ['N2', 87],
+    ['N1', 153],
+  ] as const) {
+    await choose.selectOption(`shikken-${level.toLowerCase()}`);
+    await expect(group.locator('option')).toHaveCount(groups);
+    await expect(library.getByRole('link', { name: `Shikken ${level} 词表` })).toHaveAttribute(
+      'href',
+      `https://shikken.app/en/jlpt-${level.toLowerCase()}-vocabulary-list/`,
+    );
+    await expect(library.getByRole('button', { name: '删除此词本' })).toHaveCount(0);
+  }
+
+  await choose.selectOption('shikken-n5');
+  await start.click();
+  const practice = page.getByRole('dialog', { name: 'N5 核心词汇', exact: true });
+  await page.keyboard.press('s');
+  await expect(practice.locator('.practice-meaning')).toContainText('做');
+  await page.keyboard.press('f');
+  await page.keyboard.press('f');
+  await page.keyboard.press('a');
+  await expect(practice.getByText('わたくし', { exact: true })).toBeVisible();
+  await practice.getByRole('button', { name: '从本词本移除' }).click();
+  await expect(practice.getByRole('button', { name: '撤回移除' })).toBeVisible();
+  await expect(practice.getByRole('button', { name: '朗读私' })).toBeFocused();
+  await page.keyboard.press('a');
+  await expect(practice.getByText('わたし', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(choose.locator('option:checked')).toHaveText('N5 核心词汇 · 676 条');
+
+  await group.selectOption('22');
+  await start.click();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('f');
+  await expect(practice.getByRole('button', { name: '朗读いくら' })).toBeVisible();
+  await page.keyboard.press('s');
+  await expect(practice.locator('.practice-meaning')).toHaveText('how much');
+  await page.keyboard.press('Escape');
+  await choose.selectOption('shikken-n1');
+  await expect(group).toHaveValue('0');
+  await expect(choose.locator('option:checked')).toHaveText('N1 核心词汇 · 3,043 条');
+  await choose.selectOption('shikken-n5');
+  await expect(group).toHaveValue('22');
+  await page.reload();
+  await page.getByRole('button', { name: '词本练习', exact: true }).click();
+  await choose.selectOption('shikken-n5');
+  await expect(group).toHaveValue('22');
+  await expect(choose.locator('option:checked')).toHaveText('N5 核心词汇 · 676 条');
+});
+
 test('upgrades existing CSV books, keeps removals in their original group and isolates them by book', async ({
   page,
 }) => {
@@ -195,7 +259,8 @@ test('imports an independent book, practices offline words and deletes only the 
     buffer: Buffer.from('word,reading\n春,はる\n,あき'),
   });
   await expect(library.getByRole('alert')).toContainText('第 2 条词汇缺少单词');
-  await expect(choose.locator('option')).toHaveCount(2);
+  await expect(choose.locator('option[value="shikken-n1"]')).toHaveCount(1);
+  await expect(choose.locator('option')).toHaveCount(6);
   const csv = {
     name: '我的听写.csv',
     mimeType: 'text/csv',
@@ -221,7 +286,7 @@ test('imports an independent book, practices offline words and deletes only the 
   await expect(choose.locator('option:checked')).toHaveText('我的听写（2） · 1 条');
   await library.getByRole('button', { name: '删除此词本' }).click();
   await library.getByRole('button', { name: '确认删除' }).click();
-  await expect(choose.locator('option')).toHaveCount(3);
+  await expect(choose.locator('option')).toHaveCount(7);
   await expect(choose.getByRole('option', { name: '我的听写 · 1 条' })).toHaveCount(1);
   await library.getByRole('button', { name: '关闭词本练习' }).click();
   await expect(page.getByRole('button', { name: '生词本 · 0' })).toBeVisible();

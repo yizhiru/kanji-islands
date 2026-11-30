@@ -1,4 +1,5 @@
 import type { Filter, Network } from './types';
+import type { VocabularyOrder } from './vocabularyOrder';
 import { Vocabulary } from './vocabulary';
 
 export const BATCH_SIZE = 8;
@@ -16,17 +17,18 @@ export function expandNetwork(
   vocab: Vocabulary,
   filter: Filter,
   preferred?: ReadonlySet<string>,
+  order?: VocabularyOrder,
 ): Network {
   const parent = vocab.get(network.selected);
   if (!parent.kanji.includes(kanji)) return network;
-  const available = vocab.related(kanji, filter, parent.id, preferred);
+  const available = vocab.related(kanji, filter, parent.id, preferred, order);
   if (!available.length) return network;
   const existing = network.expansions.find((e) => e.kanji === kanji);
   // A single character hub is shared across branches, making real cycles possible.
   const limit = Math.min(available.length, (existing?.limit ?? 0) + BATCH_SIZE);
   const words = [...network.words];
   for (const word of available.slice(0, limit)) {
-    if (words.length >= MAX_WORDS) break;
+    if (words.length >= MAX_WORDS || words.length - network.words.length >= BATCH_SIZE) break;
     if (!words.includes(word.id)) words.push(word.id);
   }
   const expansion = { kanji, parent: existing?.parent ?? parent.id, limit };

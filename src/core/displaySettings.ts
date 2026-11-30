@@ -1,10 +1,18 @@
 import { MAX_WORDS } from './network';
+import {
+  DEFAULT_VOCABULARY_ORDER,
+  loadVocabularyOrder,
+  type RelatedSort,
+  type VocabularyOrder,
+} from './vocabularyOrder';
 
 export interface DisplaySettings {
   autoCollapse: boolean;
   visibleKanjiCount: number;
   showReading: boolean;
   showPartOfSpeech: boolean;
+  relatedSort: RelatedSort;
+  vocabularyOrder: VocabularyOrder;
 }
 
 const key = 'kanji-islands.display-settings.v1';
@@ -13,6 +21,8 @@ const defaults: DisplaySettings = {
   visibleKanjiCount: 2,
   showReading: true,
   showPartOfSpeech: false,
+  relatedSort: 'default',
+  vocabularyOrder: DEFAULT_VOCABULARY_ORDER,
 };
 
 export function loadDisplaySettings(): DisplaySettings {
@@ -27,6 +37,11 @@ export function loadDisplaySettings(): DisplaySettings {
         saved.visibleKanjiCount <= MAX_WORDS
           ? saved.visibleKanjiCount
           : defaults.visibleKanjiCount,
+      relatedSort:
+        saved?.relatedSort === 'custom' || saved?.relatedSort === 'notebook'
+          ? saved.relatedSort
+          : defaults.relatedSort,
+      vocabularyOrder: loadVocabularyOrder(saved?.vocabularyOrder),
       showPartOfSpeech: saved?.showPartOfSpeech === true,
       showReading:
         typeof saved?.showReading === 'boolean' ? saved.showReading : defaults.showReading,

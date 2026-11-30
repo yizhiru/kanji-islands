@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { VocabularyOrder } from '../src/core/vocabularyOrder';
 import { existsSync, readFileSync } from 'node:fs';
 import type { Dataset, PackedDataset, Entry, Filter, Source } from '../src/core/types';
 import {
@@ -109,6 +110,35 @@ describe('word indexing and textbook filters', () => {
     expect(expandNetwork(startNetwork(wordId('発点')), '発', ranked, all).words.slice(1)).toEqual(
       order.map(wordId),
     );
+  });
+  it('ranks all six sources with the same default and custom order in search and expansion', () => {
+    const ranked = fixture([
+      entry('学生', [source('初级', 1)], 'がくせい'),
+      entry('学問', [], 'がくもん'),
+      entry('学科', [], 'がっか'),
+      entry('学歴', [], 'がくれき'),
+      entry('文学', [], 'ぶんがく'), // Matches the N4 reading regardless of spelling position.
+      entry('学前', [source('中级', 1)]),
+      { ...entry('学外', []), priority: 999 },
+      entry('学会', [], 'べつ'), // Spelling alone must not qualify for N2.
+    ]);
+    const order: VocabularyOrder = ['N1', '标日', 'N4', 'N2', 'N3', 'N5'];
+    const defaults = ['学生', '文学', '学問', '学科', '学歴', '学前', '学外', '学会'];
+    const custom = ['学歴', '学生', '学前', '文学', '学科', '学問', '学外', '学会'];
+    const candidates = (order?: VocabularyOrder) =>
+      ranked.related('学', all, undefined, undefined, order).map((word) => word.text);
+    expect(candidates()).toEqual(defaults);
+    expect(candidates(order)).toEqual(custom);
+    expect(candidates()).toEqual(defaults);
+    expect(ranked.search('学', all, 8, order).map((word) => word.text)).toEqual(
+      custom.filter((word) => word !== '文学').concat('文学'),
+    );
+    const saved = new Set([wordId('学会')]);
+    const expanded = expandNetwork(startNetwork(wordId('学点')), '学', ranked, all, saved, order);
+    expect(expanded.words.slice(1)).toEqual(['学会', ...custom.slice(0, -1)].map(wordId));
+    expect(ranked.related('学', beginner, undefined, undefined, order).map((w) => w.text)).toEqual([
+      '学生',
+    ]);
   });
   it('ranks beginner, intermediate, then unmatched candidates before dictionary frequency', () => {
     const ordered = fixture([

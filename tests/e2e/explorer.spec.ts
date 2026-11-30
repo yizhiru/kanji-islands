@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const { version } = JSON.parse(
+  readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+);
 
 test('expands a word into a multi-hop network, shows selected readings, and supports undo', async ({
   page,
@@ -13,17 +18,17 @@ test('expands a word into a multi-hop network, shows selected readings, and supp
   await expect(
     page
       .getByTestId('word-node')
-      .filter({ has: page.getByRole('button', { name: '选中词汇発電', exact: true }) }),
+      .filter({ has: page.getByRole('button', { name: '选中词汇発音', exact: true }) }),
   ).toBeVisible();
   const firstCount = await page.getByTestId('word-node').count();
-  await page.getByRole('button', { name: '选中词汇発電', exact: true }).click();
-  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつでん');
-  await page.getByRole('button', { name: '展开汉字電', exact: true }).click();
+  await page.getByRole('button', { name: '选中词汇発音', exact: true }).click();
+  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん');
+  await page.getByRole('button', { name: '展开汉字音', exact: true }).click();
   await expect.poll(() => page.getByTestId('word-node').count()).toBeGreaterThan(firstCount);
   await expect(page.getByRole('button', { name: '继续展开共用汉字発', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '继续展开共用汉字電', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '继续展开共用汉字音', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '显示读音', exact: true }).click();
-  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつでん');
+  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん');
   await page.getByRole('button', { name: '撤回上一步' }).click();
   await expect(page.getByTestId('word-node')).toHaveCount(firstCount);
   await page.getByRole('button', { name: '重做', exact: true }).click();
@@ -49,16 +54,16 @@ test('hides card readings on hover and focus while details stay visible independ
   await page.getByRole('button', { name: '展开汉字発', exact: true }).focus();
   await expect(root.locator('.node-reading')).toBeHidden();
   await page.getByRole('button', { name: '展开汉字発', exact: true }).click();
-  const card = page.locator('[data-word="発電"]');
+  const card = page.locator('[data-word="発音"]');
   await card.hover();
   await expect(card.locator('.node-reading')).toBeHidden();
-  await page.getByRole('button', { name: '选中词汇発電', exact: true }).click();
-  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつでん');
+  await page.getByRole('button', { name: '选中词汇発音', exact: true }).click();
+  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん');
   await page.getByRole('button', { name: '显示读音', exact: true }).click();
   await expect(root.locator('.node-reading')).toBeVisible();
   await page.getByRole('button', { name: '显示读音', exact: true }).click();
   await expect(root.locator('.node-reading')).toBeHidden();
-  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつでん');
+  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん');
 });
 
 test('persists display settings and toggles card readings with Alt+R', async ({ page }) => {
@@ -133,6 +138,62 @@ test('searches real words, accepts custom seeds, and changes scope', async ({ pa
   await expect(page.locator('[data-testid="word-node"][data-word="発音"]')).toBeVisible();
 });
 
+test('drags vocabulary sources horizontally, persists the order, and retains notebook sorting', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  const input = page.getByRole('combobox', { name: '输入起始词' });
+  await input.fill('学校');
+  await page.getByRole('button', { name: '开始探索', exact: true }).click();
+  const sort = page.getByRole('combobox', { name: '候选单词排序' });
+  const list = page.getByRole('list', { name: '自定义词库顺序' });
+  const related = page.locator('.related-list .related-word');
+  const defaultFirst = await related.first().getAttribute('aria-label');
+  await expect(sort).toHaveValue('default');
+  await sort.selectOption('custom');
+  await expect(list.getByRole('button')).toHaveText(['N5', 'N4', 'N3', 'N2', 'N1', '标日']);
+  await list.scrollIntoViewIfNeeded();
+  const first = (await list.getByRole('button', { name: /^N5/ }).boundingBox())!;
+  const n1 = (await list.getByRole('button', { name: /^N1/ }).boundingBox())!;
+  const floating = page.locator('.vocabulary-order-floating');
+  await page.mouse.move(n1.x + n1.width / 2, n1.y + n1.height / 2);
+  await page.mouse.down();
+  await expect(floating).toHaveCount(0);
+  await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2 - 52, { steps: 6 });
+  await expect(floating).toHaveText('N1');
+  const lifted = (await floating.boundingBox())!;
+  expect(lifted.x).toBeCloseTo(first.x, 0);
+  expect(lifted.y).toBeCloseTo(first.y - 52, 0);
+  await expect
+    .poll(async () => {
+      const placeholder = await list.locator('[data-placeholder]').boundingBox();
+      return Math.round(placeholder!.x - first.x);
+    })
+    .toBe(0);
+  await expect(list.getByRole('button')).toHaveText(['N5', 'N4', 'N3', 'N2', 'N1', '标日']);
+  await page.screenshot({ path: testInfo.outputPath('vocabulary-order-drag.png') });
+  await page.mouse.up();
+  await expect(floating).toHaveCount(0);
+  await expect(list.getByRole('button')).toHaveText(['N1', 'N5', 'N4', 'N3', 'N2', '标日']);
+  await expect(related.first()).not.toHaveAttribute('aria-label', defaultFirst!);
+  const customFirst = (await related.first().locator('span[lang=ja]').textContent())!;
+  await page.getByRole('button', { name: '展开汉字学', exact: true }).click();
+  await expect(page.getByTestId('word-node').nth(1)).toHaveAttribute('data-word', customFirst);
+  await page.reload();
+  await expect(sort).toHaveValue('custom');
+  await expect(list.getByRole('button').first()).toHaveText('N1');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const n1Button = list.getByRole('button', { name: /^N1/ });
+  await n1Button.press('ArrowRight');
+  await expect(list.getByRole('button')).toHaveText(['N5', 'N1', 'N4', 'N3', 'N2', '标日']);
+  await list.screenshot({ path: testInfo.outputPath('vocabulary-order.png') });
+  await page.getByRole('button', { name: '恢复默认', exact: true }).click();
+  await expect(list.getByRole('button')).toHaveText(['N5', 'N4', 'N3', 'N2', 'N1', '标日']);
+  await sort.selectOption('notebook');
+  await expect(sort).toHaveValue('notebook');
+  await expect(list).toHaveCount(0);
+});
+
 test('restores the last exploration and undo history without external requests', async ({
   page,
 }) => {
@@ -174,13 +235,25 @@ test('restores the last exploration and undo history without external requests',
   expect(external).toEqual([]);
 });
 
-test('shows dictionary credits and labels inflected meanings', async ({ page }) => {
+test('shows the app version, developer link and dictionary credits alongside inflected meanings', async ({
+  page,
+}, testInfo) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '词库与来源', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('上次的词网');
+  await page.getByRole('button', { name: '关于', exact: true }).click();
+  const about = page.getByRole('dialog', { name: '关于汉字岛' });
+  await expect(about.getByText(version, { exact: true })).toBeVisible();
+  const developer = about.getByRole('link', { name: '开发者 GitHub' });
+  await expect(developer).toHaveAttribute('href', 'https://github.com/yizhiru');
+  await expect(developer).toHaveAttribute('target', '_blank');
+  await expect(about).toContainText('上次的词网');
+  await about.screenshot({ path: testInfo.outputPath('about-desktop.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(developer).toBeInViewport();
+  await about.screenshot({ path: testInfo.outputPath('about-mobile.png') });
+  await page.setViewportSize({ width: 1440, height: 960 });
   await page.getByRole('button', { name: '查看完整署名与许可' }).click();
   await expect(page.locator('.license-text')).toContainText('CC BY-SA 4.0');
-  await page.getByRole('button', { name: '关闭词库说明' }).click();
+  await page.getByRole('button', { name: '关闭关于' }).click();
   await page.getByRole('combobox', { name: '输入起始词' }).fill('分かりません');
   await page.getByRole('button', { name: '开始探索' }).click();
   await expect(page.getByText('礼貌体否定式', { exact: true })).toBeVisible();
@@ -273,10 +346,10 @@ test('copies card and detail words without expanding or selecting another card',
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('発表');
   await page.getByRole('button', { name: '展开汉字発', exact: true }).click();
   const count = await page.getByTestId('word-node').count();
-  await page.locator('[data-word="発電"]').hover();
-  await page.getByRole('button', { name: '复制词卡单词発電', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('已复制「発電」');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('発電');
+  await page.locator('[data-word="発音"]').hover();
+  await page.getByRole('button', { name: '复制词卡单词発音', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('已复制「発音」');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('発音');
   await expect(page.getByRole('heading', { name: '発表', exact: true })).toBeVisible();
   await expect(page.getByTestId('word-node')).toHaveCount(count);
   expect(
@@ -388,21 +461,21 @@ test('explains missing local speech voices and retains the external dictionary f
 test('removes a kanji branch and its detached words with undo and redo', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '展开汉字発', exact: true }).click();
-  await page.getByRole('button', { name: '选中词汇発電', exact: true }).click();
-  await page.getByRole('button', { name: '展开汉字電', exact: true }).click();
+  await page.getByRole('button', { name: '选中词汇発音', exact: true }).click();
+  await page.getByRole('button', { name: '展开汉字音', exact: true }).click();
   const count = await page.getByTestId('word-node').count();
-  await page.getByRole('button', { name: '删除汉字電及其分支', exact: true }).click();
-  await expect(page.getByRole('button', { name: '继续展开共用汉字電', exact: true })).toHaveCount(
+  await page.getByRole('button', { name: '删除汉字音及其分支', exact: true }).click();
+  await expect(page.getByRole('button', { name: '继续展开共用汉字音', exact: true })).toHaveCount(
     0,
   );
   await expect(page.getByRole('button', { name: '继续展开共用汉字発', exact: true })).toBeVisible();
-  await expect(page.locator('[data-word="発電"]')).toBeVisible();
+  await expect(page.locator('[data-word="発音"]')).toBeVisible();
   expect(await page.getByTestId('word-node').count()).toBeLessThan(count);
   await page.getByRole('button', { name: '撤回上一步', exact: true }).click();
   await expect(page.getByTestId('word-node')).toHaveCount(count);
-  await expect(page.getByRole('button', { name: '删除汉字電及其分支', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '删除汉字音及其分支', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '重做', exact: true }).click();
-  await expect(page.getByRole('button', { name: '继续展开共用汉字電', exact: true })).toHaveCount(
+  await expect(page.getByRole('button', { name: '继续展开共用汉字音', exact: true })).toHaveCount(
     0,
   );
   await page.getByRole('button', { name: '删除汉字発及其分支', exact: true }).click();
@@ -477,6 +550,7 @@ test('labels word islands by grammatical class with readings shown or hidden', a
   await expect(label).toHaveAttribute('title', /可接する/);
   await page.getByRole('button', { name: '加入生词本', exact: true }).click();
   await page.getByRole('button', { name: '展开汉字発', exact: true }).click();
+  await page.getByRole('button', { name: '继续展开共用汉字発', exact: true }).click();
   await expect(page.locator('[data-word="発つ"] .node-pos')).toHaveText('五段');
   await expect(page.locator('.node-pos')).toHaveCount(await page.getByTestId('word-node').count());
   await expect(root.getByRole('button', { name: '将発表移出生词本' })).toBeVisible();

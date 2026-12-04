@@ -14,6 +14,11 @@ export const resourcePaths = [
   'public/sources/beginner.pdf',
   'public/sources/intermediate.pdf',
 ];
+export const bundlePaths = [
+  ...resourcePaths,
+  'data/kanji-alive/ka_data.csv',
+  'data/kanji-alive/audio-opus.zip',
+];
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 function decodeKey(key) {
@@ -24,7 +29,7 @@ function decodeKey(key) {
 
 export async function packResources(directory, key) {
   const files = await Promise.all(
-    resourcePaths.map(async (name) => {
+    bundlePaths.map(async (name) => {
       const bytes = await readFile(path.join(directory, name));
       return { name, sha256: digest(bytes), content: bytes.toString('base64') };
     }),
@@ -32,7 +37,7 @@ export async function packResources(directory, key) {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', decodeKey(key), iv);
   cipher.setAAD(magic);
-  const compressed = gzipSync(JSON.stringify({ version: 1, files }));
+  const compressed = gzipSync(JSON.stringify({ version: 2, files }));
   const encrypted = Buffer.concat([cipher.update(compressed), cipher.final()]);
   return Buffer.concat([magic, iv, cipher.getAuthTag(), encrypted]);
 }
@@ -54,16 +59,17 @@ export async function restoreResources(bytes, key, expectedHash, directory) {
     decipher.final(),
   ]);
   const bundle = JSON.parse(gunzipSync(compressed).toString('utf8'));
+  const expectedPaths = bundle.version === 2 ? bundlePaths : resourcePaths;
   if (
-    bundle.version !== 1 ||
+    ![1, 2].includes(bundle.version) ||
     !Array.isArray(bundle.files) ||
-    bundle.files.length !== resourcePaths.length ||
-    new Set(bundle.files.map((f) => f.name)).size !== resourcePaths.length
+    bundle.files.length !== expectedPaths.length ||
+    new Set(bundle.files.map((f) => f.name)).size !== expectedPaths.length
   )
     throw new Error('构建资源包清单不完整。');
   // Validate the complete allowlist and hashes before writing any file.
   const files = bundle.files.map((file) => {
-    if (!resourcePaths.includes(file.name)) throw new Error('资源包包含未允许的文件路径。');
+    if (!expectedPaths.includes(file.name)) throw new Error('资源包包含未允许的文件路径。');
     const content = Buffer.from(file.content, 'base64');
     if (digest(content) !== file.sha256) throw new Error(`资源校验失败：${file.name}`);
     return { name: file.name, content };

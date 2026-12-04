@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import {
+  bundlePaths,
   digest,
   packResources,
   restoreResources,
-  resourcePaths,
 } from '../scripts/cloud-build-data.mjs';
 
 test('resources round-trip with Unicode paths and reject corruption before extraction', async () => {
@@ -18,7 +18,7 @@ test('resources round-trip with Unicode paths and reject corruption before extra
     const restored = path.join(temporary, 'restored');
     const rejected = path.join(temporary, 'rejected');
     await mkdir(rejected);
-    for (const name of resourcePaths) {
+    for (const name of bundlePaths) {
       const destination = path.join(source, name);
       await mkdir(path.dirname(destination), { recursive: true });
       await writeFile(
@@ -35,7 +35,7 @@ test('resources round-trip with Unicode paths and reject corruption before extra
       version: 2,
       entries: 1,
     });
-    for (const name of resourcePaths)
+    for (const name of bundlePaths)
       assert.deepEqual(
         await readFile(path.join(restored, name)),
         await readFile(path.join(source, name)),

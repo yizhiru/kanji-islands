@@ -6,7 +6,7 @@
 
 需要本机安装 GitHub CLI，并通过 `gh auth login` 登录对本仓库有写权限的账号。Actions 工作流和配套脚本需要提交并推送到默认分支，才能在 GitHub 的 Actions 页面手动触发。工作流默认不会在 push 或 PR 时运行。
 
-本机使用项目现有的完整源数据生成运行词库，再把运行词库、许可说明和两份教材词汇 PDF 加密上传：
+本机使用项目现有的完整源数据生成运行词库，再把运行词库、许可说明、两份教材词汇 PDF 和已校验的 Kanji alive 原始音频与词表加密上传：
 
 ```sh
 node scripts/cloud-build-data.mjs prepare
@@ -52,7 +52,7 @@ gh run download RUN_ID --repo yizhiru/kanji-islands --dir release/windows-cloud
 
 1. 获取选定提交的代码，安装 Node.js 24。
 2. 下载加密资源、验证外层 SHA-256 与 GCM 认证标签，再按固定文件清单恢复资源。
-3. `npm ci`、准备并校验 Kanji alive 真人录音、资源工具检查、TypeScript 检查和单元测试。
+3. `npm ci`、从资源包恢复的 Kanji alive 音频和词表生成真人录音索引、资源工具检查、TypeScript 检查和单元测试。
 4. Vite 构建，electron-builder 生成 Windows x64 NSIS 安装包。
 5. 校验打包后词库、真人录音、许可与 PDF，启动已打包的 Windows 应用执行桌面检查。
 6. 生成安装包校验和，上传 Actions artifact。

@@ -82,21 +82,48 @@ def limits(node, skip):
         if n.get("title") == "valid only for these forms and/or readings"))
 
 
-def applies(restrictions, word, reading):
+def dictionary_forms(glossary):
+    table = next((node for node in walk(glossary, {"sense-group", "extra-info", "attribution"})
+                  if data_kind(node) == "forms"), None)
+    forms = set()
+    for row in walk(table):
+        kind = data_kind(row)
+        if row.get("tag") != "tr" or kind not in {None, "forms-header-row"}:
+            continue
+        headers = [cell for cell in row["content"] if cell.get("tag") == "th"]
+        # A reading row can start with a column of applicable sense numbers.
+        cells = headers if kind == "forms-header-row" else headers[-1:]
+        forms.update(norm(text(cell).strip("〈〉《》")) for cell in cells)
+    return forms - {"", "∅"}
+
+
+def applies(restrictions, word, reading, glossary):
     unsupported = []
+    forms = None
     for restriction in restrictions:
         body = restriction.replace("〔", "").replace("〕", "").strip()
         if not body.endswith(" only"):
             unsupported.append(restriction)
             continue
-        # This restriction names two verb spellings in JMdict 1352570. A middle
-        # dot can also be part of a single headword, so do not split it globally.
-        if word == "登る" and body == "上る・登る only":
-            continue
         parts = re.split(r",\s*|、|\s+or\s+", body[:-5].strip())
         if not all(part and not any(c in part for c in "[]{};") for part in parts):
             unsupported.append(restriction)
             continue
+        if "・" in body:
+            if forms is None:
+                forms = dictionary_forms(glossary) | {norm(word), norm(reading)}
+            options = []
+            for part in parts:
+                # A middle dot can also be part of a spelling. Split only
+                # when the source lists each component as a form or reading.
+                dotted = part.split("・")
+                if len(dotted) > 1 and norm(part) not in forms and all(
+                    norm(option) in forms for option in dotted
+                ):
+                    options.extend(dotted)
+                else:
+                    options.append(part)
+            parts = options
         if not any(norm(part) == norm(word) or hira(part) == hira(reading) for part in parts):
             return False, unsupported
     return True, unsupported
@@ -153,7 +180,9 @@ def aligned_records(records):
                     for z, e in zip(zs, es):
                         if (z["pos"], z["restrictions"], z["display_number"]) != (e["pos"], e["restrictions"], e["display_number"]):
                             errors.append("bilingual_alignment")
-                        compatible, unsupported = applies(e["restrictions"], record["word"], record["reading"])
+                        compatible, unsupported = applies(
+                            e["restrictions"], record["word"], record["reading"], et[5]
+                        )
                         if not compatible:
                             continue
                         if unsupported:

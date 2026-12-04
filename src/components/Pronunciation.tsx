@@ -14,7 +14,8 @@ export function Pronunciation({
   onNotify: (message: string) => void;
   speech: PronunciationController;
 }) {
-  const { canPlay, voicevox, engineName, speaking, play } = speech;
+  const { canPlay, voicevox, engineName, speaking, playWord, hasRecording } = speech;
+  const hasRecordedReading = readings.some((reading) => hasRecording(word, reading));
   const helpID = useId();
   const help = useRef<HTMLDivElement>(null);
   const pinned = useRef(false);
@@ -33,19 +34,28 @@ export function Pronunciation({
   return (
     <div className="pronunciation">
       <div className="pronunciation-actions">
-        {readings.map((reading) => (
-          <button
-            key={reading}
-            className="text-button"
-            disabled={!canPlay}
-            aria-label={`朗读${reading}`}
-            title={canPlay ? '朗读假名' : '请在设置中查看朗读方式'}
-            onClick={() => play(reading)}
-          >
-            <Volume2 size={14} /> {speaking === reading ? '正在朗读' : '朗读'}
-            {readings.length > 1 && <span lang="ja">{reading}</span>}
-          </button>
-        ))}
+        {readings.map((reading) => {
+          const recorded = hasRecording(word, reading);
+          return (
+            <button
+              key={reading}
+              className="text-button"
+              disabled={!recorded && !canPlay}
+              aria-label={`朗读${reading}`}
+              title={
+                recorded
+                  ? '播放真人录音 · Kanji alive'
+                  : canPlay
+                    ? '朗读假名'
+                    : '请在设置中查看朗读方式'
+              }
+              onClick={() => playWord(word, reading)}
+            >
+              <Volume2 size={14} /> {speaking === reading ? '正在朗读' : '朗读'}
+              {readings.length > 1 && <span lang="ja">{reading}</span>}
+            </button>
+          );
+        })}
         <a
           className="text-button dictionary-link"
           href={dictionaryURL(word)}
@@ -100,14 +110,15 @@ export function Pronunciation({
             <Info size={15} />
           </button>
           <p id={helpID} className="pronunciation-note" role="tooltip" hidden={!helpOpen}>
+            {hasRecordedReading && '优先播放 Kanji alive 真人录音。'}
             {canPlay
-              ? `${engineName === '系统日语语音' ? '系统' : engineName}合成语音，仅供读音参考。`
-              : readings.length
+              ? `${hasRecordedReading ? '缺少录音时使用' : ''}${engineName === '系统日语语音' ? '系统' : engineName}合成语音，仅供读音参考。`
+              : readings.some((reading) => !hasRecording(word, reading))
                 ? window.islands
                   ? '可在设置中选择 Kokoro 或 Open JTalk 朗读。'
                   : '本机未检测到日语语音。'
                 : ''}
-            词典需联网，真人音频以收录为准。
+            Jisho 词典需联网。
           </p>
         </div>
       </div>
@@ -115,7 +126,7 @@ export function Pronunciation({
       {voicevox === 'ready' && !speech.localStatus && (
         <small className="voicevox-credit">VOICEVOX:四国めたん</small>
       )}
-      {voicevox === 'unavailable' && !canPlay && (
+      {voicevox === 'unavailable' && !canPlay && !hasRecordedReading && (
         <small>可在设置中选择 Kokoro 或 Open JTalk 朗读。</small>
       )}
     </div>

@@ -142,12 +142,12 @@ test('offers all levels, keeps alternate readings and uses the original English 
   await page.keyboard.press('f');
   await page.keyboard.press('f');
   await page.keyboard.press('a');
-  await expect(practice.getByText('わたくし', { exact: true })).toBeVisible();
+  await expect(practice.locator('.practice-kana')).toContainText('わたくし');
   await practice.getByRole('button', { name: '从本词本移除' }).click();
   await expect(practice.getByRole('button', { name: '撤回移除' })).toBeVisible();
   await expect(practice.getByRole('button', { name: '朗读私' })).toBeFocused();
   await page.keyboard.press('a');
-  await expect(practice.getByText('わたし', { exact: true })).toBeVisible();
+  await expect(practice.locator('.practice-kana')).toContainText('わたし');
   await page.keyboard.press('Escape');
   await expect(choose.locator('option:checked')).toHaveText('N5 核心词汇 · 676 条');
 

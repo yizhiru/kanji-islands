@@ -15,6 +15,14 @@ def candidate(cid, reading, jid=1, obsolete=False):
             "dictionary_matches": [{"definition_tags": "obsolete\u00a0reading" if obsolete else "★"}]}
 
 
+def forms_table(spellings, readings):
+    return {"data": {"content": "forms"}, "content": [
+        {"tag": "tr", "data": {"content": "forms-header-row"},
+         "content": [{"tag": "th", "content": word} for word in spellings]},
+        *({"tag": "tr", "content": [{"tag": "th", "content": reading}]} for reading in readings),
+    ]}
+
+
 class CurationBoundaryTests(unittest.TestCase):
     def test_only_explicitly_obsolete_reading_with_same_lexeme_alternative_is_excluded(self):
         old, modern = candidate("old", "あんせん", obsolete=True), candidate("new", "あんぜん")
@@ -77,9 +85,27 @@ class CurationBoundaryTests(unittest.TestCase):
         self.assertIsNone(inflection_for("何のお構いもできませんで"))
 
     def test_noboru_keeps_only_the_climbing_sense(self):
-        self.assertTrue(applies(["〔上る・登る only〕"], "登る", "のぼる")[0])
-        self.assertFalse(applies(["〔上る・昇る only〕"], "登る", "のぼる")[0])
-        self.assertFalse(applies(["〔上る only〕"], "登る", "のぼる")[0])
+        forms = forms_table(["上る", "登る", "昇る"], ["のぼる"])
+        self.assertTrue(applies(["〔上る・登る only〕"], "登る", "のぼる", forms)[0])
+        self.assertFalse(applies(["〔上る・昇る only〕"], "登る", "のぼる", forms)[0])
+        self.assertFalse(applies(["〔上る only〕"], "登る", "のぼる", forms)[0])
+
+    def test_parallel_spellings_and_readings_use_attested_forms(self):
+        forms = forms_table(["話", "話し", "咄", "噺"], ["はなし"])
+        for word in ("話", "話し"):
+            self.assertEqual(applies(["〔話・話し only〕"], word, "はなし", forms), (True, []))
+        for word in ("咄", "噺"):
+            self.assertEqual(applies(["〔話・話し only〕"], word, "はなし", forms), (False, []))
+        forms = forms_table(["家主"], ["やぬし", "いえぬし", "いえあるじ"])
+        for reading in ("やぬし", "イエヌシ"):
+            self.assertTrue(applies(["〔やぬし・いえぬし only〕"], "家主", reading, forms)[0])
+        self.assertFalse(applies(["〔やぬし・いえぬし only〕"], "家主", "いえあるじ", forms)[0])
+
+    def test_middle_dot_inside_a_known_spelling_is_literal(self):
+        forms = forms_table(["カバルダ・バルカル", "カバルダ", "バルカル"], [])
+        limit = ["〔カバルダ・バルカル only〕"]
+        self.assertTrue(applies(limit, "カバルダ・バルカル", "かばるだ・ばるかる", forms)[0])
+        self.assertFalse(applies(limit, "カバルダ", "かばるだ", forms)[0])
 
     def test_corrected_display_does_not_change_original_source_symbols(self):
         source = {"level": "初级", "lessons": [{"lesson": 23, "symbol": "ス"}],

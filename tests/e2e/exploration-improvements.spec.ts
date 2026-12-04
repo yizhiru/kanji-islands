@@ -105,6 +105,7 @@ test('selects card borders and blank space, reads automatically, and preserves c
   context,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.route('**/recordings/index.json', (route) => route.fulfill({ json: { clips: {} } }));
   await page.goto('/');
   const spoken = () => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken);
   expect(await spoken()).toEqual([]);

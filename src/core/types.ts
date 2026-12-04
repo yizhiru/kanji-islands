@@ -14,6 +14,13 @@ export interface Source extends LessonSource {
   pdf_page: number;
   book_page: number;
 }
+export interface TextbookLink {
+  entryId: string;
+  word: string;
+  reading: string;
+  form?: string;
+  sources: LessonSource[];
+}
 export interface Sense {
   id: string;
   zh: string[];
@@ -32,6 +39,10 @@ export interface Entry {
   meanings_en: string[];
   senses: Sense[];
   sources: Source[];
+  linkedLessonSources?: LessonSource[];
+  dictionarySource?: 'tomoshi';
+  supplementalReading?: 'tomoshi';
+  searchReadings?: string[];
   references: string;
   meanings_scope?: string;
   inflection?: { lemma: string; form: string; lemma_reading_hiragana: string };
@@ -40,6 +51,7 @@ export interface Entry {
 export interface Dataset {
   version: 1;
   textbookIndex?: (LessonSource & { words: string[] })[];
+  textbookLinks?: TextbookLink[];
   metadata: {
     entryCount: number;
     pendingGroups: number;
@@ -51,6 +63,10 @@ export interface Dataset {
     textbookWords?: number;
     textbookIndexRows?: number;
     englishOnlyEntries?: number;
+    tomoshiVersion?: string;
+    tomoshiChineseSenses?: number;
+    tomoshiReadingEntries?: number;
+    searchOnlyReadingMatches?: number;
   };
   entries: Entry[];
 }
@@ -58,6 +74,7 @@ export interface PackedDataset {
   version: 2;
   metadata: Dataset['metadata'];
   textbookIndex?: Dataset['textbookIndex'];
+  textbookLinks?: TextbookLink[];
   senses: Sense[];
   entries: (Omit<Entry, 'senses' | 'meanings_zh' | 'meanings_en' | 'references' | 'sources'> & {
     sense_ids: number[];
@@ -69,6 +86,7 @@ export interface Word {
   text: string;
   kanji: string[];
   lessonSources?: LessonSource[];
+  textbookLinks?: TextbookLink[];
   entries: Entry[];
 }
 export interface Filter {

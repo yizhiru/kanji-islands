@@ -36,9 +36,12 @@ import { loadDisplaySettings, saveDisplaySettings } from './core/displaySettings
 import { Notebook } from './components/Notebook';
 import { useNotebook } from './core/notebook';
 import { usePronunciation } from './core/usePronunciation';
+import { loadRecordings, type WordRecordings } from './core/recordings';
 import {
   entriesFor,
   decodeDataset,
+  formatReferences,
+  hiragana,
   kanjiOf,
   normalize,
   wordReferences,
@@ -106,17 +109,49 @@ function About({ vocab, onClose }: { vocab: Vocabulary; onClose: () => void }) {
         <b>标日词库：</b>
         收录《标准日本语》初、中级词汇。课次来自教材词表，词典释义不等于教材原文。
       </p>
+      {vocab.data.metadata.tomoshiVersion && (
+        <p>
+          教材写法匹配、补充读音及部分专有名词来自{' '}
+          <a
+            href="https://github.com/tomoshi-app/tomoshi-dict-data"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Tomoshi（Y1Z）
+          </a>{' '}
+          和 EDRDG（JMdict / JMnedict），采用 CC BY-SA 4.0。仅供检索的假名可用于查词。
+        </p>
+      )}
       <p>
-        <b>中文：</b>优先使用用户导入词典；缺失时使用 Jitendex 中文版（模型翻译／校订）。
+        <b>中文：</b>优先使用用户导入的词典。内置来源为
+        {vocab.data.metadata.chineseVersion?.startsWith('Tomoshi')
+          ? ' Tomoshi'
+          : ' Jitendex 中文版'}
+        。
       </p>
       <p>
         <b>日文：</b>来自用户导入的词典。<b>英文：</b>Jitendex / JMdict。
       </p>
+      <p>
+        <b>音调：</b>Stephen Kraus / Jitendex MDict，采用{' '}
+        <a href="https://jitendex.org/pages/legal.html" target="_blank" rel="noreferrer">
+          CC BY-SA 4.0
+        </a>
+        。
+      </p>
       <p>支持在设置中导入本地 Yomitan 词典；不内置或自动下载明镜。每种语言的释义均标注实际来源。</p>
       <p>上次的词网、生词本和用户词典保存在本机。桌面版可在设置中选择日语朗读引擎。</p>
+      <p>内置词典派生数据采用 CC BY-SA 4.0。应用代码采用 MIT。用户词典遵循各自许可。</p>
       <p>
-        内置词典派生数据：CC BY-SA 4.0。署名：greyindex、Stephen Kraus / Jitendex、EDRDG /
-        JMdict。应用代码：MIT。用户词典遵循各自许可。
+        真人录音与例词读音数据来自{' '}
+        <a href="https://github.com/kanjialive/kanji-data-media" target="_blank" rel="noreferrer">
+          Kanji alive
+        </a>
+        ，采用{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+          CC BY 4.0
+        </a>
+        。
       </p>
       <button
         className="secondary-button"
@@ -137,7 +172,7 @@ function About({ vocab, onClose }: { vocab: Vocabulary; onClose: () => void }) {
   );
 }
 
-function Explorer({ vocab }: { vocab: Vocabulary }) {
+function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRecordings }) {
   const [initial] = useState(loadExploration);
   const [initialDisplay] = useState(loadDisplaySettings);
   const [filter, setFilter] = useState(initial.filter);
@@ -179,6 +214,7 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
   const [about, setAbout] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [message, setMessage] = useState('');
+  const [textbookQuery, setTextbookQuery] = useState<{ wordId: string; text: string }>();
   const input = useRef<HTMLInputElement>(null);
   const suggestions = useMemo(
     () => vocab.search(query, filter, undefined, activeOrder),
@@ -216,6 +252,7 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
     autoPlay,
     speechRequest,
     notify,
+    recordings,
   );
   useEffect(() => {
     if (!message) return;
@@ -248,7 +285,7 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, []);
-  const start = (value: string) => {
+  const start = (value: string, chosenId?: string, matchedQuery = value) => {
     const text = normalize(value);
     if (!text) {
       input.current?.focus();
@@ -258,7 +295,15 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
       notify('起点请控制在 32 个字符以内。');
       return;
     }
-    let id = wordId(text);
+    const exactMatches = chosenId ? [] : vocab.exactLookupMatches(text, filter);
+    if (exactMatches.length > 1) {
+      setFocused(true);
+      setSuggestionIndex(-1);
+      input.current?.focus();
+      notify('这个输入对应多个词典条目，请选择一项。');
+      return;
+    }
+    let id = chosenId ?? exactMatches[0]?.id ?? wordId(text);
     if (!vocab.words.has(id) && !kanjiOf(text).length) {
       const matches = vocab.search(text, filter, undefined, activeOrder);
       if (matches.length) id = matches[0].id;
@@ -268,6 +313,7 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
       }
     }
     commit(startNetwork(id));
+    setTextbookQuery({ wordId: id, text: hiragana(matchedQuery).toLowerCase() });
     setSpeechRequest((n) => n + 1);
     setQuery('');
     setFocused(false);
@@ -359,7 +405,8 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
             className="search-form"
             onSubmit={(e) => {
               e.preventDefault();
-              start(focused && suggestionIndex >= 0 ? suggestions[suggestionIndex].text : query);
+              const suggestion = focused ? suggestions[suggestionIndex] : undefined;
+              start(suggestion?.text ?? query, suggestion?.id, query);
             }}
           >
             <Search size={19} />
@@ -419,25 +466,41 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
                 role="listbox"
                 aria-label="词库搜索结果"
               >
-                {suggestions.map((word, i) => (
-                  <button
-                    type="button"
-                    key={word.id}
-                    id={`suggestion-${i}`}
-                    role="option"
-                    aria-selected={i === suggestionIndex}
-                    className={i === suggestionIndex ? 'active' : ''}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => start(word.text)}
-                  >
-                    <span lang="ja">{word.text}</span>
-                    <small>
-                      {showReading && entriesFor(word, filter)[0]?.reading_hiragana}{' '}
-                      <span>{wordReferences(word, filter)}</span>
-                    </small>
-                    <ArrowRight size={15} />
-                  </button>
-                ))}
+                {suggestions.map((word, i) => {
+                  const normalized = hiragana(query).toLowerCase();
+                  const links = (word.textbookLinks ?? []).filter(
+                    (link) =>
+                      hiragana(link.word).toLowerCase() === normalized ||
+                      hiragana(link.reading).toLowerCase() === normalized,
+                  );
+                  const matchedText = [...new Set(links.map((link) => link.word))]
+                    .filter((form) => form !== word.text)
+                    .join('、');
+                  const lessons = formatReferences(
+                    links.flatMap((link) => link.sources),
+                    filter,
+                  );
+                  return (
+                    <button
+                      type="button"
+                      key={word.id}
+                      id={`suggestion-${i}`}
+                      role="option"
+                      aria-selected={i === suggestionIndex}
+                      className={i === suggestionIndex ? 'active' : ''}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => start(word.text, word.id, query)}
+                    >
+                      <span lang="ja">{word.text}</span>
+                      <small>
+                        {showReading && entriesFor(word, filter)[0]?.reading_hiragana}{' '}
+                        {matchedText && <span lang="ja">{matchedText}</span>}
+                        <span>{lessons || wordReferences(word, filter)}</span>
+                      </small>
+                      <ArrowRight size={15} />
+                    </button>
+                  );
+                })}
               </div>
             )}
           </form>
@@ -445,7 +508,7 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
             className="random-button"
             onClick={() => {
               const word = vocab.random(filter);
-              if (word) start(word.text);
+              if (word) start(word.text, word.id);
               else notify('这个范围暂时没有可连接的词，请更换课次。');
             }}
           >
@@ -582,6 +645,9 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
             vocab={vocab}
             network={network}
             filter={filter}
+            textbookQuery={
+              textbookQuery?.wordId === network.selected ? textbookQuery.text : undefined
+            }
             onSelect={select}
             onNotify={notify}
             speech={speech}
@@ -644,7 +710,7 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
           onNotify={notify}
           onImport={notebook.merge}
           onSelect={(id) => {
-            start(vocab.get(id).text);
+            start(vocab.get(id).text, id);
             setNotebookOpen(false);
             setDetailsCollapsed(false);
           }}
@@ -670,18 +736,23 @@ function Explorer({ vocab }: { vocab: Vocabulary }) {
 }
 
 export default function App() {
-  const [vocab, setVocab] = useState<Vocabulary | null>(null);
+  const [data, setData] = useState<{ vocab: Vocabulary; recordings: WordRecordings } | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     setError('');
-    fetch(`${import.meta.env.BASE_URL}vocabulary.json`, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`无法读取本地词库（${response.status}）`);
-        return response.json() as Promise<Dataset | PackedDataset>;
+    const vocabulary = fetch(`${import.meta.env.BASE_URL}vocabulary.json`, {
+      signal: controller.signal,
+    }).then(async (response) => {
+      if (!response.ok) throw new Error(`无法读取本地词库（${response.status}）`);
+      return response.json() as Promise<Dataset | PackedDataset>;
+    });
+    Promise.all([vocabulary, loadRecordings(controller.signal)])
+      .then(([dictionary, recordings]) => {
+        if (!controller.signal.aborted)
+          setData({ vocab: new Vocabulary(decodeDataset(dictionary)), recordings });
       })
-      .then((data) => setVocab(new Vocabulary(decodeDataset(data))))
       .catch((e) => {
         if (e.name !== 'AbortError') setError(e.message);
       });
@@ -699,7 +770,7 @@ export default function App() {
         </button>
       </div>
     );
-  if (!vocab)
+  if (!data)
     return (
       <div className="loading-screen" role="status">
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
@@ -708,5 +779,5 @@ export default function App() {
         <span className="loading-line" />
       </div>
     );
-  return <Explorer vocab={vocab} />;
+  return <Explorer vocab={data.vocab} recordings={data.recordings} />;
 }

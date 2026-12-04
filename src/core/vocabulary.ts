@@ -2,7 +2,15 @@ import { normalize, hiragana, wordId, kanjiOf } from './japaneseText';
 import { shikkenSources } from './shikken';
 import { DEFAULT_VOCABULARY_ORDER, type VocabularyOrder } from './vocabularyOrder';
 export { normalize, hiragana, wordId, kanjiOf } from './japaneseText';
-import type { Dataset, Entry, Filter, PackedDataset, LessonSource, Word } from './types';
+import type {
+  Dataset,
+  Entry,
+  Filter,
+  PackedDataset,
+  LessonSource,
+  TextbookLink,
+  Word,
+} from './types';
 
 export function decodeDataset(data: Dataset | PackedDataset): Dataset {
   if (data.version !== 2) return data as Dataset;
@@ -11,6 +19,7 @@ export function decodeDataset(data: Dataset | PackedDataset): Dataset {
     version: 1,
     metadata: data.metadata,
     textbookIndex: data.textbookIndex,
+    textbookLinks: data.textbookLinks,
     entries: data.entries.map(({ sense_ids, ...entry }) => {
       const senses = sense_ids.map((id) => data.senses[id]);
       if (!senses.length || senses.some((s) => !s)) throw new Error('词库义项索引不正确。');
@@ -37,7 +46,9 @@ export function sourceMatches(source: LessonSource, filter: Filter): boolean {
 export const entriesFor = (word: Word, filter: Filter) =>
   filter.scope === 'all'
     ? word.entries
-    : word.entries.filter((e) => e.sources.some((s) => sourceMatches(s, filter)));
+    : word.entries.filter((e) =>
+        [...e.sources, ...(e.linkedLessonSources ?? [])].some((s) => sourceMatches(s, filter)),
+      );
 
 function wordMatches(word: Word, filter: Filter) {
   return filter.scope === 'all' || !!word.lessonSources?.some((s) => sourceMatches(s, filter));
@@ -56,7 +67,7 @@ function studyRank(word: Word, entries: Entry[], filter: Filter, order: Vocabula
 
 export function referencesFor(entries: Entry[], filter?: Filter): string {
   return formatReferences(
-    entries.flatMap((e) => e.sources),
+    entries.flatMap((e) => [...e.sources, ...(e.linkedLessonSources ?? [])]),
     filter,
   );
 }
@@ -65,7 +76,7 @@ export function wordReferences(word: Word, filter?: Filter): string {
   return formatReferences(word.lessonSources ?? [], filter);
 }
 
-function formatReferences(sources: LessonSource[], filter?: Filter): string {
+export function formatReferences(sources: LessonSource[], filter?: Filter): string {
   return (['初级', '中级'] as const)
     .map((level) => {
       const refs = new Map<string, { lesson: number; symbol: string }>();
@@ -91,6 +102,8 @@ export class Vocabulary {
   readonly words = new Map<string, Word>();
   readonly byKanji = new Map<string, Set<string>>();
   private searchable = new Map<string, string>();
+  private textbookMatches = new Map<string, { word: Word; entry: Entry; link: TextbookLink }[]>();
+  private searchReadingMatches = new Map<string, { word: Word; entry: Entry }[]>();
   private scopes = new Map<string, Word[]>();
   private relations = new Map<string, Word[]>();
   private relationOrder = '';
@@ -112,16 +125,44 @@ export class Vocabulary {
       this.words.set(id, word);
       return word;
     };
+    const linkedEntryIds = new Set((data.textbookLinks ?? []).map((link) => link.entryId));
+    const linkedEntries = new Map<string, { word: Word; entry: Entry }>();
     for (const entry of data.entries) {
       const word = ensureWord(entry.word);
-      word.entries.push(entry);
+      const indexed = linkedEntryIds.has(entry.id) ? { ...entry, linkedLessonSources: [] } : entry;
+      word.entries.push(indexed);
+      for (const reading of indexed.searchReadings ?? []) {
+        const key = hiragana(reading).toLowerCase();
+        const matches = this.searchReadingMatches.get(key) ?? [];
+        matches.push({ word, entry: indexed });
+        this.searchReadingMatches.set(key, matches);
+      }
+      if (indexed !== entry) linkedEntries.set(entry.id, { word, entry: indexed });
       if (!data.textbookIndex && entry.sources.length)
         (word.lessonSources ??= []).push(...entry.sources);
     }
     for (const row of data.textbookIndex ?? []) {
       for (const text of row.words) (ensureWord(text).lessonSources ??= []).push(row);
     }
+    for (const link of data.textbookLinks ?? []) {
+      const target = linkedEntries.get(link.entryId);
+      if (!target) throw new Error('教材词形的词典条目索引不正确。');
+      (target.word.textbookLinks ??= []).push(link);
+      (target.word.lessonSources ??= []).push(...link.sources);
+      if (link.reading) target.entry.linkedLessonSources!.push(...link.sources);
+      for (const key of new Set(
+        [hiragana(link.word).toLowerCase(), hiragana(link.reading).toLowerCase()].filter(Boolean),
+      )) {
+        const matches = this.textbookMatches.get(key) ?? [];
+        matches.push({ ...target, link });
+        this.textbookMatches.set(key, matches);
+      }
+    }
     for (const word of this.words.values()) {
+      for (const entry of word.entries) {
+        const reading = hiragana(entry.reading_hiragana).toLowerCase();
+        this.searchReadingMatches.get(reading)?.push({ word, entry });
+      }
       for (const kanji of word.kanji) {
         if (!this.byKanji.has(kanji)) this.byKanji.set(kanji, new Set());
         this.byKanji.get(kanji)!.add(word.id);
@@ -133,6 +174,7 @@ export class Vocabulary {
             word.text,
             ...word.entries.flatMap((e) => [
               e.reading_hiragana,
+              ...(e.searchReadings ?? []),
               ...e.meanings_zh,
               ...e.meanings_en,
             ]),
@@ -140,6 +182,41 @@ export class Vocabulary {
         ).toLowerCase(),
       );
     }
+  }
+
+  exactTextbookMatches(query: string, filter: Filter): Word[] {
+    const links = (this.textbookMatches.get(hiragana(query).toLowerCase()) ?? []).filter(
+      ({ link }) => link.sources.some((source) => sourceMatches(source, filter)),
+    );
+    if (!links.length) return [];
+    const matches = new Map(links.map(({ word }) => [word.id, word]));
+    const original = this.words.get(wordId(query));
+    if (
+      original &&
+      entriesFor(original, filter).some(
+        (entry) =>
+          !links.some(
+            (match) =>
+              match.entry.jmdict_id === entry.jmdict_id &&
+              match.link.reading === entry.reading_hiragana,
+          ),
+      )
+    )
+      matches.set(original.id, original);
+    return [...matches.values()];
+  }
+
+  exactLookupMatches(query: string, filter: Filter): Word[] {
+    const textbook = this.exactTextbookMatches(query, filter);
+    const readings = (this.searchReadingMatches.get(hiragana(query).toLowerCase()) ?? []).filter(
+      ({ word, entry }) => entriesFor(word, filter).includes(entry),
+    );
+    if (!readings.length) return textbook;
+    const matches = new Map(textbook.map((word) => [word.id, word]));
+    for (const { word } of readings) matches.set(word.id, word);
+    const original = this.words.get(wordId(query));
+    if (original && entriesFor(original, filter).length) matches.set(original.id, original);
+    return [...matches.values()];
   }
 
   get(id: string): Word {
@@ -182,6 +259,12 @@ export class Vocabulary {
         [...(this.byKanji.get(kanji) ?? [])]
           .map((id) => this.words.get(id)!)
           .filter((word) => wordMatches(word, filter))
+          .filter((word) => {
+            const matches = this.exactTextbookMatches(word.text, filter);
+            return (
+              matches.length !== 1 || matches[0].id === word.id || !matches[0].kanji.includes(kanji)
+            );
+          })
           .map((word) => {
             const entries = entriesFor(word, filter);
             return {
@@ -214,6 +297,8 @@ export class Vocabulary {
   ): Word[] {
     const q = hiragana(query).toLowerCase();
     if (!q) return [];
+    const exact = this.exactLookupMatches(query, filter);
+    if (exact.length) return exact.slice(0, limit);
     const normalizedQuery = normalize(query);
     return this.inScope(filter)
       .filter((word) => {
@@ -223,7 +308,12 @@ export class Vocabulary {
         const scoped = hiragana(
           [
             word.text,
-            ...entries.flatMap((e) => [e.reading_hiragana, ...e.meanings_zh, ...e.meanings_en]),
+            ...entries.flatMap((e) => [
+              e.reading_hiragana,
+              ...(e.searchReadings ?? []),
+              ...e.meanings_zh,
+              ...e.meanings_en,
+            ]),
           ].join('|'),
         ).toLowerCase();
         return scoped.includes(q);

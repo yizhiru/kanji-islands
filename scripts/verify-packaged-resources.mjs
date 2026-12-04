@@ -16,4 +16,17 @@ for (const name of ['beginner.pdf', 'intermediate.pdf']) {
   const local = await readFile(path.join('public/sources', name));
   assert.equal(digest(external), digest(local), `安装包 PDF 不匹配：${name}`);
 }
-console.log('安装包中的词库、许可和教材 PDF 均已通过 SHA-256 校验。');
+const index = await readFile('public/recordings/index.json');
+assert.equal(
+  digest(asar.extractFile(archive, path.join('dist', 'recordings', 'index.json'))),
+  digest(index),
+  '安装包真人录音索引不匹配。',
+);
+const recordings = new Set(Object.values(JSON.parse(index).clips));
+assert(recordings.size, '真人录音索引为空。');
+for (const id of recordings) {
+  assert.match(id, /^[a-f0-9]{32}$/);
+  const clip = asar.extractFile(archive, path.join('dist', 'recordings', `${id}.opus`));
+  assert.equal(digest(clip).slice(0, 32), id, `安装包真人录音不匹配：${id}`);
+}
+console.log('安装包中的词库、真人录音、许可和教材 PDF 均已通过校验。');

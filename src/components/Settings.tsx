@@ -114,8 +114,9 @@ export function Settings({
       </section>
       <section className="settings-section" aria-label="日语朗读">
         <h3>日语朗读</h3>
+        <p>单词优先播放本地真人录音。缺少录音的单词和例句使用合成语音。</p>
         {speech.voicevox === 'desktop-only' ? (
-          <p>网页版使用系统日语语音。{speech.systemVoiceName || '未检测到本机日语语音。'}</p>
+          <p>系统日语语音：{speech.systemVoiceName || '未检测到'}</p>
         ) : (
           <>
             <label className="speech-engine-choice">

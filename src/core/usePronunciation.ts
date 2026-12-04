@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { recordingFor, type WordRecordings } from './recordings';
 import type { LocalSpeechEngine, LocalSpeechStatus, SpeechEngine } from './types';
 
 const preferenceKey = 'kanji-islands.speech-engine';
@@ -17,6 +18,7 @@ export function usePronunciation(
   autoPlay: boolean,
   request: number,
   onNotify: (message: string) => void,
+  recordings: WordRecordings,
 ) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [speaking, setSpeaking] = useState('');
@@ -141,14 +143,14 @@ export function usePronunciation(
         : '';
 
   const play = useCallback(
-    (reading = readings[0], automatic = false) => {
+    (reading: string, automatic = false, recording?: string) => {
       if (!reading) {
         if (!automatic) onNotify('这个词暂无可朗读的读音。');
         return;
       }
       const bridge = window.islands;
       const useVoicevox = voicevox === 'ready' && bridge?.synthesizeVoicevox;
-      if (!local && !useVoicevox && !voice) {
+      if (!recording && !local && !useVoicevox && !voice) {
         if (!automatic || !missingVoiceReported.current)
           onNotify(
             bridge?.voicevoxStatus
@@ -160,13 +162,14 @@ export function usePronunciation(
       }
       missingVoiceReported.current = false;
       // Each attempt owns its callbacks and audio; a new click or fallback retires the old one.
-      const engines: SpeechEngine[] = [];
+      const engines: (SpeechEngine | 'recording')[] = [];
       if (local) engines.push(local);
       else {
         if (voice) engines.push('system');
         if (useVoicevox)
           engine === 'voicevox' ? engines.unshift('voicevox') : engines.push('voicevox');
       }
+      if (recording) engines.unshift('recording');
       let index = 0;
       function attempt() {
         const id = ++speechID.current;
@@ -186,9 +189,11 @@ export function usePronunciation(
           else {
             finish();
             onNotify(
-              local
-                ? `${names[local]} 朗读失败，可在设置中查看状态并重试。`
-                : '朗读失败，请在设置中检查 VOICEVOX 连接或系统日语语音。',
+              engine === 'recording'
+                ? '真人录音播放失败，请重试或在设置中检查日语朗读引擎。'
+                : local
+                  ? `${names[local]} 朗读失败，可在设置中查看状态并重试。`
+                  : '朗读失败，请在设置中检查 VOICEVOX 连接或系统日语语音。',
             );
           }
         };
@@ -211,17 +216,35 @@ export function usePronunciation(
           return;
         }
         // Allow slow cold starts when VOICEVOX is the only available engine.
-        const timer = index < engines.length ? window.setTimeout(fail, fallbackWaitMs) : undefined;
-        releaseAudio.current = () => window.clearTimeout(timer);
+        const controller = engine === 'recording' ? new AbortController() : undefined;
+        const timer =
+          controller || index < engines.length
+            ? window.setTimeout(fail, fallbackWaitMs)
+            : undefined;
+        releaseAudio.current = () => {
+          controller?.abort();
+          window.clearTimeout(timer);
+        };
         void (async () => {
           try {
-            const wav =
-              engine === 'voicevox'
-                ? await bridge!.synthesizeVoicevox(reading)
-                : await bridge!.synthesizeLocal(engine, reading);
+            let clip: Blob;
+            if (engine === 'recording') {
+              const response = await fetch(
+                `${import.meta.env.BASE_URL}recordings/${recording}.opus`,
+                { signal: controller?.signal },
+              );
+              if (!response.ok) throw new Error('Recording unavailable');
+              clip = new Blob([await response.arrayBuffer()], { type: 'audio/ogg; codecs=opus' });
+            } else {
+              const wav =
+                engine === 'voicevox'
+                  ? await bridge!.synthesizeVoicevox(reading)
+                  : await bridge!.synthesizeLocal(engine, reading);
+              clip = new Blob([wav], { type: 'audio/wav' });
+            }
             if (!current()) return;
             const player = new Audio();
-            const url = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+            const url = URL.createObjectURL(clip);
             releaseAudio.current = () => {
               window.clearTimeout(timer);
               player.onended = null;
@@ -242,14 +265,20 @@ export function usePronunciation(
       }
       attempt();
     },
-    [voice, voicevox, engine, local, readingKey, onNotify, stopAudio, stop],
+    [voice, voicevox, engine, local, onNotify, stopAudio, stop],
   );
 
+  const playWord = useCallback(
+    (word: string, reading: string, automatic = false) =>
+      play(reading, automatic, recordingFor(recordings, word, reading)),
+    [play, recordings],
+  );
+  const firstReading = readings[0] ?? '';
   useEffect(() => {
     if (request === lastRequest.current) return;
     lastRequest.current = request;
-    if (autoPlay) play(undefined, true);
-  }, [request, autoPlay, play]);
+    if (autoPlay) playWord(word, firstReading, true);
+  }, [request, autoPlay, playWord, word, firstReading]);
 
   return {
     voicevox,
@@ -267,7 +296,9 @@ export function usePronunciation(
     canPlay: !!local || voicevox === 'ready' || !!voice,
     speaking,
     stop,
-    play,
+    play: (text: string) => play(text),
+    playWord,
+    hasRecording: (word: string, reading: string) => !!recordingFor(recordings, word, reading),
   };
 }
 

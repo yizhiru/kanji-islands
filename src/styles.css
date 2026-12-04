@@ -798,6 +798,25 @@ button:hover:not(:disabled) {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+.pitch-reading {
+  white-space: nowrap;
+}
+.pitch-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding-inline: 0.16em;
+  border: 1px solid #73876f;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.9375em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+  vertical-align: middle;
+}
 .word-references {
   font-size: 14px;
   display: flex;
@@ -813,6 +832,37 @@ button:hover:not(:disabled) {
 }
 .word-references > span {
   min-width: 0;
+}
+.textbook-forms {
+  padding-block: 14px 18px;
+}
+.textbook-forms dl {
+  margin: 0;
+}
+.textbook-forms dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  padding: 4px 0;
+}
+.textbook-forms dt,
+.textbook-forms dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.textbook-forms dd,
+.textbook-forms small,
+.textbook-form-relation {
+  color: #617054;
+  font-size: 12px;
+}
+.textbook-forms small {
+  margin-inline-start: 6px;
+}
+.textbook-form-relation {
+  margin-top: 2px;
 }
 .reading-help {
   flex-shrink: 0;

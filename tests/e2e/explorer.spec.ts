@@ -12,7 +12,7 @@ test('expands a word into a multi-hop network, shows selected readings, and supp
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.getByTestId('word-node')).toHaveCount(1);
-  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はっぴょう');
+  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はっぴょう 0');
   await page.getByRole('button', { name: '展开汉字発', exact: true }).click();
   await expect(page.getByTestId('word-node')).not.toHaveCount(1);
   await expect(
@@ -22,13 +22,13 @@ test('expands a word into a multi-hop network, shows selected readings, and supp
   ).toBeVisible();
   const firstCount = await page.getByTestId('word-node').count();
   await page.getByRole('button', { name: '选中词汇発音', exact: true }).click();
-  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん');
+  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん 0');
   await page.getByRole('button', { name: '展开汉字音', exact: true }).click();
   await expect.poll(() => page.getByTestId('word-node').count()).toBeGreaterThan(firstCount);
   await expect(page.getByRole('button', { name: '继续展开共用汉字発', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '继续展开共用汉字音', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '显示读音', exact: true }).click();
-  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん');
+  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん 0');
   await page.getByRole('button', { name: '撤回上一步' }).click();
   await expect(page.getByTestId('word-node')).toHaveCount(firstCount);
   await page.getByRole('button', { name: '重做', exact: true }).click();
@@ -58,12 +58,12 @@ test('hides card readings on hover and focus while details stay visible independ
   await card.hover();
   await expect(card.locator('.node-reading')).toBeHidden();
   await page.getByRole('button', { name: '选中词汇発音', exact: true }).click();
-  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん');
+  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん 0');
   await page.getByRole('button', { name: '显示读音', exact: true }).click();
   await expect(root.locator('.node-reading')).toBeVisible();
   await page.getByRole('button', { name: '显示读音', exact: true }).click();
   await expect(root.locator('.node-reading')).toBeHidden();
-  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん');
+  await expect(page.getByLabel('平假名读音', { exact: true })).toHaveText('はつおん 0');
 });
 
 test('persists display settings and toggles card readings with Alt+R', async ({ page }) => {
@@ -167,7 +167,7 @@ test('drags vocabulary sources horizontally, persists the order, and retains not
   await expect
     .poll(async () => {
       const placeholder = await list.locator('[data-placeholder]').boundingBox();
-      return Math.round(placeholder!.x - first.x);
+      return Math.round(Math.abs(placeholder!.x - first.x));
     })
     .toBe(0);
   await expect(list.getByRole('button')).toHaveText(['N5', 'N4', 'N3', 'N2', 'N1', '标日']);
@@ -256,8 +256,10 @@ test('shows the app version, developer link and dictionary credits alongside inf
   await page.getByRole('button', { name: '关闭关于' }).click();
   await page.getByRole('combobox', { name: '输入起始词' }).fill('分かりません');
   await page.getByRole('button', { name: '开始探索' }).click();
-  await expect(page.getByText('礼貌体否定式', { exact: true })).toBeVisible();
-  await expect(page.getByText('以下为原形释义；实际含义需结合活用。')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '分かる', exact: true })).toBeVisible();
+  const form = page.getByRole('region', { name: '标日教材写法' });
+  await expect(form.getByText('分かりません', { exact: true })).toBeVisible();
+  await expect(form).toContainText('「分かる」的礼貌体否定式');
   await expect(page.locator('.word-references')).toContainText('标日初级');
   await expect(page.getByRole('button', { name: '教材出处与原始记录' })).toHaveCount(0);
 });
@@ -569,17 +571,17 @@ test('labels word islands by grammatical class with readings shown or hidden', a
   await expect(label).toBeVisible();
   await expect(root.locator('.node-reading')).toBeHidden();
   const input = page.getByRole('combobox', { name: '输入起始词' });
-  for (const [word, short, full] of [
-    ['走る', '五段', '五段动词'],
-    ['食べる', '一段', '一段动词'],
-    ['美しい', 'い形', 'い形容词'],
-    ['静か', 'な形', 'な形容词'],
-    ['おいしさ', '名', '名词'],
-    ['架空発表', '?', '词性未标注'],
+  for (const [word, headword, short, full] of [
+    ['走る', '走る', '五段', '五段动词'],
+    ['食べる', '食べる', '一段', '一段动词'],
+    ['美しい', '美しい', 'い形', 'い形容词'],
+    ['静か', '静か', 'な形', 'な形容词'],
+    ['おいしさ', 'おいしい', 'い形', 'い形容词'],
+    ['架空発表', '架空発表', '?', '词性未标注'],
   ]) {
     await input.fill(word);
     await page.getByRole('button', { name: '开始探索', exact: true }).click();
-    await expect(root).toHaveAttribute('data-word', word);
+    await expect(root).toHaveAttribute('data-word', headword);
     await expect(label).toHaveText(short);
     await expect(page.getByLabel('词性', { exact: true })).toContainText(full);
   }

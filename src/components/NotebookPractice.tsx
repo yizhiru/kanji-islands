@@ -13,6 +13,7 @@ import {
 import type { PronunciationController } from '../core/usePronunciation';
 import { practiceAnswer, type PracticeCard } from '../core/practiceBooks';
 import type { Vocabulary } from '../core/vocabulary';
+import { WordReadings } from './WordReadings';
 
 const shortcuts = {
   kana: { key: 'A', label: '显示或隐藏假名' },
@@ -195,7 +196,7 @@ export function NotebookPractice({
                   lang="ja"
                   aria-keyshortcuts={shortcuts.speak.key}
                   aria-label={`朗读${card.word}`}
-                  onClick={() => speech.play(answer.readings[0] ?? '')}
+                  onClick={() => speech.playWord(card.word, answer.readings[0] ?? '')}
                 >
                   {card.word}
                   <Volume2 size={23} aria-hidden="true" />
@@ -203,7 +204,11 @@ export function NotebookPractice({
                 </button>
                 {showKana ? (
                   <p className="practice-kana" lang="ja">
-                    {answer.readings.join(' / ') || '暂无假名'}
+                    {answer.readings.length ? (
+                      <WordReadings word={card.word} readings={answer.readings} />
+                    ) : (
+                      '暂无假名'
+                    )}
                   </p>
                 ) : (
                   <p className="practice-hint">

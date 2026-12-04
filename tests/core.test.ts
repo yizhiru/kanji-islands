@@ -376,6 +376,27 @@ describe('production vocabulary integrity', () => {
       data.entries.reduce((sum, e) => sum + e.senses.length, 0),
     );
   });
+  it('ships both restricted 話 senses for the two spellings listed by Jitendex', () => {
+    const entries = new Map(
+      data.entries
+        .filter((entry) => entry.jmdict_id === 1600900 && entry.reading_hiragana === 'はなし')
+        .map((entry) => [entry.word, entry.senses]),
+    );
+    for (const spelling of ['話', '話し']) {
+      const senses = entries.get(spelling)!;
+      const conversation = senses.find((sense) => sense.id === 'jmdict:1600900:sense:1');
+      expect(conversation?.zh.join('')).toContain('谈话');
+      expect(conversation?.en).toContain('conversation');
+      expect(senses.find((sense) => sense.id === 'jmdict:1600900:sense:3')?.zh.join('')).toContain(
+        '协商',
+      );
+    }
+    for (const spelling of ['咄', '噺']) {
+      const senses = entries.get(spelling)!;
+      expect(senses.map((sense) => sense.id)).not.toContain('jmdict:1600900:sense:1');
+      expect(senses.map((sense) => sense.id)).not.toContain('jmdict:1600900:sense:3');
+    }
+  });
   it.skipIf(!existsSync('data/vocabulary/vocabulary.json'))(
     'retains every verified textbook source on the exact word, reading and dictionary ID',
     () => {

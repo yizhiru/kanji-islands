@@ -66,7 +66,8 @@ try {
       !!document.querySelector('[data-testid="word-node"]'),
     transform,
   );
-  assert.equal(await page.getByLabel('平假名读音', { exact: true }).textContent(), 'はっぴょう');
+  const selectedKana = page.getByLabel('平假名读音', { exact: true });
+  assert.equal(await selectedKana.textContent(), 'はっぴょう 0');
   assert.equal(
     await page.getByRole('button', { name: '显示读音', exact: true }).getAttribute('aria-pressed'),
     'true',
@@ -84,6 +85,21 @@ try {
   assert.equal(await collapseCount.inputValue(), '2');
   await page.getByRole('button', { name: '关闭设置', exact: true }).click();
   assert.match(page.url(), /^islands:\/\/app\/index\.html$/);
+  const recordedWord = await page.evaluate(async () => {
+    const { clips } = await (await fetch('./recordings/index.json')).json();
+    const source = await fetch(`./recordings/${clips['学校\tがっこう']}.opus`);
+    if (!source.ok) throw new Error('Bundled recording unavailable');
+    const decoder = new OfflineAudioContext(1, 1, 32000);
+    const decoded = await decoder.decodeAudioData(await source.arrayBuffer());
+    return {
+      duration: decoded.duration,
+      audible: decoded.getChannelData(0).some((sample) => Math.abs(sample) > 0.01),
+    };
+  });
+  assert(
+    recordedWord.duration > 0.1 && recordedWord.audible,
+    'Bundled recording is silent or empty',
+  );
   assert.deepEqual(await page.evaluate(() => Object.keys(window.islands)), [
     'voicevoxStatus',
     'synthesizeVoicevox',
@@ -150,7 +166,7 @@ try {
   assert.equal(await desktop.evaluate(({ clipboard }) => clipboard.readText()), '発音');
   assert.equal(await page.getByRole('heading', { name: '発表', exact: true }).count(), 1);
   await page.getByRole('button', { name: '选中词汇発音', exact: true }).click();
-  assert.equal(await page.getByLabel('平假名读音', { exact: true }).textContent(), 'はつおん');
+  assert.equal(await selectedKana.textContent(), 'はつおん 0');
   await page.getByRole('button', { name: '展开汉字音', exact: true }).click();
   await page.waitForFunction(
     (count) => document.querySelectorAll('[data-testid="word-node"]').length > count,
@@ -165,7 +181,7 @@ try {
     (count) => document.querySelectorAll('[data-testid="word-node"]').length < count,
     fullCount,
   );
-  assert.equal(await page.getByLabel('平假名读音', { exact: true }).textContent(), 'はつおん');
+  assert.equal(await selectedKana.textContent(), 'はつおん 0');
   await page.getByRole('button', { name: '设置', exact: true }).click();
   await collapseCount.fill('2');
   await page.getByRole('button', { name: '关闭设置', exact: true }).click();

@@ -58,11 +58,13 @@ function ImportedLanguage({
 export function EntryMeanings({
   word,
   entry,
+  chineseVersion,
   dictionaries,
   speech,
 }: {
   word: string;
   entry: Entry;
+  chineseVersion: string;
   dictionaries: DictionaryInfo[];
   speech: PronunciationController;
 }) {
@@ -125,7 +127,11 @@ export function EntryMeanings({
           <summary>
             <h4>中文释义</h4>
             <span className="definition-source" lang="zh-CN">
-              {chinese.length ? chinese[0].dictionary.title : 'Jitendex 中文版'}
+              {chinese.length
+                ? chinese[0].dictionary.title
+                : entry.dictionarySource === 'tomoshi' || chineseVersion?.startsWith('Tomoshi')
+                  ? 'Tomoshi'
+                  : 'Jitendex 中文版'}
             </span>
           </summary>
           {chinese.length ? (
@@ -163,7 +169,7 @@ export function EntryMeanings({
         <summary>
           <h4>英文释义</h4>
           <span className="definition-source" lang="zh-CN">
-            Jitendex / JMdict
+            {entry.dictionarySource === 'tomoshi' ? 'Tomoshi / JMnedict' : 'Jitendex / JMdict'}
           </span>
         </summary>
         <ol className="sense-list">

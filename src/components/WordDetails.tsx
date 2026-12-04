@@ -1,16 +1,24 @@
 import { ArrowUpRight, BookOpen, Eye, EyeOff, GitBranch, Plus } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
-import type { Filter, Network } from '../core/types';
+import type { Filter, LessonSource, Network } from '../core/types';
 import type { RelatedSort, VocabularyOrder } from '../core/vocabularyOrder';
 import { VocabularyOrderControl } from './VocabularyOrderControl';
 import { BATCH_SIZE } from '../core/network';
-import { entriesFor, referencesFor, wordReferences, Vocabulary } from '../core/vocabulary';
+import {
+  entriesFor,
+  formatReferences,
+  hiragana,
+  referencesFor,
+  wordReferences,
+  Vocabulary,
+} from '../core/vocabulary';
 import { partsOfSpeech } from '../core/partsOfSpeech';
 import { verbPairsFor } from '../core/verbPairs';
 import { EntryMeanings } from './EntryMeanings';
 import type { DictionaryInfo } from '../core/dictionaries/types';
 import { CopyButton } from './CopyButton';
 import { Pronunciation } from './Pronunciation';
+import { WordReadings } from './WordReadings';
 import type { PronunciationController } from '../core/usePronunciation';
 
 const formNames: Record<string, string> = {
@@ -24,6 +32,7 @@ const formNames: Record<string, string> = {
   adverbial_ku: 'く形（副词用法）',
   adverbial_ni: 'に形（副词用法）',
   nominal_sa: 'さ形（名词化）',
+  suru: 'する形式',
 };
 const textbookReferences = (references: string) => references.replace(/初级|中级/g, '标日$&');
 interface Props {
@@ -31,6 +40,7 @@ interface Props {
   dictionaries: DictionaryInfo[];
   network: Network;
   filter: Filter;
+  textbookQuery?: string;
   onSelect: (id: string) => void;
   onNotify: (message: string) => void;
   speech: PronunciationController;
@@ -48,6 +58,7 @@ export function WordDetails({
   dictionaries,
   network,
   filter,
+  textbookQuery,
   onSelect,
   onNotify,
   speech,
@@ -65,7 +76,7 @@ export function WordDetails({
   const word = vocab.get(network.selected);
   const entries = word.entries;
   const scopedEntries = entriesFor(word, filter);
-  const readings = [...new Set(entries.map((entry) => entry.reading_hiragana))];
+  const readings = [...new Set(entries.map((entry) => entry.reading_hiragana).filter(Boolean))];
   const indexedPolyphone = readings.length > 1 && !!word.lessonSources?.length;
   const [chosenKanji, setChosenKanji] = useState('');
   const [relatedPages, setRelatedPages] = useState<Record<string, number>>({});
@@ -98,6 +109,31 @@ export function WordDetails({
   const verifiedReferences = indexedPolyphone
     ? textbookReferences(referencesFor(entries, filter))
     : '';
+  const forms = new Map<
+    string,
+    { text: string; reading: string; form?: string; sources: LessonSource[] }
+  >();
+  if (word.textbookLinks?.length) {
+    const addForm = (text: string, reading: string, sources: LessonSource[], form?: string) => {
+      const key = JSON.stringify([text, reading, form]);
+      const row = forms.get(key) ?? { text, reading, form, sources: [] };
+      row.sources.push(...sources);
+      forms.set(key, row);
+    };
+    for (const link of word.textbookLinks)
+      addForm(link.word, link.reading, link.sources, link.form);
+    for (const entry of entries)
+      for (const source of entry.sources) addForm(word.text, entry.reading_hiragana, [source]);
+  }
+  const textbookForms = [...forms.values()]
+    .flatMap(({ text, reading, form, sources }) => {
+      const lessons = textbookReferences(formatReferences(sources, filter));
+      const matched = [text, reading].some(
+        (value) => hiragana(value).toLowerCase() === textbookQuery,
+      );
+      return lessons ? [{ text, reading, form, lessons, matched }] : [];
+    })
+    .sort((left, right) => Number(right.matched) - Number(left.matched));
   return (
     <aside id="word-details" className="details-panel" aria-label="词汇详情" hidden={collapsed}>
       <div className="details-heading">
@@ -114,7 +150,11 @@ export function WordDetails({
           {notebook.has(word.id) ? '移出生词本' : '加入生词本'}
         </button>
         <p className="selected-reading" lang="ja" aria-label="平假名读音">
-          {readings.join(' / ') || '词库中暂无读音'}
+          {readings.length ? (
+            <WordReadings word={word.text} readings={readings} />
+          ) : (
+            '词库中暂无读音'
+          )}
         </p>
         <p className="selected-pos" aria-label="词性">
           {partsOfSpeech(scopedEntries.length ? scopedEntries : entries).full}
@@ -203,6 +243,29 @@ export function WordDetails({
           )}
         </div>
       </div>
+      {textbookForms.length > 0 && (
+        <section className="textbook-forms" aria-label="标日教材写法">
+          <div className="section-title">
+            <h3>标日教材写法</h3>
+          </div>
+          <dl>
+            {textbookForms.map(({ text, reading, form, lessons }) => (
+              <div key={JSON.stringify([text, reading, form])}>
+                <dt>
+                  <span lang="ja">{text}</span>
+                  {reading && reading !== text && <small lang="ja">{reading}</small>}
+                  {form && formNames[form] && (
+                    <div className="textbook-form-relation">
+                      「<span lang="ja">{word.text}</span>」的{formNames[form]}
+                    </div>
+                  )}
+                </dt>
+                <dd>{lessons}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       <section className="expand-section">
         <div className="section-title">
           <h3>汉字连接</h3>
@@ -254,6 +317,7 @@ export function WordDetails({
                 {entries.length > 1 && (
                   <span className="variant-label">
                     {entry.reading_hiragana}
+                    {entry.supplementalReading && ' · Tomoshi 补充读音'}
                     {entryReferences
                       ? ' · ' + entryReferences
                       : indexedPolyphone
@@ -275,6 +339,7 @@ export function WordDetails({
                 <EntryMeanings
                   word={word.text}
                   entry={entry}
+                  chineseVersion={vocab.data.metadata.chineseVersion}
                   dictionaries={dictionaries}
                   speech={speech}
                 />

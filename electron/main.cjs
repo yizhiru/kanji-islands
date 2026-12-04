@@ -39,6 +39,9 @@ function createWindow() {
     'https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use',
     'https://jitendex.org/pages/downloads.html',
     'https://jitendex.org/pages/legal.html',
+    'https://github.com/tomoshi-app/tomoshi-dict-data',
+    'https://github.com/kanjialive/kanji-data-media',
+    'https://creativecommons.org/licenses/by/4.0/',
     'https://voicevox.hiroshiba.jp/',
     'https://voicevox.hiroshiba.jp/how_to_use/',
   ]);

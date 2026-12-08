@@ -61,12 +61,14 @@ gh run download RUN_ID --repo yizhiru/kanji-islands --dir release/windows-cloud
 
 ## 更新词库
 
-本机完成词库核对或升级后，重新执行 `prepare` 和 `upload`。新资源使用新的草稿标签和附件 ID，本地密钥复用；旧草稿保留用于追溯。上传只更新后续运行的默认资源，不会自动触发构建。不要在已有构建运行期间更新资源配置，以免新旧附件与校验值混用导致校验失败。
+本机完成词库核对或升级后，重新执行 `prepare` 和 `upload`。新资源使用新的草稿标签和附件 ID，本地密钥复用。上传只更新后续运行的默认资源，不会自动触发构建。请在 Windows 构建和草稿清理均结束后更新资源配置，以免并发操作使用不同的附件和校验值。
+
+Windows 安装包构建成功后，`Clean old Windows build drafts` 会核对当前配置的附件 ID 与 SHA-256，保留当前资源，并删除上传时间更早的 Windows 资源草稿。存在排队或运行中的 Windows 构建、较新的资源草稿或未完成的资源上传时，清理留待下次运行。也可在 Actions 中手动运行这项清理。已发布的版本和安装包会保留。需要保存历史资源时，可以在切换资源前备份本机的加密包和清单。
 
 ## 本地验证
 
 ```sh
-node --test tests/cloud-build-data.test.mjs
+node --test tests/cloud-build-data.test.mjs tests/prune-windows-build-drafts.test.mjs
 ```
 
-这会验证包含日文文件名的资源恢复、PDF 路径映射，以及错误密钥、损坏内容和错误 SHA-256 在写入文件前被拒绝。
+这些检查涵盖资源恢复、PDF 路径映射、完整性校验，以及旧草稿清理时对当前资源、并发构建和上传的保护。

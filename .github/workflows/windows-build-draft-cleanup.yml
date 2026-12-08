@@ -1,0 +1,43 @@
+name: Clean old Windows build drafts
+
+on:
+  workflow_run:
+    workflows: [Windows installer]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: windows-build-draft-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out cleanup script from the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+
+      - name: Remove superseded resource drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WINDOWS_BUILD_DATA_ASSET_ID: ${{ vars.WINDOWS_BUILD_DATA_ASSET_ID }}
+          WINDOWS_BUILD_DATA_SHA256: ${{ vars.WINDOWS_BUILD_DATA_SHA256 }}
+        run: node scripts/prune-windows-build-drafts.mjs

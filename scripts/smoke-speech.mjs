@@ -143,5 +143,6 @@ try {
   console.log(`${engines.join(', ')} synthesized after restart with HTTPS downloads blocked.`);
 } finally {
   await desktop?.close();
-  await rm(profile, { recursive: true, force: true });
+  // Windows can hold the Style-Bert-VITS2 directory briefly as its child process exits.
+  await rm(profile, { recursive: true, force: true, maxRetries: 12, retryDelay: 250 });
 }

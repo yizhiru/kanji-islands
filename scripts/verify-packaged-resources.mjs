@@ -42,9 +42,10 @@ assert(
   (await readdir(speechDirectory)).some((name) => /^sbv2-worker(?:\.exe)?$/.test(name)),
   '安装包缺少 Style-Bert-VITS2 推理程序。',
 );
-assert(
-  (await readFile(path.join(speech, 'licenses', 'stylebert', 'NAIST-JDIC.txt'))).length,
-  'Style-Bert-VITS2 日语词典许可为空。',
+assert.equal(
+  digest(await readFile(path.join(speech, 'licenses', 'stylebert', 'NAIST-JDIC.txt'))),
+  digest(await readFile('speech/NAIST-JDIC.txt')),
+  '安装包中的 NAIST-JDIC 词典许可不匹配。',
 );
 const runtime = await readdir(path.join(speech, 'voicevox-runtime'));
 assert(

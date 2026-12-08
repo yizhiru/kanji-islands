@@ -42,10 +42,9 @@ function buildStyleBert() {
   fs.copyFileSync(path.join(compiled, path.basename(styleBert)), styleBert);
   const licenses = path.join(runtime, '_internal', 'licenses', 'stylebert');
   fs.mkdirSync(licenses, { recursive: true });
-  fs.copyFileSync(
-    path.join(root, 'speech', 'SBV2-CORE-LICENSE.txt'),
-    path.join(licenses, 'SBV2-CORE-LICENSE.txt'),
-  );
+  // Use the pinned dictionary's notice even when Cargo does not extract its sources.
+  for (const name of ['SBV2-CORE-LICENSE.txt', 'NAIST-JDIC.txt'])
+    fs.copyFileSync(path.join(root, 'speech', name), path.join(licenses, name));
   const host = /^host: (.+)$/m.exec(execFileSync('rustc', ['-vV'], { encoding: 'utf8' }))[1];
   const { packages } = JSON.parse(
     execFileSync(
@@ -72,12 +71,6 @@ function buildStyleBert() {
       fs.mkdirSync(target, { recursive: true });
       fs.copyFileSync(path.join(source, file.name), path.join(target, file.name));
     }
-  }
-  const rustBuild = path.join(compiled, 'build');
-  for (const folder of fs.readdirSync(rustBuild)) {
-    if (!folder.startsWith('jpreprocess-naist-jdic-')) continue;
-    const notice = path.join(rustBuild, folder, 'out', 'naist-jdic', 'COPYING');
-    if (fs.existsSync(notice)) fs.copyFileSync(notice, path.join(licenses, 'NAIST-JDIC.txt'));
   }
 }
 

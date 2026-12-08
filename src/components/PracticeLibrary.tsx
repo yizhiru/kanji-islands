@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Download, Upload, X } from 'lucide-react';
-import { n2Book as n2, shikkenBooks, shikkenLevels } from '../core/shikken';
 import { useNotebookPracticeBook } from '../core/notebook';
 import {
   deletePracticeBook,
@@ -13,27 +12,51 @@ import {
   type PracticeBook,
   type PracticeCard,
 } from '../core/practiceBooks';
+import { parseQuizBook, quizLabels } from '../core/quizBook';
+import { bundledQuizzes, loadBundledQuiz, quizCoverage, type QuizBook } from '../core/quizSources';
+import { n2Book as n2, shikkenBooks, shikkenLevels } from '../core/shikken';
+import {
+  migrateStudyProgress,
+  orderedNotebookCards,
+  prioritizeStudyKeys,
+  useStudyProgress,
+} from '../core/studyProgress';
 import type { PronunciationController } from '../core/usePronunciation';
 import { type Vocabulary, wordId } from '../core/vocabulary';
-import { NotebookPractice } from './NotebookPractice';
+import { wordReadingKey } from '../core/japaneseText';
+import { BookPractice } from './BookPractice';
+import type { StudyCard } from '../core/quizSession';
 
-const GROUP_SIZE = 20;
-const groupKey = (id: string) => `kanji-islands.practice-group.${id}`;
-
-// Imported rows are immutable. Shikken's ranks can change between editions.
-function cardKey(book: PracticeBook, card: PracticeCard, row: number) {
+// Keep the existing removal identifiers. Imported rows keep their original indices.
+function removalKey(book: PracticeBook, card: PracticeCard, row: number) {
   return shikkenLevels.has(book.id) ? JSON.stringify([card.word, card.reading]) : String(row);
 }
 
-function lastGroup(book: PracticeBook) {
-  try {
-    const group = Number(localStorage.getItem(groupKey(book.id)));
-    if (Number.isInteger(group) && group >= 0 && group * GROUP_SIZE < book.cards.length)
-      return group;
-  } catch {
-    // Practice also works without saved progress.
+function studyKey(book: PracticeBook, card: PracticeCard, row: number) {
+  if (book.id === 'notebook') return wordId(card.word);
+  if (shikkenLevels.has(book.id)) return wordReadingKey(card.word, card.reading ?? '');
+  return String(row);
+}
+
+function resumeOrder(
+  book: PracticeBook,
+  cards: readonly StudyCard[],
+  { legacyGroup, legacyOrder }: ReturnType<typeof useStudyProgress>,
+) {
+  if (book.id === 'notebook') {
+    const lookup = new Map(cards.map((item) => [item.card, item]));
+    return orderedNotebookCards(
+      cards.map((item) => item.card),
+      legacyOrder,
+    ).map((card) => lookup.get(card)!);
   }
-  return 0;
+  // The old selector only recorded a starting point, so all unstudied words remain eligible.
+  if (legacyGroup && book.cards[legacyGroup * 20]) {
+    const later = new Set(book.cards.slice(legacyGroup * 20));
+    const index = cards.findIndex(({ card }) => later.has(card));
+    if (index > 0) return [...cards.slice(index), ...cards.slice(0, index)];
+  }
+  return cards;
 }
 
 interface Props {
@@ -60,36 +83,110 @@ export default function PracticeLibrary({
   const [books, setBooks] = useState<PracticeBook[]>([]);
   const [removals, setRemovals] = useState(new Map<string, Set<string>>());
   const notebook = useNotebookPracticeBook(words, vocab);
-  const choices = [notebook, ...shikkenBooks, ...books];
+  const bookGroups = [
+    { label: 'N5–N1 核心词库', books: shikkenBooks },
+    { label: '自定义词本', books: [notebook, ...books] },
+  ];
+  const choices = bookGroups.flatMap((group) => group.books);
   const [selected, setSelected] = useState(words.size ? notebook.id : n2.id);
-  const book = choices.find((item) => item.id === selected) ?? n2;
+  const book: PracticeBook = choices.find((item) => item.id === selected) ?? n2;
   const personal = book.id === notebook.id;
   const shikkenLevel = shikkenLevels.get(book.id);
-  const [group, setGroup] = useState(() => (personal ? 0 : lastGroup(n2)));
-  const catalog = useMemo(() => {
-    const result = new Map<string, { groups: PracticeCard[][]; count: number }>();
-    for (const source of [...shikkenBooks, ...books]) {
-      const excluded = removals.get(source.id);
-      const groups: PracticeCard[][] = [];
-      let count = 0;
-      for (let start = 0; start < source.cards.length; start += GROUP_SIZE) {
-        const cards = source.cards
-          .slice(start, start + GROUP_SIZE)
-          .filter((card, i) => !excluded?.has(cardKey(source, card, start + i)));
-        groups.push(cards);
-        count += cards.length;
-      }
-      result.set(source.id, { groups, count });
-    }
-    return result;
-  }, [books, removals]);
-  const deck = catalog.get(book.id);
-  const cards = deck ? (deck.groups[group] ?? []) : book.cards;
-  const nextGroup = deck?.groups.findIndex((items, i) => i > group && items.length > 0) ?? -1;
+  const bundledFile = bundledQuizzes.get(book.id);
+  const useSharedQuiz = !shikkenLevel && !book.source;
+  const [quizFiles, setQuizFiles] = useState(new Map<string, QuizBook | null>());
   const [practicing, setPracticing] = useState(false);
   const [busy, setBusy] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [draftGoal, setDraftGoal] = useState<string | null>(null);
+  const progress = useStudyProgress(book.id, onNotify);
+
+  const catalog = useMemo(() => {
+    const result = new Map<string, StudyCard[]>();
+    for (const source of [...shikkenBooks, ...books]) {
+      const excluded = removals.get(source.id);
+      result.set(
+        source.id,
+        source.cards.flatMap((card, row) =>
+          excluded?.has(removalKey(source, card, row))
+            ? []
+            : [{ key: studyKey(source, card, row), card }],
+        ),
+      );
+    }
+    return result;
+  }, [books, removals]);
+
+  const available = useMemo(
+    () =>
+      catalog.get(book.id) ??
+      book.cards.map((card, row) => ({ key: studyKey(book, card, row), card })),
+    [book, catalog],
+  );
+  const needsBundled = useSharedQuiz && available.length > 0;
+  const requiredFiles = useMemo(
+    () => (bundledFile ? [bundledFile] : needsBundled ? [...bundledQuizzes.values()] : []),
+    [bundledFile, needsBundled],
+  );
+  const quizFailed = requiredFiles.some((file) => quizFiles.get(file) === null);
+  const quizLoading = requiredFiles.some((file) => !quizFiles.has(file));
+  const quiz = useMemo(() => {
+    if (quizFailed || quizLoading) return undefined;
+    const sources = requiredFiles.flatMap((file) => quizFiles.get(file) ?? []);
+    const imported = useSharedQuiz
+      ? books.filter((source) => source.source).sort((a, b) => a.id.localeCompare(b.id))
+      : [];
+    return quizCoverage(available, [...sources, ...imported]);
+  }, [available, books, quizFailed, quizFiles, quizLoading, requiredFiles, useSharedQuiz]);
+
+  useEffect(() => {
+    const missing = requiredFiles.filter((file) => !quizFiles.has(file));
+    if (!missing.length) return;
+    let active = true;
+    void Promise.allSettled(missing.map(loadBundledQuiz)).then((results) => {
+      if (!active) return;
+      setQuizFiles((current) => {
+        const loaded = new Map(current);
+        for (const [index, result] of results.entries()) {
+          loaded.set(missing[index], result.status === 'fulfilled' ? result.value : null);
+        }
+        return loaded;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [quizFiles, requiredFiles]);
+
+  function retryQuiz() {
+    setQuizFiles((current) => {
+      const retry = new Map(current);
+      for (const file of requiredFiles) if (retry.get(file) === null) retry.delete(file);
+      return retry;
+    });
+  }
+
+  const ordered = resumeOrder(book, available, progress);
+  const { done, next } = prioritizeStudyKeys(
+    ordered,
+    (item) => item.key,
+    progress.learned,
+    progress.today,
+    progress.goal,
+  );
+  const review = done.length ? done : ordered.slice(0, progress.goal);
+  const today = next.length ? [...done, ...next] : review;
+  const cardCount = available.filter(({ key }) => progress.cards.has(key)).length;
+  const quizHistory = new Map<string, { correct: number; incorrect: number }>();
+  for (const attempt of Object.values(progress.quiz)) {
+    const type = quizLabels[attempt.type];
+    const tally = quizHistory.get(type) ?? { correct: 0, incorrect: 0 };
+    tally.correct += attempt.correct;
+    tally.incorrect += attempt.incorrect;
+    quizHistory.set(type, tally);
+  }
+
   useEffect(() => {
     const element = dialog.current!;
     element.showModal();
@@ -99,8 +196,9 @@ export default function PracticeLibrary({
         if (!active) return;
         const byBook = new Map<string, Set<string>>();
         for (const { bookId, key } of removed) {
-          if (!byBook.has(bookId)) byBook.set(bookId, new Set());
-          byBook.get(bookId)!.add(key);
+          const keys = byBook.get(bookId) ?? new Set<string>();
+          keys.add(key);
+          byBook.set(bookId, keys);
         }
         setRemovals(byBook);
         setBooks(loaded);
@@ -119,14 +217,14 @@ export default function PracticeLibrary({
 
   function selectBook(next: PracticeBook) {
     setSelected(next.id);
-    setGroup(next.id === notebook.id ? 0 : lastGroup(next));
     setConfirmDelete(false);
     setFeedback('');
+    setDraftGoal(null);
   }
 
   async function changeCardRemoval(card: PracticeCard, removed: boolean) {
     if (personal) return setSaved(wordId(card.word), !removed);
-    const key = cardKey(book, card, book.cards.indexOf(card));
+    const key = removalKey(book, card, book.cards.indexOf(card));
     await setCardRemoved(book.id, key, removed);
     setRemovals((current) => {
       const updated = new Set(current.get(book.id));
@@ -146,7 +244,6 @@ export default function PracticeLibrary({
         next.delete(book.id);
         return next;
       });
-      setFeedback('');
     } catch {
       setFeedback('恢复词条失败，请重试。');
     } finally {
@@ -158,16 +255,22 @@ export default function PracticeLibrary({
     setBusy(true);
     setFeedback('');
     try {
-      if (file.size > 5 * 1024 * 1024) throw new Error('请选择 5 MB 以内的 UTF-8 CSV 文件。');
-      const cards = parsePracticeCsv(await file.text());
-      const base = file.name.replace(/\.csv$/i, '').trim() || '自定义词本';
+      if (file.size > 5 * 1024 * 1024)
+        throw new Error('请选择 5 MB 以内的 UTF-8 CSV 或 JSON 文件。');
+      const content = await file.text();
+      const imported = /\.json$/i.test(file.name)
+        ? parseQuizBook(content)
+        : {
+            cards: parsePracticeCsv(content),
+            name: file.name.replace(/\.csv$/i, '').trim() || '自定义词本',
+          };
       const names = new Set(choices.map((item) => item.name));
-      let name = base;
-      for (let i = 2; names.has(name); i++) name = `${base}（${i}）`;
-      const imported = { id: crypto.randomUUID(), name, cards };
-      await savePracticeBook(imported);
-      setBooks((current) => [...current, imported]);
-      selectBook(imported);
+      let name = imported.name;
+      for (let i = 2; names.has(name); i++) name = `${imported.name}（${i}）`;
+      const newBook = { ...imported, id: crypto.randomUUID(), name };
+      await savePracticeBook(newBook);
+      setBooks((current) => [...current, newBook]);
+      selectBook(newBook);
     } catch (error) {
       setFeedback(
         error instanceof Error && !(error instanceof DOMException)
@@ -182,14 +285,10 @@ export default function PracticeLibrary({
   async function removeBook() {
     setBusy(true);
     try {
+      await migrateStudyProgress();
       await deletePracticeBook(book.id);
       setBooks((current) => current.filter((item) => item.id !== book.id));
       selectBook(n2);
-      try {
-        localStorage.removeItem(groupKey(book.id));
-      } catch {
-        /* Optional progress. */
-      }
     } catch {
       setFeedback('词本删除失败，请重试。');
     } finally {
@@ -197,17 +296,9 @@ export default function PracticeLibrary({
     }
   }
 
-  function start(position: number) {
-    if (!personal) {
-      try {
-        localStorage.setItem(groupKey(book.id), String(position));
-      } catch {
-        /* Optional progress. */
-      }
-    }
+  function start() {
     onNotify('');
     speech.stop();
-    setGroup(position);
     setPracticing(true);
   }
 
@@ -235,82 +326,103 @@ export default function PracticeLibrary({
             selectBook(choices.find((item) => item.id === event.target.value) ?? n2)
           }
         >
-          {choices.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name} · {(catalog.get(item.id)?.count ?? item.cards.length).toLocaleString()} 条
-            </option>
+          {bookGroups.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.books.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name} ·{' '}
+                  {(catalog.get(item.id)?.length ?? item.cards.length).toLocaleString()} 条
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </label>
-      {shikkenLevel && (
-        <p className="library-note">
-          <a
-            href={`https://shikken.app/en/jlpt-${shikkenLevel.toLowerCase()}-vocabulary-list/`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Shikken {shikkenLevel} 词表
-          </a>{' '}
-          按词频排列。词形、读音和英文释义来自 EDRDG / JMdict，采用 CC BY-SA 4.0 许可。
-        </p>
-      )}
-      {!deck ? (
-        <p className="library-note">
-          {words.size
-            ? '随机练习已收藏的生词，熟悉后可以移出。'
-            : '还没有生词。在单词详情中点击「加入生词本」，就能在这里练习。'}
-        </p>
-      ) : (
+      {available.length > 0 ? (
         <>
-          <label className="library-field">
-            练习分组
-            <select
-              disabled={busy}
-              value={group}
-              onChange={(event) => setGroup(Number(event.target.value))}
+          <div className="library-daily">
+            <div>
+              <h3>今日学习</h3>
+              <p className="library-note" aria-live="polite">
+                {progress.ready
+                  ? `已完成 ${progress.today.size} / ${progress.goal} 词${next.length > 0 ? ` · 待学 ${next.length} 词` : ''}`
+                  : progress.loadFailed
+                    ? '无法读取学习进度，请重新打开词本练习。'
+                    : '正在读取学习进度…'}
+              </p>
+            </div>
+            <label className="library-goal">
+              每日词量
+              <input
+                key={book.id}
+                type="number"
+                min={1}
+                disabled={busy || !progress.ready}
+                value={progress.ready ? (draftGoal ?? progress.goal) : ''}
+                onFocus={(event) => event.currentTarget.select()}
+                onChange={(event) => {
+                  setDraftGoal(event.currentTarget.value);
+                  void progress.setGoal(event.currentTarget.valueAsNumber);
+                }}
+                onBlur={() => setDraftGoal(null)}
+              />
+            </label>
+          </div>
+          <div className="library-start">
+            <button
+              className="primary-button"
+              disabled={busy || !progress.ready || !today.length}
+              onClick={start}
             >
-              {deck.groups.map((items, i) => (
-                <option key={i} value={i}>
-                  第 {i + 1} 组 · 词条 {i * GROUP_SIZE + 1}–
-                  {Math.min((i + 1) * GROUP_SIZE, book.cards.length)}
-                  {items.length < Math.min(GROUP_SIZE, book.cards.length - i * GROUP_SIZE) &&
-                    `（剩余 ${items.length} 条）`}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="library-note">
-            {cards.length
-              ? '每组最多 20 条，本轮只练所选范围内的词，顺序随机。'
-              : deck.count
-                ? '这组的词已全部移除，请选另一组继续练习。'
-                : '这个词本的词已全部移除。'}
-          </p>
-          {!deck.count && (
-            <button className="secondary-button" disabled={busy} onClick={() => void restoreBook()}>
-              恢复全部 {book.cards.length} 条词汇
+              {next.length || quiz?.covered
+                ? done.length && next.length
+                  ? '继续上次练习'
+                  : '开始练习'
+                : '复习词汇'}
+              <ArrowRight size={16} />
             </button>
+          </div>
+          {cardCount > 0 && <p className="library-note">已用卡片练过 {cardCount} 词。</p>}
+          {progress.reviewed.size > 0 && (
+            <p className="library-note">今日已复习旧错题 {progress.reviewed.size} 道。</p>
+          )}
+          {quizHistory.size > 0 && (
+            <details className="library-source">
+              <summary>按题型查看作答记录</summary>
+              <ul className="library-note">
+                {Array.from(quizHistory, ([type, { correct, incorrect }]) => (
+                  <li key={type}>
+                    {type} · 答对 {correct} 次 · 答错 {incorrect} 次
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
         </>
+      ) : (
+        !busy && (
+          <p className="library-note">
+            {personal
+              ? '还没有生词。在单词详情中点击「加入生词本」，就能在这里练习。'
+              : '这个词本的词已全部移除。'}
+            {!personal && (
+              <button className="text-button" onClick={() => void restoreBook()}>
+                恢复全部 {book.cards.length} 条词汇
+              </button>
+            )}
+          </p>
+        )
       )}
-      <button
-        className="primary-button library-start"
-        disabled={busy || !cards.length}
-        onClick={() => start(group)}
-      >
-        开始练习 <ArrowRight size={16} />
-      </button>
       <section className="library-import" aria-label="自定义词本">
         <h3>自定义词本</h3>
-        <p className="library-note">
-          用 UTF-8 CSV 导入自己的单词。第一行写 <code>word,reading,meaning</code>
-          ，后两列可省略。词本以文件名命名，保存在本机。
+        <p className="library-note" id="practice-import-help">
+          支持 CSV 词表和汉字岛 JSON 题库。导入后可在「选择词本」中找到。
         </p>
         <div className="library-tools">
           <input
             ref={fileInput}
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,text/csv,.json,application/json"
             aria-label="选择练习词本文件"
             hidden
             onChange={(event) => {
@@ -321,10 +433,11 @@ export default function PracticeLibrary({
           />
           <button
             className="secondary-button"
+            aria-describedby="practice-import-help"
             disabled={busy}
             onClick={() => fileInput.current?.click()}
           >
-            <Upload size={15} /> 导入 CSV 词本
+            <Upload size={15} /> 导入资料
           </button>
           <a
             className="text-button"
@@ -361,19 +474,27 @@ export default function PracticeLibrary({
         )}
       </section>
       {practicing && (
-        <NotebookPractice
-          key={`${book.id}/${group}`}
-          title={book.name}
-          group={personal ? undefined : group + 1}
-          cards={cards}
+        <BookPractice
+          key={book.id}
+          book={book}
+          quiz={quiz}
+          onRetryQuiz={quizFailed ? retryQuiz : undefined}
+          available={available}
+          today={today}
+          done={done}
+          next={next}
+          progress={progress}
+          personal={personal}
           matchEnglishSense={Boolean(shikkenLevel)}
-          onSetRemoved={changeCardRemoval}
           vocab={vocab}
           speech={speech}
           message={message}
+          onStudyCard={(card) =>
+            progress.recordCard(studyKey(book, card, book.cards.indexOf(card)))
+          }
+          onSetRemoved={changeCardRemoval}
           onNotify={onNotify}
           onClose={() => setPracticing(false)}
-          onNextGroup={nextGroup >= 0 ? () => start(nextGroup) : undefined}
         />
       )}
     </dialog>

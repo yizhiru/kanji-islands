@@ -1,4 +1,6 @@
 import { hiragana, wordId } from './japaneseText';
+import { practiceTransaction, requestResult } from './practiceStorage';
+import type { StoredQuizQuestion } from './quizBook';
 import type { Entry } from './types';
 import type { Vocabulary } from './vocabulary';
 
@@ -7,12 +9,23 @@ export interface PracticeCard {
   reading?: string;
   meaning?: string;
   meaning_en?: string;
+  questions?: StoredQuizQuestion[];
 }
 
 export interface PracticeBook {
   id: string;
   name: string;
   cards: PracticeCard[];
+  source?: string;
+}
+
+export function shuffled<T>(items: readonly T[]) {
+  const deck = [...items];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
 }
 
 const normalizeGloss = (gloss: string) =>
@@ -117,30 +130,12 @@ export function parsePracticeCsv(source: string): PracticeCard[] {
 }
 
 // Each operation uses one transaction so concurrent imports cannot replace another book.
-async function withPracticeStore<T>(
-  stores: string | string[],
-  mode: IDBTransactionMode,
+function withPracticeStore<T>(
+  stores: Parameters<typeof practiceTransaction>[0],
+  mode: 'readonly' | 'readwrite',
   run: (tx: IDBTransaction) => IDBRequest<T>,
 ) {
-  const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const open = indexedDB.open('kanji-islands-practice-books', 2);
-    open.onupgradeneeded = (event) => {
-      if (event.oldVersion < 1) open.result.createObjectStore('books', { keyPath: 'id' });
-      open.result.createObjectStore('removedCards', { keyPath: ['bookId', 'key'] });
-    };
-    open.onsuccess = () => resolve(open.result);
-    open.onerror = () => reject(open.error);
-  });
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const tx = db.transaction(stores, mode);
-      const request = run(tx);
-      tx.oncomplete = () => resolve(request.result);
-      tx.onabort = () => reject(tx.error);
-    });
-  } finally {
-    db.close();
-  }
+  return practiceTransaction(stores, mode, (tx) => requestResult(run(tx)));
 }
 
 export const loadPracticeBooks = (): Promise<PracticeBook[]> =>
@@ -175,7 +170,8 @@ export const restorePracticeCards = (bookId: string) =>
   );
 
 export const deletePracticeBook = (id: string) =>
-  withPracticeStore(['books', 'removedCards'], 'readwrite', (tx) => {
+  withPracticeStore(['books', 'removedCards', 'studyProgress'], 'readwrite', (tx) => {
     tx.objectStore('removedCards').delete(removedRange(id));
+    tx.objectStore('studyProgress').delete(id);
     return tx.objectStore('books').delete(id);
   });

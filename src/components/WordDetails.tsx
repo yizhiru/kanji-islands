@@ -1,5 +1,5 @@
 import { ArrowUpRight, BookOpen, Eye, EyeOff, GitBranch, Plus } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Filter, LessonSource, Network } from '../core/types';
 import type { RelatedSort, VocabularyOrder } from '../core/vocabularyOrder';
 import { VocabularyOrderControl } from './VocabularyOrderControl';
@@ -15,11 +15,14 @@ import {
 import { partsOfSpeech } from '../core/partsOfSpeech';
 import { verbPairsFor } from '../core/verbPairs';
 import { EntryMeanings } from './EntryMeanings';
+import type { BuiltinMeanings } from '../core/displaySettings';
 import type { DictionaryInfo } from '../core/dictionaries/types';
 import { CopyButton } from './CopyButton';
 import { Pronunciation } from './Pronunciation';
 import { WordReadings } from './WordReadings';
+import { WordRelations } from './WordRelations';
 import type { PronunciationController } from '../core/usePronunciation';
+import { useWordRelations } from '../core/wordRelations';
 
 const formNames: Record<string, string> = {
   te: 'て形',
@@ -38,10 +41,12 @@ const textbookReferences = (references: string) => references.replace(/初级|�
 interface Props {
   vocab: Vocabulary;
   dictionaries: DictionaryInfo[];
+  builtinMeanings: BuiltinMeanings;
   network: Network;
   filter: Filter;
   textbookQuery?: string;
   onSelect: (id: string) => void;
+  onLookup: (word: string, id: string) => void;
   onNotify: (message: string) => void;
   speech: PronunciationController;
   notebook: ReadonlySet<string>;
@@ -56,10 +61,12 @@ interface Props {
 export function WordDetails({
   vocab,
   dictionaries,
+  builtinMeanings,
   network,
   filter,
   textbookQuery,
   onSelect,
+  onLookup,
   onNotify,
   speech,
   notebook,
@@ -71,10 +78,16 @@ export function WordDetails({
   collapsed,
 }: Props) {
   const [showMeaning, setShowMeaning] = useState(true);
+  const wordHeading = useRef<HTMLHeadingElement>(null);
   const referenceHelpId = useId();
   const readingHelpId = useId();
   const word = vocab.get(network.selected);
   const entries = word.entries;
+  const canShowMeanings =
+    builtinMeanings.zh ||
+    builtinMeanings.en ||
+    dictionaries.some((dictionary) => dictionary.enabled);
+  const relations = useWordRelations(entries, showMeaning && !collapsed);
   const scopedEntries = entriesFor(word, filter);
   const readings = [...new Set(entries.map((entry) => entry.reading_hiragana).filter(Boolean))];
   const indexedPolyphone = readings.length > 1 && !!word.lessonSources?.length;
@@ -141,7 +154,9 @@ export function WordDetails({
         <CopyButton text={word.text} label="复制单词" onNotify={onNotify} />
       </div>
       <div className="selected-word-block">
-        <h2 lang="ja">{word.text}</h2>
+        <h2 lang="ja" ref={wordHeading} tabIndex={-1}>
+          {word.text}
+        </h2>
         <button
           className="text-button"
           aria-pressed={notebook.has(word.id)}
@@ -159,7 +174,7 @@ export function WordDetails({
         <p className="selected-pos" aria-label="词性">
           {partsOfSpeech(scopedEntries.length ? scopedEntries : entries).full}
         </p>
-        <Pronunciation word={word.text} readings={readings} onNotify={onNotify} speech={speech} />
+        <Pronunciation word={word.text} readings={readings} speech={speech} />
         <div className="word-references">
           <BookOpen size={16} />
           <span>
@@ -309,6 +324,8 @@ export function WordDetails({
           <button className="meaning-cover" onClick={() => setShowMeaning(true)}>
             查看释义
           </button>
+        ) : !canShowMeanings ? (
+          <p className="muted">内置中文和英文释义已关闭。</p>
         ) : (
           entries.map((entry) => {
             const entryReferences = textbookReferences(referencesFor([entry], filter));
@@ -341,6 +358,7 @@ export function WordDetails({
                   entry={entry}
                   chineseVersion={vocab.data.metadata.chineseVersion}
                   dictionaries={dictionaries}
+                  builtinMeanings={builtinMeanings}
                   speech={speech}
                 />
               </div>
@@ -348,6 +366,20 @@ export function WordDetails({
           })
         )}
       </section>
+      {!!relations?.length && (
+        <WordRelations
+          key={word.id}
+          word={word.text}
+          showReading={readings.length > 1}
+          relations={relations}
+          vocab={vocab}
+          onLookup={(text, id) => {
+            onLookup(text, id);
+            wordHeading.current?.focus({ preventScroll: true });
+            wordHeading.current?.scrollIntoView({ block: 'nearest' });
+          }}
+        />
+      )}
       {verbPairs.length > 0 && (
         <section className="verb-pairs-section">
           <div className="section-title">

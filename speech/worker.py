@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import traceback
 import wave
@@ -76,6 +77,60 @@ def load_kokoro():
     return generate
 
 
+def load_voicevox():
+    from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
+
+    runtime = Path(sys._MEIPASS) / "voicevox-runtime" / Onnxruntime.LIB_RECOMMENDED_VERSIONED_FILENAME
+    synthesizer = Synthesizer(
+        Onnxruntime.load_once(filename=str(runtime)), OpenJtalk(str(Path("dictionary").resolve())),
+        acceleration_mode="CPU", cpu_num_threads=4,
+    )
+    with VoiceModelFile.open("0.vvm") as model:
+        synthesizer.load_voice_model(model)
+
+    def generate(text, style):
+        query = synthesizer.create_audio_query(text, style)
+        query.speed_scale = 0.9
+        return synthesizer.synthesis(query, style)
+    return generate
+
+
+def load_stylebert():
+    binary = Path(sys.executable).with_name("sbv2-worker.exe" if sys.platform == "win32" else "sbv2-worker")
+    capi = Path(sys._MEIPASS) / "onnxruntime" / "capi"
+    pattern = {"win32": "onnxruntime.dll", "darwin": "libonnxruntime.*.dylib"}.get(sys.platform, "libonnxruntime.so.*")
+    runtime = next(capi.glob(pattern))
+
+    def start():
+        child = subprocess.Popen(
+            [str(binary), str(runtime)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            text=True, encoding="utf-8", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        try:
+            if json.loads(child.stdout.readline()) != {"state": "ready"}:
+                raise RuntimeError("Style-Bert-VITS2 could not load its models")
+        except Exception:
+            child.kill()
+            child.wait()
+            raise
+        return child
+
+    child = start()
+
+    def generate(text, _style):
+        nonlocal child
+        if child.poll() is not None:
+            child = start()
+        child.stdin.write(json.dumps({"text": text}) + "\n")
+        child.stdin.flush()
+        response = json.loads(child.stdout.readline(24 * 1024 * 1024))
+        if "error" in response:
+            raise RuntimeError(response["error"])
+        return base64.b64decode(response["wav"], validate=True)
+
+    return generate
+
+
 def wav_bytes(samples, rate):
     import numpy as np
     if not samples.size or samples.size > 8_000_000 or not np.isfinite(samples).all():
@@ -85,6 +140,15 @@ def wav_bytes(samples, rate):
         wav.setparams((1, 2, rate, 0, "NONE", "not compressed"))
         wav.writeframes(np.clip(np.rint(samples * 32768), -32768, 32767).astype("<i2").tobytes())
     return buf.getvalue()
+
+
+def load_engine(engine):
+    if engine == "voicevox":
+        return load_voicevox()
+    if engine == "stylebert":
+        return load_stylebert()
+    generate = load_openjtalk() if engine == "openjtalk" else load_kokoro()
+    return lambda text, _style: wav_bytes(*generate(text))
 
 
 def main():
@@ -97,14 +161,15 @@ def main():
     generate = None
     for line in sys.stdin:
         try:
-            text = json.loads(line)
+            request = json.loads(line)
+            text, style = request["text"], request.get("style")
             if not isinstance(text, str) or not 0 < len(text.strip()) <= 500:
                 raise ValueError("Invalid speech text")
             if generate is None:
                 install(engine, lambda done, total: emit(state="downloading", done=done, total=total))
-                generate = load_openjtalk() if engine == "openjtalk" else load_kokoro()
+                generate = load_engine(engine)
                 emit(state="ready")
-            emit(wav=base64.b64encode(wav_bytes(*generate(text))).decode("ascii"))
+            emit(wav=base64.b64encode(generate(text, style)).decode("ascii"))
         except Exception:
             traceback.print_exc(file=sys.stderr)
             emit(error="朗读失败，请重试。" if generate else "语音资源准备失败，请检查网络和磁盘空间后重试。")

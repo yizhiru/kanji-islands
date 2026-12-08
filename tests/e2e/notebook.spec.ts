@@ -135,6 +135,66 @@ test('practices saved words without autoplay, reveals answers and undoes the fin
   await expect(page.getByRole('button', { name: '将発表移出生词本' })).toBeVisible();
 });
 
+test('starts from a selected word and resumes the same round across both entry points', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'kanji-islands.notebook.v1',
+      JSON.stringify(['発表', '発音', '学校', '勉強'].map((word) => `word:${word}`)),
+    );
+  });
+  await page.reload();
+
+  const notebook = page.getByRole('dialog', { name: '生词本', exact: true });
+  const practice = page.getByRole('dialog', { name: '生词练习', exact: true });
+  await page.getByRole('button', { name: '生词本 · 4', exact: true }).click();
+  await notebook.getByRole('textbox', { name: '搜索生词本' }).fill('はっぴょう');
+  await expect(notebook.getByRole('button', { name: /^从这里练习/ })).toHaveCount(1);
+  await notebook.screenshot({ path: testInfo.outputPath('notebook-start-at-word.png') });
+  await notebook.getByRole('button', { name: '从这里练习：発表' }).click();
+  await expect(practice.getByRole('button', { name: '朗读発表' })).toBeVisible();
+  await expect(practice.getByRole('button', { name: '上一个' })).toBeDisabled();
+  await practice.getByRole('button', { name: '下一个' }).click();
+  await expect(practice.getByText('2 / 4', { exact: true })).toBeVisible();
+  const secondWord = await practice.locator('.practice-word').getAttribute('aria-label');
+  await practice.getByRole('button', { name: '显示假名' }).click();
+  await practice.screenshot({ path: testInfo.outputPath('notebook-practice-navigation.png') });
+  await practice.getByRole('button', { name: '退出练习' }).click();
+  await expect(notebook.getByRole('button', { name: '继续上次练习' })).toBeVisible();
+  await page.reload();
+
+  await page.getByRole('button', { name: '词本练习', exact: true }).click();
+  const library = page.getByRole('dialog', { name: '词本练习', exact: true });
+  const shared = page.getByRole('dialog', { name: '我的生词本', exact: true });
+  await library.getByRole('button', { name: '继续上次练习' }).click();
+  await expect(shared.locator('.practice-word')).toHaveAttribute('aria-label', secondWord!);
+  await expect(shared.locator('.practice-kana')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft');
+  await expect(shared.getByRole('button', { name: '朗读発表' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(shared.locator('.practice-word')).toHaveAttribute('aria-label', secondWord!);
+  await shared.getByRole('button', { name: '移出生词本' }).click();
+  await expect(shared.getByText('3 / 4', { exact: true })).toBeVisible();
+  const thirdWord = await shared.locator('.practice-word').getAttribute('aria-label');
+  await shared.getByRole('button', { name: '上一个' }).click();
+  await expect(shared.getByRole('button', { name: '朗读発表' })).toBeVisible();
+  await shared.getByRole('button', { name: '下一个' }).click();
+  await expect(shared.locator('.practice-word')).toHaveAttribute('aria-label', thirdWord!);
+  await shared.getByRole('button', { name: '退出练习' }).click();
+  await library.getByRole('button', { name: '关闭词本练习' }).click();
+
+  await page.getByRole('button', { name: '生词本 · 3', exact: true }).click();
+  await notebook.getByRole('button', { name: thirdWord!.replace('朗读', '删除生词') }).click();
+  await notebook.getByRole('button', { name: '继续上次练习' }).click();
+  await expect(practice.getByText('2 / 2', { exact: true })).toBeVisible();
+  await practice.getByRole('button', { name: '完成练习' }).press('ArrowRight');
+  await practice.getByRole('button', { name: '返回生词本' }).click();
+  await expect(notebook.getByRole('button', { name: '复习词汇', exact: true })).toBeVisible();
+});
+
 test('removes and restores a bookmarked island without changing the current selection', async ({
   page,
 }) => {

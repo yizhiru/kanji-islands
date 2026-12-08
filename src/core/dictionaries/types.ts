@@ -1,3 +1,5 @@
+export type DictionaryLanguage = 'zh' | 'ja' | 'en';
+
 export interface DictionaryBlock {
   ja: string;
   zh: string;
@@ -38,5 +40,6 @@ export interface ParsedDictionary {
 export interface DictionaryMatch {
   dictionary: DictionaryInfo;
   entry: DictionaryEntry;
+  term: DictionaryTerm;
   via?: string;
 }

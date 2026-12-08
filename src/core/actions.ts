@@ -1,6 +1,3 @@
-export const dictionaryURL = (word: string, reading = '') =>
-  `https://jisho.org/search/${encodeURIComponent(reading && reading !== word ? `${word} ${reading}` : word)}`;
-
 export async function copyText(text: string): Promise<void> {
   if (window.islands) return window.islands.copyText(text);
   if (navigator.clipboard?.writeText) {

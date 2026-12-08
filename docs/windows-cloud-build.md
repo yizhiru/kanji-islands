@@ -6,7 +6,7 @@
 
 需要本机安装 GitHub CLI，并通过 `gh auth login` 登录对本仓库有写权限的账号。Actions 工作流和配套脚本需要提交并推送到默认分支，才能在 GitHub 的 Actions 页面手动触发。工作流默认不会在 push 或 PR 时运行。
 
-本机使用项目现有的完整源数据生成运行词库，再把运行词库、许可说明、两份教材词汇 PDF 和已校验的 Kanji alive 原始音频与词表加密上传：
+本机使用项目现有的完整源数据生成运行词库，再把运行词库、Wiktionary 近反义词索引、许可说明、两份教材词汇 PDF 和已校验的 Kanji alive 原始音频与词表加密上传：
 
 ```sh
 node scripts/cloud-build-data.mjs prepare

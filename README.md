@@ -13,11 +13,17 @@
 - 生词本保存在本机，候选词和词网展开默认按 Shikken N5、N4、N3、N2、N1、标日、其他排序。候选列表可以拖动调整前六项，也可以选择生词优先。搜索建议在同等匹配程度下使用相同词库顺序；提供单词复制、单词与日文例句朗读。
 - 在「生词本 → 开始练习」逐词自测。点击单词听读音，按需显示假名或释义，熟悉后可移出生词本。
 - 词详情和练习中已揭示的假名会用圆圈数字标注音调。数字表示第几拍后降调，⓪ 表示平板型。
-- 「词本练习」可直接选择「我的生词本」，有收藏时默认选中。Shikken N5–N1 和导入的 UTF-8 CSV 按原表顺序每 20 条分一组，选中哪组就随机练习那一组。点「从本词本移除」可跳过已熟悉的词，也可以立即撤回。移除记录按词本保存在本机。
+- 「词本练习」可直接选择「我的生词本」，有收藏时默认选中。练习按词本自动续接，默认每天 20 词，可以调整。已背、待背和移除记录按词本保存在本机。进入练习页后，点顶部的「查看词本进度」可以筛选或搜索单词。点「从本词本移除」可跳过已熟悉的词，也可以立即撤回。
 
 自定义 CSV 的第一行为 `word,reading,meaning`，其中只有 `word` 必填。应用提供可下载的示例，支持同一词形的不同读音。词本可以包含内置词库以外的词，填写假名和释义即可朗读和核对。
 
-无需登录。上次的词网、生词本与导入词典保存在本机。单词优先播放随应用提供的 Kanji alive 真人录音，按词形和读音匹配。缺少录音的单词和日文例句使用合成语音。桌面版默认使用已安装的系统日语语音。在「设置 → 日语朗读 → 朗读引擎」可选择系统语音、VOICEVOX、Kokoro（jf_alpha）或 Open JTalk（Mei）。Kokoro 和 Open JTalk 自带运行环境。首次使用该引擎合成或点击「下载并试听」时，应用下载对应的语音资源，分别约 373 MB 和 25 MB，之后可离线朗读。选择 VOICEVOX 需启动本机 VOICEVOX。
+选择「N5 核心词汇」或「N4 核心词汇」并进入练习页后，可以在页顶切换「卡片复习」和「语境练习」。切换时保留两边的当前位置和未提交答案，同一词本会记住上次使用的模式。两种模式共用按词进度。全词题库随应用提供，也可以通过「导入资料」导入自定义 JSON 题库，再从「选择词本」进入练习。语境练习支持按大类练习或交错出题。搭配填空在句子上方显示中文提示，点扬声器图标时优先播放真人录音，录音不可用时使用合成音。[题库 JSON 格式](skills/kanji-islands-quiz-generator/references/format.md)
+
+无需登录。上次的词网、生词本与导入词典保存在本机。单词优先播放随应用提供的 Kanji alive 真人录音，按词形和读音匹配。缺少录音的单词和日文例句使用合成语音。桌面版默认使用已安装的系统日语语音。在「设置 → 日语朗读 → 朗读引擎」可选 VOICEVOX、Kokoro（jf_alpha）、Open JTalk（Mei）或 Style-Bert-VITS2 JP-Extra（つくよみちゃん）。安装包自带运行环境。首次合成或点击「下载并试听」时，对应引擎的资源下载量约为 83 MB、373 MB、25 MB 和 1.55 GB，之后可离线朗读。VOICEVOX 的四个角色共用同一个模型，下载一次即可切换角色试听。
+
+Style-Bert-VITS2 声线为つくよみちゃん（CV 夢前黎）。声线与日语 DeBERTa 模型从 Hugging Face 按需下载。[模型来源与许可](https://huggingface.co/neody/sbv2-api-assets) · [声线使用条款](https://tyc.rei-yumesaki.net/about/terms/)
+
+VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:春日部つむぎ、VOICEVOX:雨晴はう。模型来自 [VOICEVOX 官方发布](https://github.com/VOICEVOX/voicevox_vvm/releases/tag/0.17.1)，适用 [模型条款](https://github.com/VOICEVOX/voicevox_vvm/blob/0.17.1/TERMS.txt) 及各角色的音源条款。[四国めたん与ずんだもん](https://zunko.jp/con_ongen_kiyaku.html) · [春日部つむぎ](https://tsumugi-official.studio.site/rule) · [雨晴はう](https://amehau.com/rules/amehare-hau-rule)
 
 [日语朗读引擎实测对比](docs/ja-tts-benchmark.md)
 

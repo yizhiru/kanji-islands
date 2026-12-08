@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import type { LocalSpeechEngine, LocalSpeechStatus } from '../../src/core/types';
 
 const words = [
   ['発表', 'はっぴょう'],
@@ -68,6 +69,7 @@ test.beforeEach(async ({ page }) => {
         },
         speak(u: SpeechSynthesisUtterance) {
           state.spoken.push(u.text);
+          queueMicrotask(() => u.onend?.({} as SpeechSynthesisEvent));
         },
       },
     });
@@ -286,16 +288,31 @@ test('automatically folds by recent character count, supports custom counts and 
   await expect(page.locator('[data-word="表面"]')).toBeVisible();
 });
 
-test('defaults to system Japanese and falls back on the same word if preferred VOICEVOX stalls', async ({
+test('defaults to system Japanese and tries local VOICEVOX before falling back on the same word', async ({
   page,
 }) => {
   await page.addInitScript(() => {
+    type Listener = (engine: LocalSpeechEngine, status: LocalSpeechStatus) => void;
+    let changed: Listener;
     Object.defineProperty(window, 'islands', {
       value: {
-        voicevoxStatus: async () => true,
-        synthesizeVoicevox: () => {
-          document.documentElement.dataset.vox = 'called';
-          return new Promise(() => {});
+        localSpeechStatus: async () => ({
+          kokoro: { state: 'missing' },
+          openjtalk: { state: 'missing' },
+          voicevox: { state: 'missing' },
+        }),
+        onLocalSpeechStatus: (listener: Listener) => {
+          changed = listener;
+          return () => {};
+        },
+        synthesizeLocal: async (engine: 'voicevox', text: string, style: number) => {
+          document.documentElement.dataset.vox = `${engine}:${style}:${text}`;
+          changed(engine, { state: 'downloading', done: 1, total: 2 });
+          await new Promise<void>((resolve) => {
+            window.addEventListener('finish-voicevox-test', () => resolve(), { once: true });
+          });
+          changed(engine, { state: 'error', message: '语音资源准备失败。' });
+          throw new Error('VOICEVOX unavailable');
         },
       },
     });
@@ -305,20 +322,30 @@ test('defaults to system Japanese and falls back on the same word if preferred V
   await read.click();
   const spoken = () => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken);
   await expect.poll(spoken).toEqual(['はっぴょう']);
-  await expect(page.locator('html')).not.toHaveAttribute('data-vox', 'called');
+  await expect(page.locator('html')).not.toHaveAttribute('data-vox', /./);
   const settings = page.getByRole('button', { name: '设置', exact: true });
   const preference = page.getByRole('combobox', { name: '朗读引擎' });
   await settings.click();
   await expect(preference).toHaveValue('system');
   await preference.selectOption('voicevox');
+  const voice = page.getByRole('combobox', { name: '角色', exact: true });
+  await expect(voice.getByRole('option')).toHaveCount(4);
+  await expect(voice).toHaveValue('2');
+  await voice.selectOption('3');
+  await expect(page.getByRole('button', { name: '下载并试听' })).toBeEnabled();
+  await expect(page.locator('html')).not.toHaveAttribute('data-vox', /./);
   await page.reload();
   await settings.click();
   await expect(preference).toHaveValue('voicevox');
-  await expect(page.getByText('已连接 · VOICEVOX:四国めたん')).toBeVisible();
+  await expect(voice).toHaveValue('3');
+  await expect(page.getByText('VOICEVOX:ずんだもん', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '关闭设置' }).click();
   await read.click();
-  await expect(page.locator('html')).toHaveAttribute('data-vox', 'called');
-  await expect.poll(spoken).toEqual(['はっぴょう']);
+  await expect(page.locator('html')).toHaveAttribute('data-vox', 'voicevox:3:はっぴょう');
   await settings.click();
-  await expect(page.getByText('未连接。', { exact: false })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: '语音资源下载进度' })).toBeVisible();
+  expect(await spoken()).toEqual([]);
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-voicevox-test')));
+  await expect.poll(spoken).toEqual(['はっぴょう']);
+  await expect(page.getByRole('button', { name: '重试并试听' })).toBeEnabled();
 });

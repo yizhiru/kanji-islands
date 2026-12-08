@@ -1,12 +1,23 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import voicevoxVoices from '../../electron/voicevox-voices.json';
 import type { DictionaryController } from '../core/dictionaries/useDictionaries';
+import type { BuiltinMeanings } from '../core/displaySettings';
 import type { PronunciationController } from '../core/usePronunciation';
 import type { SpeechEngine } from '../core/types';
 import { MAX_WORDS } from '../core/network';
 
+const speechDownload = {
+  voicevox: '首次朗读将从官方 GitHub 下载模型和词典（约 83 MB），之后可离线使用。',
+  kokoro: '首次朗读将下载约 373 MB 的语音资源，之后可离线使用。',
+  openjtalk: '首次朗读将下载约 25 MB 的语音资源，之后可离线使用。',
+  stylebert: '首次朗读将下载约 1.55 GB 的声线和日语 BERT 模型，之后可离线使用。',
+};
+
 interface Props {
   dictionaries: DictionaryController;
+  builtinMeanings: BuiltinMeanings;
+  onBuiltinMeaningsChange: (value: BuiltinMeanings) => void;
   speech: PronunciationController;
   showPartOfSpeech: boolean;
   onShowPartOfSpeech: (enabled: boolean) => void;
@@ -19,6 +30,8 @@ interface Props {
 
 export function Settings({
   dictionaries,
+  builtinMeanings,
+  onBuiltinMeaningsChange,
   speech,
   showPartOfSpeech,
   onShowPartOfSpeech,
@@ -32,6 +45,7 @@ export function Settings({
   const titleId = useId();
   const helpId = useId();
   const posHelpId = useId();
+  const meaningsHelpId = useId();
   const [countInput, setCountInput] = useState(String(visibleKanjiCount));
   useEffect(() => {
     dialog.current?.showModal();
@@ -112,10 +126,33 @@ export function Settings({
         </label>
         <p>默认保留 2 个。当前词、共用词和必要连接始终保留；关闭自动折叠可显示全部词网。</p>
       </section>
+      <section className="settings-section settings-meanings" aria-label="内置释义">
+        <h3>内置释义</h3>
+        {(
+          [
+            ['zh', '显示内置中文释义'],
+            ['en', '显示内置英文释义'],
+          ] as const
+        ).map(([language, label]) => (
+          <label className="settings-toggle" key={language}>
+            <span>{label}</span>
+            <input
+              type="checkbox"
+              role="switch"
+              aria-describedby={meaningsHelpId}
+              checked={builtinMeanings[language]}
+              onChange={(event) =>
+                onBuiltinMeaningsChange({ ...builtinMeanings, [language]: event.target.checked })
+              }
+            />
+          </label>
+        ))}
+        <p id={meaningsHelpId}>仅控制词汇详情的内置释义。导入词典的内容按词典启用状态显示。</p>
+      </section>
       <section className="settings-section" aria-label="日语朗读">
         <h3>日语朗读</h3>
         <p>单词优先播放本地真人录音。缺少录音的单词和例句使用合成语音。</p>
-        {speech.voicevox === 'desktop-only' ? (
+        {!window.islands?.synthesizeLocal ? (
           <p>系统日语语音：{speech.systemVoiceName || '未检测到'}</p>
         ) : (
           <>
@@ -126,24 +163,36 @@ export function Settings({
                 onChange={(event) => speech.setEngine(event.target.value as SpeechEngine)}
               >
                 <option value="system">系统日语语音</option>
-                <option value="voicevox">VOICEVOX · 四国めたん</option>
-                {window.islands?.synthesizeLocal && (
-                  <>
-                    <option value="kokoro">Kokoro · jf_alpha</option>
-                    <option value="openjtalk">Open JTalk · Mei</option>
-                  </>
-                )}
+                <option value="voicevox">VOICEVOX</option>
+                <option value="kokoro">Kokoro · jf_alpha</option>
+                <option value="openjtalk">Open JTalk · Mei</option>
+                <option value="stylebert">Style-Bert-VITS2 · つくよみちゃん</option>
               </select>
             </label>
-            {speech.localStatus ? (
+            {speech.engine === 'voicevox' && (
+              <label className="speech-engine-choice">
+                <span>角色</span>
+                <select
+                  value={speech.voicevoxVoice.id}
+                  onChange={(event) => speech.selectVoicevoxVoice(Number(event.target.value))}
+                >
+                  {voicevoxVoices.map((voice) => (
+                    <option key={voice.id} value={voice.id}>
+                      {voice.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {speech.engine !== 'system' && speech.localStatus ? (
               <>
-                <p role="status">
+                <p className="speech-resource-status" role="status">
                   {speech.downloadMessage ||
                     (speech.localStatus.state === 'ready'
                       ? '语音资源已就绪，可离线朗读。'
                       : speech.localStatus.state === 'error'
                         ? speech.localStatus.message
-                        : `首次朗读将下载约 ${speech.engine === 'kokoro' ? '373' : '25'} MB 的语音资源，之后可离线使用。`)}
+                        : speechDownload[speech.engine])}
                 </p>
                 {speech.localStatus.state === 'downloading' && (
                   <progress
@@ -154,9 +203,9 @@ export function Settings({
                   />
                 )}
                 <button
-                  className="text-button"
+                  className="secondary-button speech-preview"
                   disabled={!!speech.downloadMessage || !!speech.speaking}
-                  onClick={() => speech.play('日本語を勉強しています。')}
+                  onClick={speech.preview}
                 >
                   {speech.localStatus.state === 'missing'
                     ? '下载并试听'
@@ -167,43 +216,17 @@ export function Settings({
                 {speech.engine === 'openjtalk' && (
                   <p>HTS Voice “Mei” · Nagoya Institute of Technology · CC BY 3.0</p>
                 )}
+                {speech.engine === 'voicevox' && (
+                  <p className="voicevox-credit">VOICEVOX:{speech.voicevoxVoice.name}</p>
+                )}
+                {speech.engine === 'stylebert' && <p>つくよみちゃん · CV 夢前黎</p>}
               </>
-            ) : speech.engine === 'system' ? (
+            ) : (
               <p>
                 {speech.systemVoiceName
                   ? `本机日语语音：${speech.systemVoiceName}`
-                  : '未检测到本机日语语音。可选择 Kokoro 或 Open JTalk 下载离线语音。'}
+                  : '未检测到本机日语语音。可选择其他引擎下载离线语音。'}
               </p>
-            ) : (
-              <>
-                <p>启动本机 VOICEVOX 后检测连接。连接失败时会尝试已安装的系统日语语音。</p>
-                <div className="voicevox-actions">
-                  <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noreferrer">
-                    下载 VOICEVOX
-                  </a>
-                  <a
-                    href="https://voicevox.hiroshiba.jp/how_to_use/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    安装指南
-                  </a>
-                  <button
-                    className="text-button"
-                    disabled={speech.voicevox === 'checking'}
-                    onClick={() => void speech.checkVoicevox()}
-                  >
-                    检测连接
-                  </button>
-                </div>
-                <p role="status">
-                  {speech.voicevox === 'ready'
-                    ? '已连接 · VOICEVOX:四国めたん'
-                    : speech.voicevox === 'checking'
-                      ? '正在检测 VOICEVOX…'
-                      : '未连接。已安装的系统日语语音仍可用于朗读。'}
-                </p>
-              </>
             )}
           </>
         )}
@@ -259,7 +282,7 @@ export function Settings({
               <a href="https://jitendex.org/pages/legal.html" target="_blank" rel="noreferrer">
                 CC BY-SA 4.0
               </a>
-              。本软件已保留内置英文释义，无需重复导入。
+              。
             </li>
           </ul>
           <p>明镜词典需用户自行取得有权使用的 Yomitan 词典包，此处不提供下载链接。</p>
@@ -276,9 +299,7 @@ export function Settings({
             </button>
           </div>
         )}
-        <p>
-          标准与标日词库均优先使用启用词典的中文、日文释义；中文缺失时保留内置译文，英文释义继续保留。多部词典按最近导入优先。
-        </p>
+        <p>标准与标日词库优先使用启用词典的中文释义。多部词典按最近导入优先。</p>
         <p className="muted">请导入你有权使用的词典；用户导入不改变词典本身的许可。</p>
         {!dictionaries.dictionaries.length && <p className="muted">尚未导入用户词典。</p>}
         {dictionaries.changing && <p role="status">正在保存词典更改…</p>}

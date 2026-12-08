@@ -365,7 +365,7 @@ test('copies card and detail words without expanding or selecting another card',
   ).toBe('発表');
 });
 
-test('offers separate local Japanese readings and a dictionary link', async ({ page }) => {
+test('offers separate local Japanese readings with pronunciation help', async ({ page }) => {
   await page.addInitScript(() => {
     const state = window as unknown as { spoken: string[]; canceled: number };
     state.spoken = [];
@@ -405,10 +405,6 @@ test('offers separate local Japanese readings and a dictionary link', async ({ p
     'はっぴょう',
     'なまもの',
   ]);
-  await expect(page.getByRole('link', { name: 'Jisho 词典' })).toHaveAttribute(
-    'href',
-    'https://jisho.org/search/%E7%94%9F%E7%89%A9',
-  );
   const help = page.getByRole('button', { name: '读音说明', exact: true });
   const note = page.locator('.pronunciation-note');
   await expect(note).toBeHidden();
@@ -435,9 +431,7 @@ test('offers separate local Japanese readings and a dictionary link', async ({ p
   await expect(note).toBeHidden();
 });
 
-test('explains missing local speech voices and retains the external dictionary fallback', async ({
-  page,
-}) => {
+test('explains missing local speech voices', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'speechSynthesis', {
       value: {
@@ -457,7 +451,6 @@ test('explains missing local speech voices and retains the external dictionary f
   await page.getByRole('button', { name: '读音说明', exact: true }).click();
   await expect(page.locator('.pronunciation-note')).toBeVisible();
   await expect(page.locator('.pronunciation-note')).toContainText('本机未检测到日语语音');
-  await expect(page.getByRole('link', { name: 'Jisho 词典' })).toBeVisible();
 });
 
 test('removes a kanji branch and its detached words with undo and redo', async ({ page }) => {

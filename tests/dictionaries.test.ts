@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { zipSync, strToU8 } from 'fflate';
+import { meikyoExampleSpeech } from '../src/core/dictionaries/exampleSpeech';
 import { parseGlossary, parseYomitan } from '../src/core/dictionaries/parser';
 
 const archive = (rows: unknown[], extra: Record<string, Uint8Array> = {}, sequenced = true) =>
@@ -119,5 +120,37 @@ describe('local Yomitan parsing', () => {
     );
     expect(doc.blocks[0].zh).toBe('alert(1)');
     expect(JSON.stringify(doc)).not.toContain('"tag"');
+  });
+});
+
+describe('Meikyo example speech', () => {
+  it('expands each headword marker and preserves ellipses and numeric ranges', () => {
+    expect(
+      meikyoExampleSpeech('~中は２～３人で〜の内容を考える…', 'けん‐きゅう［研究］⟨名⟩', {
+        text: '研究',
+        reading: 'けんきゅう',
+      }),
+    ).toBe('研究中は２～３人で研究の内容を考える…');
+  });
+
+  it('preserves list separators and uses the reading when the spelling cannot supply the stem', () => {
+    expect(
+      meikyoExampleSpeech('砂～・ままごと～', 'あそび［遊び］⟨名⟩', {
+        text: '遊び',
+        reading: 'あそび',
+      }),
+    ).toBe('砂遊び・ままごと遊び');
+    expect(
+      meikyoExampleSpeech('～・れた服', 'しゃ・れる［洒落る］⟨自下一⟩', {
+        text: '洒落る',
+        reading: 'しゃれる',
+      }),
+    ).toBe('しゃれた服');
+    expect(
+      meikyoExampleSpeech('中世を～・て近世に至る', 'へる［経る］⟨自下一⟩', {
+        text: '経る',
+        reading: 'へる',
+      }),
+    ).toBe('中世を経て近世に至る');
   });
 });

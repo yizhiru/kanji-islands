@@ -6,11 +6,17 @@ import {
   type VocabularyOrder,
 } from './vocabularyOrder';
 
+export interface BuiltinMeanings {
+  zh: boolean;
+  en: boolean;
+}
+
 export interface DisplaySettings {
   autoCollapse: boolean;
   visibleKanjiCount: number;
   showReading: boolean;
   showPartOfSpeech: boolean;
+  builtinMeanings: BuiltinMeanings;
   relatedSort: RelatedSort;
   vocabularyOrder: VocabularyOrder;
 }
@@ -21,6 +27,7 @@ const defaults: DisplaySettings = {
   visibleKanjiCount: 2,
   showReading: true,
   showPartOfSpeech: false,
+  builtinMeanings: { zh: true, en: true },
   relatedSort: 'default',
   vocabularyOrder: DEFAULT_VOCABULARY_ORDER,
 };
@@ -45,6 +52,16 @@ export function loadDisplaySettings(): DisplaySettings {
       showPartOfSpeech: saved?.showPartOfSpeech === true,
       showReading:
         typeof saved?.showReading === 'boolean' ? saved.showReading : defaults.showReading,
+      builtinMeanings: {
+        zh:
+          typeof saved?.builtinMeanings?.zh === 'boolean'
+            ? saved.builtinMeanings.zh
+            : defaults.builtinMeanings.zh,
+        en:
+          typeof saved?.builtinMeanings?.en === 'boolean'
+            ? saved.builtinMeanings.en
+            : defaults.builtinMeanings.en,
+      },
     };
   } catch {
     return { ...defaults };

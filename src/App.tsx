@@ -35,6 +35,7 @@ import { DEFAULT_VOCABULARY_ORDER } from './core/vocabularyOrder';
 import { loadDisplaySettings, saveDisplaySettings } from './core/displaySettings';
 import { Notebook } from './components/Notebook';
 import { useNotebook } from './core/notebook';
+import { migrateStudyProgress } from './core/studyProgress';
 import { usePronunciation } from './core/usePronunciation';
 import { loadRecordings, type WordRecordings } from './core/recordings';
 import {
@@ -123,14 +124,14 @@ function About({ vocab, onClose }: { vocab: Vocabulary; onClose: () => void }) {
         </p>
       )}
       <p>
-        <b>中文：</b>优先使用用户导入的词典。内置来源为
+        <b>中文释义：</b>优先使用用户导入的词典。内置来源为
         {vocab.data.metadata.chineseVersion?.startsWith('Tomoshi')
           ? ' Tomoshi'
           : ' Jitendex 中文版'}
         。
       </p>
       <p>
-        <b>日文：</b>来自用户导入的词典。<b>英文：</b>Jitendex / JMdict。
+        <b>英文释义：</b>Jitendex / JMdict。
       </p>
       <p>
         <b>音调：</b>Stephen Kraus / Jitendex MDict，采用{' '}
@@ -186,6 +187,7 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
   const [suggestionIndex, setSuggestionIndex] = useState(-1);
   const [showPartOfSpeech, setShowPartOfSpeech] = useState(initialDisplay.showPartOfSpeech);
   const [showReading, setShowReading] = useState(initialDisplay.showReading);
+  const [builtinMeanings, setBuiltinMeanings] = useState(initialDisplay.builtinMeanings);
   const [autoPlay, setAutoPlay] = useState(true);
   const [speechRequest, setSpeechRequest] = useState(0);
   const [autoCollapse, setAutoCollapse] = useState(initialDisplay.autoCollapse);
@@ -199,6 +201,7 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
       visibleKanjiCount,
       showReading,
       showPartOfSpeech,
+      builtinMeanings,
       relatedSort,
       vocabularyOrder,
     });
@@ -207,6 +210,7 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
     visibleKanjiCount,
     showReading,
     showPartOfSpeech,
+    builtinMeanings,
     relatedSort,
     vocabularyOrder,
   ]);
@@ -642,6 +646,7 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
           </section>
           <WordDetails
             dictionaries={dictionaries.dictionaries}
+            builtinMeanings={builtinMeanings}
             vocab={vocab}
             network={network}
             filter={filter}
@@ -649,6 +654,7 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
               textbookQuery?.wordId === network.selected ? textbookQuery.text : undefined
             }
             onSelect={select}
+            onLookup={start}
             onNotify={notify}
             speech={speech}
             notebook={notebook.words}
@@ -721,6 +727,8 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
       {settingsOpen && (
         <Settings
           dictionaries={dictionaries}
+          builtinMeanings={builtinMeanings}
+          onBuiltinMeaningsChange={setBuiltinMeanings}
           speech={speech}
           showPartOfSpeech={showPartOfSpeech}
           onShowPartOfSpeech={setShowPartOfSpeech}
@@ -739,6 +747,11 @@ export default function App() {
   const [data, setData] = useState<{ vocab: Vocabulary; recordings: WordRecordings } | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    void migrateStudyProgress().catch(() => {
+      // Practice retries and reports a storage error if migration is still blocked.
+    });
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     setError('');

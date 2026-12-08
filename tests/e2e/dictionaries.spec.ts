@@ -8,6 +8,7 @@ const words = [
   ['発展', 'はってん'],
   ['研究する', 'けんきゅうする'],
   ['土曜日', 'どようび'],
+  ['食べる', 'たべる'],
 ];
 const node = (name: string, content: unknown[]) => ({ tag: 'div', data: { class: name }, content });
 function glossary(word: string, ja: string, zh: string, types = '名') {
@@ -61,7 +62,7 @@ const term = (
   zh: string,
   types?: string,
 ) => [word, reading, '', '', 0, glossary(word, ja, zh, types), seq, ''];
-const pack = (rows: unknown[], name = title) =>
+const pack = (rows: unknown[], name = title, targetLanguage = 'zh') =>
   Buffer.from(
     zipSync(
       {
@@ -72,7 +73,7 @@ const pack = (rows: unknown[], name = title) =>
             format: 3,
             sequenced: true,
             sourceLanguage: 'ja',
-            targetLanguage: 'zh',
+            targetLanguage,
           }),
         ),
         'term_bank_1.json': strToU8(JSON.stringify(rows)),
@@ -137,6 +138,92 @@ test.beforeEach(async ({ page }) => {
     }),
   );
   await page.goto('/');
+});
+
+test('speaks expanded Meikyo examples using the matched entry and displays the original text', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: class {
+        constructor(public text: string) {}
+      },
+    });
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        getVoices: () => [{ lang: 'ja-JP', localService: true }],
+        cancel() {},
+        addEventListener() {},
+        removeEventListener() {},
+        speak(utterance: SpeechSynthesisUtterance) {
+          document.documentElement.dataset.spoken = utterance.text;
+        },
+      },
+    });
+  });
+  await page.reload();
+  const exampleTerm = (
+    word: string,
+    reading: string,
+    seq: number,
+    heading: string,
+    text: string,
+    types = '名',
+  ) => [
+    word,
+    reading,
+    '',
+    '',
+    0,
+    [
+      {
+        type: 'structured-content',
+        content: node('mjrhsjcd-entry', [
+          node('head', [heading, node('type', [types])]),
+          node('def1', [node('def2', ['意味。']), node('exam', [text])]),
+        ]),
+      },
+    ],
+    seq,
+    '',
+  ];
+  await settings(page);
+  await importPack(
+    page,
+    pack([
+      exampleTerm('研究', 'けんきゅう', 1, 'けん‐きゅう［研究］', '課題を～する。', '名・他サ変'),
+      exampleTerm('食べる', 'たべる', 2, 'た・べる［食べる］⟨他下一⟩', '肉は～が魚は～・べない。'),
+      [
+        '土曜日',
+        'どようび',
+        '',
+        '',
+        0,
+        [
+          {
+            type: 'structured-content',
+            content: node('mjrhsjcd-entry', [node('def1', ['⇨土曜'])]),
+          },
+        ],
+        3,
+        '',
+      ],
+      exampleTerm('土曜', 'どよう', 4, 'ど‐よう［土曜］', '締切は～です。'),
+    ]),
+  );
+  await expect(page.locator('.user-dictionary strong')).toHaveText(title);
+  await close(page);
+
+  for (const [word, original, spoken] of [
+    ['研究する', '課題を～する。', '課題を研究する。'],
+    ['食べる', '肉は～が魚は～・べない。', '肉は食べるが魚は食べない。'],
+    ['土曜日', '締切は～です。', '締切は土曜です。'],
+  ]) {
+    await select(page, word);
+    await expect(page.locator('.imported-example .imported-original')).toHaveText(original);
+    await page.getByRole('button', { name: `朗读例句 ${original}` }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-spoken', spoken);
+  }
 });
 
 test('imports locally, uses language priorities in both scopes, persists, disables and deletes', async ({
@@ -227,6 +314,58 @@ test('imports locally, uses language priorities in both scopes, persists, disabl
   expect(external).toEqual([]);
 });
 
+test('toggles built-in meanings independently without hiding imported dictionaries', async ({
+  page,
+}) => {
+  const meanings = page.locator('.meaning-section');
+  const chinese = page.getByRole('switch', { name: '显示内置中文释义' });
+  const english = page.getByRole('switch', { name: '显示内置英文释义' });
+  await expect(meanings).toContainText('内置中文発表');
+  await expect(meanings).toContainText('builtin English 発表');
+
+  await settings(page);
+  await expect(chinese).toBeChecked();
+  await expect(english).toBeChecked();
+  await chinese.uncheck();
+  await close(page);
+  await expect(meanings).not.toContainText('内置中文発表');
+  await expect(meanings).toContainText('builtin English 発表');
+
+  await settings(page);
+  await chinese.check();
+  await english.uncheck();
+  await close(page);
+  await expect(meanings).toContainText('内置中文発表');
+  await expect(meanings).not.toContainText('builtin English 発表');
+
+  await settings(page);
+  await chinese.uncheck();
+  await close(page);
+  await expect(meanings).toContainText('内置中文和英文释义已关闭。');
+  await page.reload();
+
+  await settings(page);
+  await expect(chinese).not.toBeChecked();
+  await expect(english).not.toBeChecked();
+  await importPack(page);
+  await expect(page.locator('.user-dictionary strong')).toHaveText(title);
+  await importPack(
+    page,
+    pack(
+      [['発表', 'はっぴょう', '', '', 0, ['Imported English definition.'], 1, '']],
+      '本地测试英文词典',
+      'en',
+    ),
+  );
+  await expect(page.locator('.user-dictionary strong')).toHaveText(['本地测试英文词典', title]);
+  await close(page);
+  await expect(meanings).toContainText('导入的中文释义。');
+  await expect(meanings).toContainText('発表の日本語説明。');
+  await expect(meanings).toContainText('Imported English definition.');
+  await expect(meanings).not.toContainText('builtin English 発表');
+  await expect(meanings).not.toContainText('内置中文発表');
+});
+
 test('rejects broken packages without replacing the saved dictionary and escapes imported content', async ({
   page,
 }) => {
@@ -256,6 +395,11 @@ test('describes both scopes and actual definition sources concisely', async ({ p
   await expect(about).toContainText('标准词库：');
   await expect(about).toContainText('标日词库：');
   await expect(about).toContainText('词典释义不等于教材原文');
+  await expect(about.locator('p').filter({ hasText: /^中文释义：/ })).toContainText('内置来源为');
+  await expect(about.locator('p').filter({ hasText: /^英文释义：/ })).toHaveText(
+    '英文释义：Jitendex / JMdict。',
+  );
+  await expect(about.getByText('日文：', { exact: true })).toHaveCount(0);
   await expect(about).toContainText('不内置或自动下载明镜');
 });
 

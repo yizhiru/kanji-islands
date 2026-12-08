@@ -3,6 +3,7 @@ import type { Entry } from '../types';
 import type {
   DictionaryEntry,
   DictionaryInfo,
+  DictionaryLanguage,
   DictionaryMatch,
   DictionaryTerm,
   ParsedDictionary,
@@ -101,8 +102,8 @@ export async function deleteDictionary(id: string): Promise<void> {
     db.close();
   }
 }
-export const hasLanguage = (entry: DictionaryEntry, lang: 'zh' | 'ja') =>
-  entry.blocks.some((b) => b.kind === 'definition' && !!b[lang].trim());
+export const hasLanguage = (entry: DictionaryEntry, lang: DictionaryLanguage) =>
+  entry.blocks.some((b) => b.kind === 'definition' && !!b[lang]?.trim());
 export async function lookupDictionaries(
   text: string,
   entry: Entry,
@@ -115,72 +116,83 @@ export async function lookupDictionaries(
       const rows = (await result(
         db.transaction('terms').objectStore('terms').index('text').getAll(normalize(word)),
       )) as DictionaryTerm[];
-      return [
-        ...new Set(
-          rows
-            .filter(
-              (t) =>
-                t.dictionaryId === dictionaryId && (!reading || t.reading === hiragana(reading)),
-            )
-            .map((t) => t.entryId),
-        ),
-      ];
+      const targetReading = reading && hiragana(reading);
+      const byEntry = new Map<string, DictionaryTerm>();
+      for (const row of rows) {
+        if (
+          row.dictionaryId === dictionaryId &&
+          (!targetReading || row.reading === targetReading)
+        ) {
+          if (!byEntry.has(row.entryId)) byEntry.set(row.entryId, row);
+        }
+      }
+      return [...byEntry.values()];
     };
     const documentFor = async (id: string, key: string) =>
       (await result(db.transaction('entries').objectStore('entries').get([id, key]))) as
         DictionaryEntry | undefined;
     const follow = async (
       doc: DictionaryEntry,
+      term: DictionaryTerm,
       dictionary: DictionaryInfo,
       seen = new Set<string>(),
-    ): Promise<{ entry: DictionaryEntry; via?: string }> => {
-      if (hasLanguage(doc, 'ja') || hasLanguage(doc, 'zh') || seen.size >= 3 || seen.has(doc.id))
-        return { entry: doc };
+    ): Promise<Pick<DictionaryMatch, 'entry' | 'term' | 'via'>> => {
+      if (
+        hasLanguage(doc, 'ja') ||
+        hasLanguage(doc, 'zh') ||
+        hasLanguage(doc, 'en') ||
+        seen.size >= 3 ||
+        seen.has(doc.id)
+      )
+        return { entry: doc, term };
       seen.add(doc.id);
       const note = doc.blocks
         .filter((b) => b.kind === 'note')
         .map((b) => b.ja)
         .join('');
       const target = /⇨([^⇨⇔。\n]+)/.exec(note)?.[1]?.trim();
-      if (!target || target.length > 80) return { entry: doc };
+      if (!target || target.length > 80) return { entry: doc, term };
       const word = target.replace(/[（(].*$/, '').trim();
-      const keys = await termsFor(word, dictionary.id);
+      const terms = await termsFor(word, dictionary.id);
       // Only unambiguous, explicit cross references; never guess a homophone.
-      if (keys.length !== 1) return { entry: doc };
-      const next = await documentFor(dictionary.id, keys[0]);
-      if (!next) return { entry: doc };
-      const resolved = await follow(next, dictionary, seen);
-      return { entry: resolved.entry, via: `参照「${target}」（目标词条）` };
+      if (terms.length !== 1) return { entry: doc, term };
+      const [referredTerm] = terms;
+      const next = await documentFor(dictionary.id, referredTerm.entryId);
+      if (!next) return { entry: doc, term };
+      const resolved = await follow(next, referredTerm, dictionary, seen);
+      return { ...resolved, via: `参照「${target}」（目标词条）` };
     };
     const found: DictionaryMatch[] = [];
     for (const dictionary of dictionaries.filter((d) => d.enabled)) {
-      let keys = await termsFor(text, dictionary.id, entry.reading_hiragana),
+      let terms = await termsFor(text, dictionary.id, entry.reading_hiragana),
         via: string | undefined;
-      if (!keys.length && entry.inflection) {
-        keys = await termsFor(
+      if (!terms.length && entry.inflection) {
+        terms = await termsFor(
           entry.inflection.lemma,
           dictionary.id,
           entry.inflection.lemma_reading_hiragana,
         );
         via = `原形「${entry.inflection.lemma}」`;
       }
-      if (!keys.length && text.endsWith('する') && entry.reading_hiragana.endsWith('する')) {
+      if (!terms.length && text.endsWith('する') && entry.reading_hiragana.endsWith('する')) {
         const candidates = await termsFor(
           text.slice(0, -2),
           dictionary.id,
           entry.reading_hiragana.slice(0, -2),
         );
-        const docs = await Promise.all(candidates.map((k) => documentFor(dictionary.id, k)));
-        keys = docs.filter((d) => d?.pos.some((p) => p.includes('サ変'))).map((d) => d!.id);
+        const docs = await Promise.all(
+          candidates.map((term) => documentFor(dictionary.id, term.entryId)),
+        );
+        terms = candidates.filter((_, i) => docs[i]?.pos.some((p) => p.includes('サ変')));
         via = `サ变词「${text.slice(0, -2)}」`;
       }
-      for (const key of keys) {
-        const doc = await documentFor(dictionary.id, key);
+      for (const term of terms) {
+        const doc = await documentFor(dictionary.id, term.entryId);
         if (!doc) continue;
-        const resolved = await follow(doc, dictionary);
+        const resolved = await follow(doc, term, dictionary);
         found.push({
           dictionary,
-          entry: resolved.entry,
+          ...resolved,
           via: [via, resolved.via].filter(Boolean).join('；') || undefined,
         });
       }

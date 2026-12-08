@@ -1,7 +1,6 @@
 const { app, BrowserWindow, ipcMain, Menu, protocol, net, clipboard, shell } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const voicevox = require('./voicevox.cjs');
 const { createLocalSpeech } = require('./local-speech.cjs');
 
 protocol.registerSchemesAsPrivileged([
@@ -42,11 +41,10 @@ function createWindow() {
     'https://github.com/tomoshi-app/tomoshi-dict-data',
     'https://github.com/kanjialive/kanji-data-media',
     'https://creativecommons.org/licenses/by/4.0/',
-    'https://voicevox.hiroshiba.jp/',
-    'https://voicevox.hiroshiba.jp/how_to_use/',
   ]);
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (helpURLs.has(url)) shell.openExternal(url).catch(() => {});
+    if (helpURLs.has(url) || url.startsWith('https://ja.wiktionary.org/wiki/'))
+      shell.openExternal(url).catch(() => {});
     return { action: 'deny' };
   });
   mainWindow.webContents.on('will-navigate', (event, url) => {
@@ -136,30 +134,9 @@ async function startApp() {
     if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
     return localSpeech.statuses();
   });
-  ipcMain.handle('speech:synthesize', (event, engine, text) => {
+  ipcMain.handle('speech:synthesize', (event, engine, text, style) => {
     if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
-    return localSpeech.synthesize(engine, text);
-  });
-  ipcMain.handle('voicevox:status', (event) => {
-    if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
-    return voicevox.isAvailable();
-  });
-  ipcMain.handle('voicevox:synthesize', (event, text) => {
-    if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
-    return voicevox.synthesize(text);
-  });
-  ipcMain.handle('dictionary:open', async (event, word, reading) => {
-    if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
-    if (
-      typeof word !== 'string' ||
-      !word ||
-      word.length > 256 ||
-      typeof reading !== 'string' ||
-      reading.length > 256
-    )
-      throw new Error('Invalid dictionary query');
-    const query = reading && reading !== word ? `${word} ${reading}` : word;
-    await shell.openExternal(`https://jisho.org/search/${encodeURIComponent(query)}`);
+    return localSpeech.synthesize(engine, text, style);
   });
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([

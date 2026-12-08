@@ -8,17 +8,18 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'output/cloud-build');
 const magic = Buffer.from('KANJI-BUILD-1\n');
-export const resourcePaths = [
+const originalResourcePaths = [
   'public/vocabulary.json',
   'public/dictionary-notices.txt',
   'public/sources/beginner.pdf',
   'public/sources/intermediate.pdf',
 ];
-export const bundlePaths = [
-  ...resourcePaths,
-  'data/kanji-alive/ka_data.csv',
-  'data/kanji-alive/audio-opus.zip',
+const recordingSourcePaths = ['data/kanji-alive/ka_data.csv', 'data/kanji-alive/audio-opus.zip'];
+export const resourcePaths = [
+  ...originalResourcePaths,
+  ...Array.from({ length: 64 }, (_, shard) => `public/word-relations/${shard}.json`),
 ];
+export const bundlePaths = [...resourcePaths, ...recordingSourcePaths];
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 function decodeKey(key) {
@@ -37,7 +38,7 @@ export async function packResources(directory, key) {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', decodeKey(key), iv);
   cipher.setAAD(magic);
-  const compressed = gzipSync(JSON.stringify({ version: 2, files }));
+  const compressed = gzipSync(JSON.stringify({ version: 3, files }));
   const encrypted = Buffer.concat([cipher.update(compressed), cipher.final()]);
   return Buffer.concat([magic, iv, cipher.getAuthTag(), encrypted]);
 }
@@ -59,9 +60,14 @@ export async function restoreResources(bytes, key, expectedHash, directory) {
     decipher.final(),
   ]);
   const bundle = JSON.parse(gunzipSync(compressed).toString('utf8'));
-  const expectedPaths = bundle.version === 2 ? bundlePaths : resourcePaths;
+  const pathsByVersion = {
+    1: originalResourcePaths,
+    2: [...originalResourcePaths, ...recordingSourcePaths],
+    3: bundlePaths,
+  };
+  const expectedPaths = pathsByVersion[bundle.version];
   if (
-    ![1, 2].includes(bundle.version) ||
+    ![1, 2, 3].includes(bundle.version) ||
     !Array.isArray(bundle.files) ||
     bundle.files.length !== expectedPaths.length ||
     new Set(bundle.files.map((f) => f.name)).size !== expectedPaths.length

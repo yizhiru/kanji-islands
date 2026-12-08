@@ -2,8 +2,9 @@ const { spawn } = require('node:child_process');
 const { existsSync } = require('node:fs');
 const path = require('node:path');
 const { createInterface } = require('node:readline');
+const voicevoxVoices = require('./voicevox-voices.json');
 
-const engines = ['kokoro', 'openjtalk'];
+const engines = ['kokoro', 'openjtalk', 'voicevox', 'stylebert'];
 
 // One warm worker per selected engine. During a download, keep only the most
 // recent waiting utterance so rapidly browsing words never fills a speech queue.
@@ -48,7 +49,7 @@ function createLocalSpeech(executable, cache, notify) {
     worker.send = (request) => {
       worker.active = request;
       armTimer();
-      child.stdin.write(JSON.stringify(request.text) + '\n');
+      child.stdin.write(JSON.stringify({ text: request.text, style: request.style }) + '\n');
     };
     createInterface({ input: child.stdout }).on('line', (line) => {
       if (!worker.active || workers.get(engine) !== worker) return;
@@ -87,7 +88,7 @@ function createLocalSpeech(executable, cache, notify) {
   }
   return {
     statuses: () => Object.fromEntries(engines.map((engine) => [engine, status(engine)])),
-    async synthesize(engine, text) {
+    async synthesize(engine, text, style = voicevoxVoices[0].id) {
       if (
         !engines.includes(engine) ||
         typeof text !== 'string' ||
@@ -95,11 +96,13 @@ function createLocalSpeech(executable, cache, notify) {
         text.length > 500
       )
         throw new Error('无效的朗读请求（最多 500 字）。');
+      if (engine === 'voicevox' && !voicevoxVoices.some((voice) => voice.id === style))
+        throw new Error('无效的 VOICEVOX 角色。');
       const worker = workers.get(engine) ?? open(engine);
       if (['missing', 'error'].includes(status(engine).state))
         update(engine, { state: 'preparing' });
       return new Promise((resolve, reject) => {
-        const request = { text, resolve, reject };
+        const request = { text, style: engine === 'voicevox' ? style : undefined, resolve, reject };
         if (!worker.active) worker.send(request);
         else {
           worker.next?.reject(new Error('已切换朗读内容。'));

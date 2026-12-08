@@ -3,8 +3,13 @@ import { Volume2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { PronunciationController } from '../core/usePronunciation';
 import type { Entry } from '../core/types';
+import type { BuiltinMeanings } from '../core/displaySettings';
 import { hasLanguage, lookupDictionaries } from '../core/dictionaries/storage';
-import type { DictionaryInfo, DictionaryMatch } from '../core/dictionaries/types';
+import type {
+  DictionaryInfo,
+  DictionaryLanguage,
+  DictionaryMatch,
+} from '../core/dictionaries/types';
 
 function ImportedLanguage({
   matches,
@@ -12,7 +17,7 @@ function ImportedLanguage({
   speech,
 }: {
   matches: DictionaryMatch[];
-  language: 'zh' | 'ja';
+  language: DictionaryLanguage;
   speech: PronunciationController;
 }) {
   return (
@@ -60,12 +65,14 @@ export function EntryMeanings({
   entry,
   chineseVersion,
   dictionaries,
+  builtinMeanings,
   speech,
 }: {
   word: string;
   entry: Entry;
   chineseVersion: string;
   dictionaries: DictionaryInfo[];
+  builtinMeanings: BuiltinMeanings;
   speech: PronunciationController;
 }) {
   const queryKey = `${entry.id}:${word}:${dictionaries.map((d) => `${d.id}:${d.enabled}`).join(',')}`;
@@ -81,15 +88,14 @@ export function EntryMeanings({
         if (active) setState({ key: queryKey, matches });
       })
       .catch(() => {
-        if (active)
-          setState({ key: queryKey, matches: [], error: '用户词典读取失败，暂用内置释义。' });
+        if (active) setState({ key: queryKey, matches: [], error: '用户词典读取失败。' });
       });
     return () => {
       active = false;
     };
   }, [entry, word, dictionaries, queryKey]);
   const matches = state.key === queryKey ? state.matches : [];
-  const choose = (language: 'zh' | 'ja') => {
+  const choose = (language: DictionaryLanguage) => {
     const first = matches.find((m) => hasLanguage(m.entry, language));
     return first
       ? matches.filter(
@@ -98,10 +104,10 @@ export function EntryMeanings({
       : [];
   };
   const chinese = choose('zh'),
-    japanese = choose('ja');
-  const structured = [chinese, japanese].filter((selected) =>
-    selected.some((match) => isMeikyo(match.entry)),
-  );
+    japanese = choose('ja'),
+    english = choose('en');
+  const imported = [chinese, japanese, english];
+  const structured = imported.filter((selected) => selected.some((match) => isMeikyo(match.entry)));
   const structuredIds = new Set(structured.map((selected) => selected[0].dictionary.id));
   const hasStructured = (selected: DictionaryMatch[]) =>
     selected.length > 0 && structuredIds.has(selected[0].dictionary.id);
@@ -112,17 +118,24 @@ export function EntryMeanings({
           {state.error}
         </p>
       )}
+      {state.key === queryKey &&
+        !state.error &&
+        !builtinMeanings.zh &&
+        !builtinMeanings.en &&
+        imported.every((selected) => !selected.length) && (
+          <p className="muted">启用的词典暂无该词条的释义。</p>
+        )}
       {[...structuredIds].map((id) => (
         <MeikyoMeanings
           key={id}
           matches={matches.filter(
             (match) =>
-              match.dictionary.id === id && (chinese.includes(match) || japanese.includes(match)),
+              match.dictionary.id === id && imported.some((selected) => selected.includes(match)),
           )}
           speech={speech}
         />
       ))}
-      {!hasStructured(chinese) && (
+      {!hasStructured(chinese) && (chinese.length > 0 || builtinMeanings.zh) && (
         <details className="meaning-language" lang="zh-CN" open>
           <summary>
             <h4>中文释义</h4>
@@ -142,7 +155,10 @@ export function EntryMeanings({
                 {entry.senses.map((sense) => (
                   <li key={sense.id}>
                     <div className="chinese-gloss">
-                      {sense.zh.join('；') || '暂无可靠对应的中文释义，请参阅英文。'}
+                      {sense.zh.join('；') ||
+                        (builtinMeanings.en
+                          ? '暂无可靠对应的中文释义，请参阅英文。'
+                          : '暂无可靠对应的中文释义。')}
                     </div>
                     {sense.notes_zh.length > 0 && (
                       <div className="sense-note">{sense.notes_zh.join('；')}</div>
@@ -154,32 +170,43 @@ export function EntryMeanings({
           )}
         </details>
       )}
-      {japanese.length > 0 && !hasStructured(japanese) && (
-        <details className="meaning-language" lang="ja" open>
+      {(
+        [
+          ['ja', '日文释义', japanese],
+          ['en', '英文释义', english],
+        ] as const
+      ).map(
+        ([language, label, selected]) =>
+          selected.length > 0 &&
+          !hasStructured(selected) && (
+            <details className="meaning-language" lang={language} key={language} open>
+              <summary>
+                <h4>{label}</h4>
+                <span className="definition-source" lang="zh-CN">
+                  {selected[0].dictionary.title}
+                </span>
+              </summary>
+              <ImportedLanguage matches={selected} language={language} speech={speech} />
+            </details>
+          ),
+      )}
+      {builtinMeanings.en && (
+        <details className="meaning-language" lang="en" open>
           <summary>
-            <h4>日文释义</h4>
+            <h4>英文释义</h4>
             <span className="definition-source" lang="zh-CN">
-              {japanese[0].dictionary.title}
+              {entry.dictionarySource === 'tomoshi' ? 'Tomoshi / JMnedict' : 'Jitendex / JMdict'}
             </span>
           </summary>
-          <ImportedLanguage matches={japanese} language="ja" speech={speech} />
+          <ol className="sense-list">
+            {entry.senses.map((sense) => (
+              <li key={sense.id}>
+                <div className="english-gloss">{sense.en.join('; ')}</div>
+              </li>
+            ))}
+          </ol>
         </details>
       )}
-      <details className="meaning-language" lang="en" open>
-        <summary>
-          <h4>英文释义</h4>
-          <span className="definition-source" lang="zh-CN">
-            {entry.dictionarySource === 'tomoshi' ? 'Tomoshi / JMnedict' : 'Jitendex / JMdict'}
-          </span>
-        </summary>
-        <ol className="sense-list">
-          {entry.senses.map((sense) => (
-            <li key={sense.id}>
-              <div className="english-gloss">{sense.en.join('; ')}</div>
-            </li>
-          ))}
-        </ol>
-      </details>
     </>
   );
 }

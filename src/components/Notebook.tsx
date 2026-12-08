@@ -6,6 +6,8 @@ import {
   serializeNotebook,
   useNotebookPracticeBook,
 } from '../core/notebook';
+import { orderedNotebookCards, prioritizeStudyKeys, useStudyProgress } from '../core/studyProgress';
+import type { PracticeCard } from '../core/practiceBooks';
 import { type Vocabulary, wordId } from '../core/vocabulary';
 import { NotebookPractice } from './NotebookPractice';
 import type { PronunciationController } from '../core/usePronunciation';
@@ -33,8 +35,19 @@ export function Notebook({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [practicing, setPracticing] = useState(false);
   const { cards } = useNotebookPracticeBook(words, vocab);
+  const progress = useStudyProgress('notebook', onNotify);
+  const [round, setRound] = useState<{ cards: PracticeCard[]; startIndex: number } | null>(null);
+  const cardId = (card: PracticeCard) => wordId(card.word);
+  const ordered = orderedNotebookCards(cards, progress.legacyOrder);
+  const { done, next } = prioritizeStudyKeys(
+    ordered,
+    cardId,
+    progress.learned,
+    progress.today,
+    progress.goal,
+  );
+  const canResume = next.length > 0 && (done.length > 0 || ordered[0] !== cards[0]);
   const [importing, setImporting] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean }>();
   const importBackup = async (file: File) => {
@@ -81,6 +94,25 @@ export function Notebook({
         ]),
       ].some((text) => text.toLowerCase().includes(query.trim().toLowerCase())),
     );
+  function startPractice(firstWord?: string) {
+    onNotify('');
+    speech.stop();
+    const first = firstWord && ordered.find((card) => cardId(card) === firstWord);
+    const daily = next.length
+      ? [...done, ...next]
+      : done.length
+        ? done
+        : ordered.slice(0, progress.goal);
+    setRound(
+      first
+        ? {
+            cards: [first, ...daily.filter((card) => card !== first)].slice(0, daily.length || 1),
+            startIndex: 0,
+          }
+        : { cards: daily, startIndex: next.length ? done.length : 0 },
+    );
+  }
+
   return (
     <dialog
       ref={dialog}
@@ -108,14 +140,11 @@ export function Notebook({
         <button
           type="button"
           className="primary-button practice-entry"
-          disabled={!words.size || importing}
-          onClick={() => {
-            onNotify('');
-            speech.stop();
-            setPracticing(true);
-          }}
+          disabled={!words.size || importing || !progress.ready}
+          onClick={() => startPractice()}
         >
-          <BookOpen size={16} aria-hidden="true" /> 开始练习
+          <BookOpen size={16} aria-hidden="true" />
+          {canResume ? '继续上次练习' : next.length ? '开始练习' : '复习词汇'}
         </button>
         <input
           ref={fileInput}
@@ -141,6 +170,7 @@ export function Notebook({
           <Download size={15} aria-hidden="true" /> 导出生词
         </button>
       </div>
+      {progress.loadFailed && <p role="alert">无法读取学习进度，请重新打开生词本。</p>}
       {feedback && (
         <p className="notebook-backup-feedback" role={feedback.error ? 'alert' : 'status'}>
           {feedback.text}
@@ -165,6 +195,14 @@ export function Notebook({
               </span>
             </button>
             <button
+              className="text-button notebook-row-practice"
+              aria-label={`从这里练习：${word.text}`}
+              disabled={importing || !progress.ready}
+              onClick={() => startPractice(word.id)}
+            >
+              从这里练习
+            </button>
+            <button
               className="text-button"
               aria-label={`删除生词${word.text}`}
               onClick={() => setSaved(word.id, false)}
@@ -174,17 +212,21 @@ export function Notebook({
           </div>
         ))}
       </div>
-      {practicing && (
+      {round && (
         <NotebookPractice
           title="生词练习"
           returnLabel="返回生词本"
-          cards={cards}
+          cards={round.cards}
+          startIndex={round.startIndex}
+          availableCards={cards}
+          personal
+          onStudy={(card) => progress.recordCard(cardId(card))}
           vocab={vocab}
           speech={speech}
           message={message}
           onSetRemoved={(card, removed) => setSaved(wordId(card.word), !removed)}
           onNotify={onNotify}
-          onClose={() => setPracticing(false)}
+          onClose={() => setRound(null)}
         />
       )}
     </dialog>

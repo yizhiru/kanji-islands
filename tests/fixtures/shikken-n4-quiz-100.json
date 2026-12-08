@@ -1,0 +1,2251 @@
+{
+  "format": "kanji-islands-quiz-book",
+  "version": 1,
+  "name": "Shikken N4 百词练习",
+  "source": "词形与假名来自 Shikken N4（EDRDG/JMdict，CC BY-SA 4.0）。题目由 OpenAI Codex 编写。词表 https://shikken.app/en/jlpt-n4-vocabulary-list/ · 许可 https://creativecommons.org/licenses/by-sa/4.0/",
+  "cards": [
+    {
+      "word": "予習",
+      "reading": "よしゅう",
+      "meaning": "预习",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "预习",
+          "explanation": "授業の前に、明日習うところを読んで予習する。",
+          "text": "授業の前に、明日習うところを読んで＿＿する。",
+          "answers": ["予習", "よしゅう"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "予習（よしゅう）意为「预习」。",
+          "text": "授業に備えて【予習】する。",
+          "choices": ["よしゅう", "よじゅう", "よしゅ"],
+          "answer": "よしゅう"
+        },
+        {
+          "type": "scramble",
+          "prompt": "把下列语块拼成一句话。",
+          "translation": "我每天早上上课前看教科书预习。",
+          "explanation": "毎朝｜授業の前に｜教科書を｜読んで｜予習する。",
+          "chunks": ["毎朝", "授業の前に", "教科書を", "読んで", "予習する。"],
+          "alternatives": [[1, 0, 2, 3, 4]]
+        },
+        {
+          "type": "matching",
+          "prompt": "先点一个日语词，再点对应释义。",
+          "explanation": "课堂例句：授業の前に予習し、授業の後で復習する。",
+          "pairs": [
+            {
+              "word": "予習",
+              "match": "在上课前先学习"
+            },
+            {
+              "word": "復習",
+              "match": "在学过之后温习"
+            },
+            {
+              "word": "試験",
+              "match": "检验成绩的测验"
+            },
+            {
+              "word": "説明",
+              "match": "把做法或情况讲清楚"
+            },
+            {
+              "word": "理由",
+              "match": "事情为何发生"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "word": "復習",
+      "reading": "ふくしゅう",
+      "meaning": "复习",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "复习",
+          "explanation": "授業の後、習ったところを読み直して復習する。",
+          "text": "授業の後、習ったところを読み直して＿＿する。",
+          "answers": ["復習", "ふくしゅう"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "復習（ふくしゅう）意为「复习」。",
+          "text": "聞いた内容を家で【復習】する。",
+          "choices": ["ふくしゅう", "ふくじゅう", "ふっしゅう"],
+          "answer": "ふくしゅう"
+        }
+      ]
+    },
+    {
+      "word": "試験",
+      "reading": "しけん",
+      "meaning": "考试",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "考试",
+          "explanation": "来週は日本語の試験があるので、毎晩勉強している。",
+          "text": "来週は日本語の＿＿があるので、毎晩勉強している。",
+          "answers": ["試験", "しけん"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "試験（しけん）意为「考试」。",
+          "text": "来月、日本語の【試験】を受ける。",
+          "choices": ["しけん", "しげん", "じけん", "しれん"],
+          "answer": "しけん"
+        }
+      ]
+    },
+    {
+      "word": "説明",
+      "reading": "せつめい",
+      "meaning": "说明",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "说明",
+          "explanation": "先生は問題の解き方を説明する。",
+          "text": "先生は問題の解き方を＿＿する。",
+          "answers": ["説明", "せつめい"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "説明（せつめい）意为「说明」。",
+          "text": "先生が答えを【説明】する。",
+          "choices": ["せつめい", "せいめい", "せつみょう"],
+          "answer": "せつめい"
+        }
+      ]
+    },
+    {
+      "word": "理由",
+      "reading": "りゆう",
+      "meaning": "理由",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "理由",
+          "explanation": "授業を休んだ理由を先生に話した。",
+          "text": "授業を休んだ＿＿を先生に話した。",
+          "answers": ["理由", "りゆう"]
+        }
+      ]
+    },
+    {
+      "word": "必要",
+      "reading": "ひつよう",
+      "meaning": "必要",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "必要",
+          "explanation": "図書館で本を借りるには、利用カードが必要です。",
+          "text": "図書館で本を借りるには、利用カードが＿＿です。",
+          "answers": ["必要", "ひつよう"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "必要（ひつよう）意为「必要」。",
+          "text": "申し込みには学生証が【必要】です。",
+          "choices": ["ひつよう", "ひつゆう", "ひっよう"],
+          "answer": "ひつよう"
+        }
+      ]
+    },
+    {
+      "word": "簡単",
+      "reading": "かんたん",
+      "meaning": "简单",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "简单",
+          "explanation": "この問題は例を見ると簡単に解ける。",
+          "text": "この問題は例を見ると＿＿に解ける。",
+          "answers": ["簡単", "かんたん"]
+        },
+        {
+          "type": "relation",
+          "prompt": "在这个语境中，写出「複雑」的反义词。可填词形或假名。",
+          "explanation": "「操作が簡単だ」表示操作简单。",
+          "text": "説明書を見なくてもできるほど、操作が＿＿だ。",
+          "answers": ["簡単", "かんたん"]
+        }
+      ]
+    },
+    {
+      "word": "複雑",
+      "reading": "ふくざつ",
+      "meaning": "复杂",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "复杂",
+          "explanation": "条件が多く、計算が複雑になる。",
+          "text": "条件が多く、計算が＿＿になる。",
+          "answers": ["複雑", "ふくざつ"]
+        },
+        {
+          "type": "relation",
+          "prompt": "在这个语境中，写出「簡単」的反义词。可填词形或假名。",
+          "explanation": "「簡単な手順」步骤简单，「複雑な手順」步骤复杂。",
+          "text": "手順が何段階もあって＿＿だ。",
+          "answers": ["複雑", "ふくざつ"]
+        }
+      ]
+    },
+    {
+      "word": "正しい",
+      "reading": "ただしい",
+      "meaning": "正确的",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "正确的",
+          "explanation": "三つの中から正しい答えを一つ選ぶ。",
+          "text": "三つの中から＿＿答えを一つ選ぶ。",
+          "answers": ["正しい", "ただしい"]
+        }
+      ]
+    },
+    {
+      "word": "間違える",
+      "reading": "まちがえる",
+      "meaning": "弄错",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "弄错",
+          "explanation": "答えを急いで書くと、漢字を間違えることがある。",
+          "text": "答えを急いで書くと、漢字を＿＿ことがある。",
+          "answers": ["間違える", "まちがえる"]
+        }
+      ]
+    },
+    {
+      "word": "答え",
+      "reading": "こたえ",
+      "meaning": "答案",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "答案",
+          "explanation": "問題を解いてから、巻末の答えを確認する。",
+          "text": "問題を解いてから、巻末の＿＿を確認する。",
+          "answers": ["答え", "こたえ"]
+        }
+      ]
+    },
+    {
+      "word": "調べる",
+      "reading": "しらべる",
+      "meaning": "查阅",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "查阅",
+          "explanation": "知らない言葉は辞書で調べる。",
+          "text": "知らない言葉は辞書で＿＿。",
+          "answers": ["調べる", "しらべる"]
+        }
+      ]
+    },
+    {
+      "word": "返事",
+      "reading": "へんじ",
+      "meaning": "回复、答复",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "回复、答复",
+          "explanation": "進学するかどうか、明日までに先生に返事をする。",
+          "text": "進学するかどうか、明日までに先生に＿＿をする。",
+          "answers": ["返事", "へんじ"]
+        }
+      ]
+    },
+    {
+      "word": "文法",
+      "reading": "ぶんぽう",
+      "meaning": "语法",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "语法",
+          "explanation": "「は」と「が」の使い分けを文法の授業で習った。",
+          "text": "「は」と「が」の使い分けを＿＿の授業で習った。",
+          "answers": ["文法", "ぶんぽう"]
+        }
+      ]
+    },
+    {
+      "word": "発音",
+      "reading": "はつおん",
+      "meaning": "发音",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "发音",
+          "explanation": "先生の発音を聞いて、同じように言ってみる。",
+          "text": "先生の＿＿を聞いて、同じように言ってみる。",
+          "answers": ["発音", "はつおん"]
+        }
+      ]
+    },
+    {
+      "word": "辞典",
+      "reading": "じてん",
+      "meaning": "词典",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "词典",
+          "explanation": "漢字の意味が分からないときは、漢和辞典を引く。",
+          "text": "漢字の意味が分からないときは、漢和＿＿を引く。",
+          "answers": ["辞典", "じてん"]
+        }
+      ]
+    },
+    {
+      "word": "講義",
+      "reading": "こうぎ",
+      "meaning": "讲课、大学课程",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "讲课、大学课程",
+          "explanation": "大学で日本の歴史についての講義を聞く。",
+          "text": "大学で日本の歴史についての＿＿を聞く。",
+          "answers": ["講義", "こうぎ"]
+        }
+      ]
+    },
+    {
+      "word": "出席",
+      "reading": "しゅっせき",
+      "meaning": "出席",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "出席",
+          "explanation": "特別な理由がなければ、毎回授業に出席する。",
+          "text": "特別な理由がなければ、毎回授業に＿＿する。",
+          "answers": ["出席", "しゅっせき"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "出席（しゅっせき）意为「出席」。",
+          "text": "クラスの集まりに【出席】する。",
+          "choices": ["しゅっせき", "しゅつせき", "しゅっぜき"],
+          "answer": "しゅっせき"
+        },
+        {
+          "type": "correction",
+          "prompt": "找出用错的部分并替换。句意是「我会出席明天的会议」。",
+          "explanation": "活动用「会議に出席する」。保留「します」时，可写「出席します」。",
+          "chunks": ["明日の", "会議に", "出席が", "します。"],
+          "error": 2,
+          "choices": ["出席", "出席を", "出席で"],
+          "answer": "出席"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "出席的活动用「に」。",
+          "text": "授業（　）出席する。",
+          "answer": "に",
+          "choices": ["に", "を", "が"]
+        }
+      ]
+    },
+    {
+      "word": "数学",
+      "reading": "すうがく",
+      "meaning": "数学",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "数学",
+          "explanation": "弟は数字や図形が好きで、数学が得意だ。",
+          "text": "弟は数字や図形が好きで、＿＿が得意だ。",
+          "answers": ["数学", "すうがく"]
+        }
+      ]
+    },
+    {
+      "word": "卒業",
+      "reading": "そつぎょう",
+      "meaning": "毕业",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "毕业",
+          "explanation": "兄は来年の春に大学を卒業する。",
+          "text": "兄は来年の春に大学を＿＿する。",
+          "answers": ["卒業", "そつぎょう"]
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "「大学を卒業する」中的「を」标明离开的学校。",
+          "text": "大学（　）卒業する。",
+          "answer": "を",
+          "choices": ["を", "に", "が"]
+        }
+      ]
+    },
+    {
+      "word": "予定",
+      "reading": "よてい",
+      "meaning": "安排、预定",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "安排、预定",
+          "explanation": "明日の予定を手帳に書いておく。",
+          "text": "明日の＿＿を手帳に書いておく。",
+          "answers": ["予定", "よてい"]
+        },
+        {
+          "type": "matching",
+          "prompt": "先点一个日语词，再点对应释义。",
+          "explanation": "出行搭配：予定を立てる、空港に着く、旅館に泊まる。",
+          "pairs": [
+            {
+              "word": "予定",
+              "match": "安排、预定"
+            },
+            {
+              "word": "出発",
+              "match": "出发"
+            },
+            {
+              "word": "空港",
+              "match": "乘飞机出发或抵达的地方"
+            },
+            {
+              "word": "旅館",
+              "match": "日式旅馆"
+            },
+            {
+              "word": "忘れ物",
+              "match": "遗落的物品"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "word": "変える",
+      "reading": "かえる",
+      "meaning": "改变、改动",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "改变、改动",
+          "explanation": "雨が降ったら、旅行の予定を変える。",
+          "text": "雨が降ったら、旅行の予定を＿＿。",
+          "answers": ["変える", "かえる"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「変わる」配对的他动词词典形。可填词形或假名。",
+          "explanation": "予定が変わる／予定を変える。",
+          "text": "予定を＿＿。",
+          "answers": ["変える", "かえる"]
+        },
+        {
+          "type": "scramble",
+          "prompt": "把下列语块拼成一句话。",
+          "translation": "因为下雨，我们改了周末的安排。",
+          "explanation": "雨が｜降ったので、｜週末の予定を｜変えた。",
+          "chunks": ["雨が", "降ったので、", "週末の予定を", "変えた。"],
+          "alternatives": [[2, 0, 1, 3]]
+        }
+      ]
+    },
+    {
+      "word": "変わる",
+      "reading": "かわる",
+      "meaning": "改变、发生变化",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "改变、发生变化",
+          "explanation": "新しい駅ができれば、町の様子が変わるだろう。",
+          "text": "新しい駅ができれば、町の様子が＿＿だろう。",
+          "answers": ["変わる", "かわる"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「変える」配对的自动词词典形。可填词形或假名。",
+          "explanation": "予定を変える／予定が変わる。",
+          "text": "予定が＿＿。",
+          "answers": ["変わる", "かわる"]
+        }
+      ]
+    },
+    {
+      "word": "出発",
+      "reading": "しゅっぱつ",
+      "meaning": "出发",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "出发",
+          "explanation": "朝七時にホテルを出発する。",
+          "text": "朝七時にホテルを＿＿する。",
+          "answers": ["出発", "しゅっぱつ"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "出発（しゅっぱつ）意为「出发」。",
+          "text": "バスは六時に【出発】する。",
+          "choices": ["しゅっぱつ", "しゅつはつ", "しゅっばつ"],
+          "answer": "しゅっぱつ"
+        }
+      ]
+    },
+    {
+      "word": "空港",
+      "reading": "くうこう",
+      "meaning": "机场",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "机场",
+          "explanation": "飛行機に乗る二時間前に空港に着いた。",
+          "text": "飛行機に乗る二時間前に＿＿に着いた。",
+          "answers": ["空港", "くうこう"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "空港（くうこう）意为「机场」。",
+          "text": "帰国する友人を【空港】まで送る。",
+          "choices": ["くうこう", "くこう", "くうごう"],
+          "answer": "くうこう"
+        }
+      ]
+    },
+    {
+      "word": "乗り換える",
+      "reading": "のりかえる",
+      "meaning": "换乘",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "换乘",
+          "explanation": "新宿で地下鉄に乗り換える。",
+          "text": "新宿で地下鉄に＿＿。",
+          "answers": ["乗り換える", "のりかえる"]
+        },
+        {
+          "type": "morpheme",
+          "prompt": "选出组成目标词的后半部分。整词释义是「换乘（从一趟车换到另一趟）。」",
+          "explanation": "乗り換える。「乗り越える」表示越过或克服，「乗り込む」可表示进入交通工具。",
+          "text": "乗り＋＿＿",
+          "answer": "換える",
+          "choices": ["換える", "越える", "込む"]
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "原线路用「から」，换乘后的线路用「に」。",
+          "text": "新宿で山手線から地下鉄（　）乗り換える。",
+          "answer": "に",
+          "choices": ["に", "から", "が"]
+        }
+      ]
+    },
+    {
+      "word": "急ぐ",
+      "reading": "いそぐ",
+      "meaning": "赶快",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "赶快",
+          "explanation": "電車がもうすぐ来るので、駅まで急ぐ。",
+          "text": "電車がもうすぐ来るので、駅まで＿＿。",
+          "answers": ["急ぐ", "いそぐ"]
+        }
+      ]
+    },
+    {
+      "word": "遅れる",
+      "reading": "おくれる",
+      "meaning": "迟到、赶不上",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "迟到、赶不上",
+          "explanation": "今出ないと、集合時間に遅れるよ。",
+          "text": "今出ないと、集合時間に＿＿よ。",
+          "answers": ["遅れる", "おくれる"]
+        }
+      ]
+    },
+    {
+      "word": "間に合う",
+      "reading": "まにあう",
+      "meaning": "来得及",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "来得及",
+          "explanation": "今すぐ出れば、最終電車に間に合う。",
+          "text": "今すぐ出れば、最終電車に＿＿。",
+          "answers": ["間に合う", "まにあう"]
+        },
+        {
+          "type": "correction",
+          "prompt": "找出用错的部分并替换。句意是「来得及赶上末班电车」。",
+          "explanation": "「間に合う」のます形是「間に合います」。「に」标记赶得上的班次或时间。",
+          "chunks": ["最終電車に", "間に合いを", "ます。"],
+          "error": 1,
+          "choices": ["間に合い", "間に合うが", "間に合うに"],
+          "answer": "間に合い"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "赶得上的对象用「に」。",
+          "text": "今すぐ出れば最終電車（　）間に合う。",
+          "answer": "に",
+          "choices": ["に", "を", "が"]
+        },
+        {
+          "type": "scramble",
+          "prompt": "把下列语块拼成一句话。",
+          "translation": "现在就出门的话，还赶得上末班电车。",
+          "explanation": "今すぐ｜出れば、｜最終電車に｜間に合う。",
+          "chunks": ["今すぐ", "出れば、", "最終電車に", "間に合う。"]
+        }
+      ]
+    },
+    {
+      "word": "連絡",
+      "reading": "れんらく",
+      "meaning": "联系、通知",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "联系、通知",
+          "explanation": "到着したら、家族に連絡する。",
+          "text": "到着したら、家族に＿＿する。",
+          "answers": ["連絡", "れんらく"]
+        }
+      ]
+    },
+    {
+      "word": "場所",
+      "reading": "ばしょ",
+      "meaning": "地点",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "地点",
+          "explanation": "地図で待ち合わせの場所を確かめる。",
+          "text": "地図で待ち合わせの＿＿を確かめる。",
+          "answers": ["場所", "ばしょ"]
+        }
+      ]
+    },
+    {
+      "word": "約束",
+      "reading": "やくそく",
+      "meaning": "约定",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "约定",
+          "explanation": "明日の昼に友達と会う約束をした。",
+          "text": "明日の昼に友達と会う＿＿をした。",
+          "answers": ["約束", "やくそく"]
+        }
+      ]
+    },
+    {
+      "word": "予約",
+      "reading": "よやく",
+      "meaning": "预约、预订",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "预约、预订",
+          "explanation": "旅行の前にホテルを予約する。",
+          "text": "旅行の前にホテルを＿＿する。",
+          "answers": ["予約", "よやく"]
+        }
+      ]
+    },
+    {
+      "word": "泊まる",
+      "reading": "とまる",
+      "meaning": "住宿",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "住宿",
+          "explanation": "旅行中は駅の近くのホテルに泊まる。",
+          "text": "旅行中は駅の近くのホテルに＿＿。",
+          "answers": ["泊まる", "とまる"]
+        }
+      ]
+    },
+    {
+      "word": "旅館",
+      "reading": "りょかん",
+      "meaning": "日式旅馆",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "日式旅馆",
+          "explanation": "畳の部屋と温泉がある旅館に泊まった。",
+          "text": "畳の部屋と温泉がある＿＿に泊まった。",
+          "answers": ["旅館", "りょかん"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "旅館（りょかん）意为「日式旅馆」。",
+          "text": "旅行先の【旅館】で一泊した。",
+          "choices": ["りょかん", "りょうかん", "たびかん"],
+          "answer": "りょかん"
+        }
+      ]
+    },
+    {
+      "word": "途中",
+      "reading": "とちゅう",
+      "meaning": "途中",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "途中",
+          "explanation": "駅へ行く途中でコンビニに寄った。",
+          "text": "駅へ行く＿＿でコンビニに寄った。",
+          "answers": ["途中", "とちゅう"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "途中（とちゅう）意为「途中」。",
+          "text": "買い物に行く【途中】で雨が降った。",
+          "choices": ["とちゅう", "どうちゅう", "とじゅう"],
+          "answer": "とちゅう"
+        }
+      ]
+    },
+    {
+      "word": "迎える",
+      "reading": "むかえる",
+      "meaning": "迎接",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "迎接",
+          "explanation": "駅で遠くから来た友達を迎える。",
+          "text": "駅で遠くから来た友達を＿＿。",
+          "answers": ["迎える", "むかえる"]
+        }
+      ]
+    },
+    {
+      "word": "戻る",
+      "reading": "もどる",
+      "meaning": "返回",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "返回",
+          "explanation": "昼休みが終わる前に職場へ戻る。",
+          "text": "昼休みが終わる前に職場へ＿＿。",
+          "answers": ["戻る", "もどる"]
+        }
+      ]
+    },
+    {
+      "word": "港",
+      "reading": "みなと",
+      "meaning": "港口",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "港口",
+          "explanation": "朝早く、漁船が港に帰ってきた。",
+          "text": "朝早く、漁船が＿＿に帰ってきた。",
+          "answers": ["港", "みなと"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "港（みなと）意为「港口」。",
+          "text": "フェリーが【港】を出た。",
+          "choices": ["みなと", "こう", "みなこう"],
+          "answer": "みなと"
+        }
+      ]
+    },
+    {
+      "word": "忘れ物",
+      "reading": "わすれもの",
+      "meaning": "遗落的物品",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "遗落的物品",
+          "explanation": "電車に忘れ物をしたことに気づいた。",
+          "text": "電車に＿＿をしたことに気づいた。",
+          "answers": ["忘れ物", "わすれもの"]
+        }
+      ]
+    },
+    {
+      "word": "会議",
+      "reading": "かいぎ",
+      "meaning": "会议",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "会议",
+          "explanation": "新しい計画について、午後の会議で話し合う。",
+          "text": "新しい計画について、午後の＿＿で話し合う。",
+          "answers": ["会議", "かいぎ"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "会議（かいぎ）意为「会议」。",
+          "text": "部長は午後の【会議】に出る。",
+          "choices": ["かいぎ", "かいき", "がいぎ"],
+          "answer": "かいぎ"
+        },
+        {
+          "type": "matching",
+          "prompt": "先点一个日语词，再点对应释义。",
+          "explanation": "会议搭配：会議に出る、意見を述べる、上司に相談する。",
+          "pairs": [
+            {
+              "word": "会議",
+              "match": "会议"
+            },
+            {
+              "word": "意見",
+              "match": "对一件事的看法"
+            },
+            {
+              "word": "相談",
+              "match": "跟别人商量"
+            },
+            {
+              "word": "紹介",
+              "match": "介绍"
+            },
+            {
+              "word": "承知",
+              "match": "知悉、明白（郑重说法）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "word": "計画",
+      "reading": "けいかく",
+      "meaning": "计划",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "计划",
+          "explanation": "来月の引っ越しの計画を立てる。",
+          "text": "来月の引っ越しの＿＿を立てる。",
+          "answers": ["計画", "けいかく"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "計画（けいかく）意为「计划」。",
+          "text": "今年の旅行の【計画】を立てる。",
+          "choices": ["けいかく", "けっかく", "けいがく"],
+          "answer": "けいかく"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "制定计划说「計画を立てる」。",
+          "text": "引っ越しの計画を（　）。",
+          "answer": "立てる",
+          "choices": ["立てる", "降る", "払う"]
+        }
+      ]
+    },
+    {
+      "word": "意見",
+      "reading": "いけん",
+      "meaning": "意见",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "意见",
+          "explanation": "話し合いでは、自分の意見をはっきり言う。",
+          "text": "話し合いでは、自分の＿＿をはっきり言う。",
+          "answers": ["意見", "いけん"]
+        }
+      ]
+    },
+    {
+      "word": "規則",
+      "reading": "きそく",
+      "meaning": "规则",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "规则",
+          "explanation": "図書館には本の貸し出しについての規則がある。",
+          "text": "図書館には本の貸し出しについての＿＿がある。",
+          "answers": ["規則", "きそく"]
+        }
+      ]
+    },
+    {
+      "word": "反対",
+      "reading": "はんたい",
+      "meaning": "反对",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "反对",
+          "explanation": "町の公園をなくす計画に反対する。",
+          "text": "町の公園をなくす計画に＿＿する。",
+          "answers": ["反対", "はんたい"]
+        },
+        {
+          "type": "relation",
+          "prompt": "在这个语境中，写出「賛成」的反义词。可填词形或假名。",
+          "explanation": "「案に賛成する／案に反対する」。两侧都用「に」标明针对的意见或提案。",
+          "text": "私はその案には＿＿です。別の案を出します。",
+          "answers": ["反対", "はんたい"]
+        }
+      ]
+    },
+    {
+      "word": "決める",
+      "reading": "きめる",
+      "meaning": "决定",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "决定",
+          "explanation": "みんなで話し合って旅行の日を決める。",
+          "text": "みんなで話し合って旅行の日を＿＿。",
+          "answers": ["決める", "きめる"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「決まる」配对的他动词词典形。可填词形或假名。",
+          "explanation": "日程が決まる／日程を決める。",
+          "text": "日程を＿＿。",
+          "answers": ["決める", "きめる"]
+        },
+        {
+          "type": "scramble",
+          "prompt": "把下列语块拼成一句话。",
+          "translation": "和朋友商量，决定了旅行的日期。",
+          "explanation": "友達と｜相談して、｜旅行の日を｜決めた。",
+          "chunks": ["友達と", "相談して、", "旅行の日を", "決めた。"],
+          "alternatives": [[2, 0, 1, 3]]
+        }
+      ]
+    },
+    {
+      "word": "決まる",
+      "reading": "きまる",
+      "meaning": "定下来",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "定下来",
+          "explanation": "話し合いが終われば、次の会議の日が決まる。",
+          "text": "話し合いが終われば、次の会議の日が＿＿。",
+          "answers": ["決まる", "きまる"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「決める」配对的自动词词典形。可填词形或假名。",
+          "explanation": "日程を決める／日程が決まる。",
+          "text": "日程が＿＿。",
+          "answers": ["決まる", "きまる"]
+        }
+      ]
+    },
+    {
+      "word": "伝える",
+      "reading": "つたえる",
+      "meaning": "传达",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "传达",
+          "explanation": "欠席することを先生に伝える。",
+          "text": "欠席することを先生に＿＿。",
+          "answers": ["伝える", "つたえる"]
+        }
+      ]
+    },
+    {
+      "word": "相談",
+      "reading": "そうだん",
+      "meaning": "商量、咨询",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "商量、咨询",
+          "explanation": "進路について担任の先生に相談する。",
+          "text": "進路について担任の先生に＿＿する。",
+          "answers": ["相談", "そうだん"]
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "表示向谁请教时用「先生に相談する」。",
+          "text": "進路について先生（　）相談する。",
+          "answer": "に",
+          "choices": ["に", "を", "へと"]
+        }
+      ]
+    },
+    {
+      "word": "紹介",
+      "reading": "しょうかい",
+      "meaning": "介绍",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "介绍",
+          "explanation": "新しく入った人に、チームのメンバーを紹介する。",
+          "text": "新しく入った人に、チームのメンバーを＿＿する。",
+          "answers": ["紹介", "しょうかい"]
+        }
+      ]
+    },
+    {
+      "word": "準備",
+      "reading": "じゅんび",
+      "meaning": "准备",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "准备",
+          "explanation": "会議に必要な資料を準備する。",
+          "text": "会議に必要な資料を＿＿する。",
+          "answers": ["準備", "じゅんび"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "準備（じゅんび）意为「准备」。",
+          "text": "夕食の【準備】をする。",
+          "choices": ["じゅんび", "じゅうび", "しゅんび"],
+          "answer": "じゅんび"
+        }
+      ]
+    },
+    {
+      "word": "承知",
+      "reading": "しょうち",
+      "meaning": "知悉、明白（郑重说法）",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "知悉、明白（郑重说法）",
+          "explanation": "日程変更のご連絡、承知いたしました。",
+          "text": "日程変更のご連絡、＿＿いたしました。",
+          "answers": ["承知", "しょうち"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "承知（しょうち）意为「知悉、明白（郑重说法）」。",
+          "text": "変更の件、【承知】しました。",
+          "choices": ["しょうち", "しょうじ", "しょち"],
+          "answer": "しょうち"
+        },
+        {
+          "type": "nuance",
+          "prompt": "给客户回信，郑重确认自己已收到他的日程变更通知。",
+          "explanation": "「承知いたしました」可郑重确认来意。「納得」は对理由的理解或认同；「把握」は掌握情况，通常要有「状況」等作为对象。",
+          "text": "日程変更のご連絡、＿＿いたしました。",
+          "answer": "承知",
+          "choices": ["承知", "納得", "把握"]
+        }
+      ]
+    },
+    {
+      "word": "伺う",
+      "reading": "うかがう",
+      "meaning": "拜访（自谦语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "拜访（自谦语）",
+          "explanation": "明日の午後、御社に伺う予定です。",
+          "text": "明日の午後、御社に＿＿予定です。",
+          "answers": ["伺う", "うかがう"]
+        },
+        {
+          "type": "nuance",
+          "prompt": "给客户发邮件。用自谦语说自己明天去对方公司。",
+          "explanation": "「伺う」用于说话方拜访对方。「いらっしゃる」「おいでになる」可用于尊敬对方的行动。",
+          "text": "明日の午後、御社に＿＿予定です。",
+          "answer": "伺う",
+          "choices": ["伺う", "いらっしゃる", "おいでになる"]
+        },
+        {
+          "type": "correction",
+          "prompt": "找出用错的部分并替换。自己向客户表示，明天去客户公司拜访。保持原句的礼貌程度。",
+          "explanation": "自己拜访客户用「御社に伺います」。其他选项用来抬高动作主体。",
+          "chunks": ["明日、", "御社に", "いらっしゃいます。"],
+          "error": 2,
+          "choices": ["伺います。", "おいでになります。", "参られます。"],
+          "answer": "伺います。"
+        }
+      ]
+    },
+    {
+      "word": "くださる",
+      "reading": "くださる",
+      "meaning": "给予（尊敬语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "给予（尊敬语）",
+          "explanation": "先生が私に推薦状をくださるそうです。",
+          "text": "先生が私に推薦状を＿＿そうです。",
+          "answers": ["くださる"]
+        },
+        {
+          "type": "nuance",
+          "prompt": "用尊敬语说老师会送我一本书。",
+          "explanation": "「くださる」是「くれる」的尊敬语，动作主体是老师。「差し上げる」抬高给予的对象，「いただく」从收受方叙述。",
+          "text": "先生が私に本を＿＿そうです。",
+          "answer": "くださる",
+          "choices": ["くださる", "差し上げる", "いただく"]
+        }
+      ]
+    },
+    {
+      "word": "召し上がる",
+      "reading": "めしあがる",
+      "meaning": "吃、喝（尊敬语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "吃、喝（尊敬语）",
+          "explanation": "お客様が召し上がる料理を先にお出しします。",
+          "text": "お客様が＿＿料理を先にお出しします。",
+          "answers": ["召し上がる", "めしあがる"]
+        },
+        {
+          "type": "nuance",
+          "prompt": "服务员向客人说，请趁热吃。用「吃」的尊敬语。",
+          "explanation": "「召し上がってください」用于尊敬对方的进食动作。「いただく」用于自谦，「食う」是随意的说法。",
+          "text": "どうぞ、温かいうちに＿＿。",
+          "answer": "召し上がってください",
+          "choices": ["召し上がってください", "いただいてください", "食ってください"]
+        },
+        {
+          "type": "correction",
+          "prompt": "找出用错的部分并替换。店员请客人趁热享用。保持「ください」。",
+          "explanation": "「〜てください」接动词て形。这里是「召し上がってください」。",
+          "chunks": ["温かいうちに", "召し上がる", "ください。"],
+          "error": 1,
+          "choices": ["召し上がって", "召し上がります", "召し上がった"],
+          "answer": "召し上がって"
+        }
+      ]
+    },
+    {
+      "word": "申し上げる",
+      "reading": "もうしあげる",
+      "meaning": "说、表达（自谦语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "说、表达（自谦语）",
+          "explanation": "ご協力いただいた皆様に厚くお礼を申し上げる。",
+          "text": "ご協力いただいた皆様に厚くお礼を＿＿。",
+          "answers": ["申し上げる", "もうしあげる"]
+        },
+        {
+          "type": "nuance",
+          "prompt": "致辞时用自谦语向协助者致谢。",
+          "explanation": "「お礼を申し上げます」是正式的致谢表达。「おっしゃいます」是尊敬对方的说话动作。",
+          "text": "ご協力くださった皆様に、心よりお礼を＿＿。",
+          "answer": "申し上げます",
+          "choices": ["申し上げます", "おっしゃいます", "言うよ"]
+        }
+      ]
+    },
+    {
+      "word": "丁寧",
+      "reading": "ていねい",
+      "meaning": "礼貌得体、客气",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "礼貌得体、客气",
+          "explanation": "初めて会う人には、丁寧な言葉で話す。",
+          "text": "初めて会う人には、＿＿な言葉で話す。",
+          "answers": ["丁寧", "ていねい"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "丁寧（ていねい）意为「礼貌得体、客气」。",
+          "text": "先生は質問に【丁寧】に答えた。",
+          "choices": ["ていねい", "てねい", "ちょうねい"],
+          "answer": "ていねい"
+        },
+        {
+          "type": "nuance",
+          "prompt": "选出对邮件措辞的正面评价。对方用词有礼而且让人觉得亲切。",
+          "explanation": "「丁寧」肯定措辞有礼。「堅苦しい」强调拘谨，「よそよそしい」强调冷淡疏远。",
+          "text": "言葉遣いが＿＿。そのうえ、読みやすく親しみやすいメールだった。",
+          "answer": "丁寧だった",
+          "choices": ["丁寧だった", "堅苦しかった", "よそよそしかった"]
+        }
+      ]
+    },
+    {
+      "word": "都合",
+      "reading": "つごう",
+      "meaning": "（时间上的）方便",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "（时间上的）方便",
+          "explanation": "来週の火曜日は都合がよろしいですか。",
+          "text": "来週の火曜日は＿＿がよろしいですか。",
+          "answers": ["都合", "つごう"]
+        }
+      ]
+    },
+    {
+      "word": "用意",
+      "reading": "ようい",
+      "meaning": "备好、预备",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "备好、预备",
+          "explanation": "参加者のために椅子を用意する。",
+          "text": "参加者のために椅子を＿＿する。",
+          "answers": ["用意", "ようい"]
+        },
+        {
+          "type": "relation",
+          "prompt": "在这个语境中，写出「準備」的近义词。可填词形或假名。",
+          "explanation": "「椅子を用意する」表示备好椅子；在这个场景中，「椅子を準備する」也用得上。",
+          "text": "来客の人数に合わせて椅子を＿＿する。提示：汉字写法以「用」开头。",
+          "answers": ["用意", "ようい"]
+        }
+      ]
+    },
+    {
+      "word": "挨拶",
+      "reading": "あいさつ",
+      "meaning": "打招呼、问候",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "打招呼、问候",
+          "explanation": "朝、職場に着いたら同僚に挨拶する。",
+          "text": "朝、職場に着いたら同僚に＿＿する。",
+          "answers": ["挨拶", "あいさつ"]
+        }
+      ]
+    },
+    {
+      "word": "壊す",
+      "reading": "こわす",
+      "meaning": "弄坏",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "弄坏",
+          "explanation": "機械の使い方を間違えると、機械を壊すことがある。",
+          "text": "機械の使い方を間違えると、機械を＿＿ことがある。",
+          "answers": ["壊す", "こわす"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「壊れる」配对的他动词词典形。可填词形或假名。",
+          "explanation": "機械が壊れる／機械を壊す。",
+          "text": "機械を＿＿。",
+          "answers": ["壊す", "こわす"]
+        }
+      ]
+    },
+    {
+      "word": "壊れる",
+      "reading": "こわれる",
+      "meaning": "坏掉",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "坏掉",
+          "explanation": "このおもちゃは床に落とすと壊れるかもしれない。",
+          "text": "このおもちゃは床に落とすと＿＿かもしれない。",
+          "answers": ["壊れる", "こわれる"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「壊す」配对的自动词词典形。可填词形或假名。",
+          "explanation": "機械を壊す／機械が壊れる。",
+          "text": "機械が＿＿。",
+          "answers": ["壊れる", "こわれる"]
+        }
+      ]
+    },
+    {
+      "word": "止める",
+      "reading": "とめる",
+      "meaning": "使停下",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "使停下",
+          "explanation": "交差点の手前で車を止める。",
+          "text": "交差点の手前で車を＿＿。",
+          "answers": ["止める", "とめる"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "止める（とめる）意为「使停下」。",
+          "text": "車を駐車場に【止める】。",
+          "choices": ["とめる", "やめる", "しめる"],
+          "answer": "とめる"
+        },
+        {
+          "type": "matching",
+          "prompt": "先点一个日语词，再点对应释义。",
+          "explanation": "动作搭配：車を止める、鍵が落ちる、代金を払う。",
+          "pairs": [
+            {
+              "word": "止める",
+              "match": "使停下"
+            },
+            {
+              "word": "落ちる",
+              "match": "掉落"
+            },
+            {
+              "word": "探す",
+              "match": "寻找"
+            },
+            {
+              "word": "選ぶ",
+              "match": "挑选"
+            },
+            {
+              "word": "払う",
+              "match": "支付"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "word": "落ちる",
+      "reading": "おちる",
+      "meaning": "掉落",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "掉落",
+          "explanation": "風が強いと、木から実が落ちる。",
+          "text": "風が強いと、木から実が＿＿。",
+          "answers": ["落ちる", "おちる"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「落とす」配对的自动词词典形。可填词形或假名。",
+          "explanation": "鍵を落とす／鍵が落ちる。",
+          "text": "鍵が＿＿。",
+          "answers": ["落ちる", "おちる"]
+        }
+      ]
+    },
+    {
+      "word": "落とす",
+      "reading": "おとす",
+      "meaning": "使掉落、弄掉",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "使掉落、弄掉",
+          "explanation": "かばんの口が開いていると、財布を落とすことがある。",
+          "text": "かばんの口が開いていると、財布を＿＿ことがある。",
+          "answers": ["落とす", "おとす"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「落ちる」配对的他动词词典形。可填词形或假名。",
+          "explanation": "鍵が落ちる／鍵を落とす。",
+          "text": "鍵を＿＿。",
+          "answers": ["落とす", "おとす"]
+        }
+      ]
+    },
+    {
+      "word": "上がる",
+      "reading": "あがる",
+      "meaning": "升高",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "升高",
+          "explanation": "昼になると気温がさらに上がるだろう。",
+          "text": "昼になると気温がさらに＿＿だろう。",
+          "answers": ["上がる", "あがる"]
+        }
+      ]
+    },
+    {
+      "word": "下げる",
+      "reading": "さげる",
+      "meaning": "调低、降低",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "调低、降低",
+          "explanation": "夜はテレビの音量を下げる。",
+          "text": "夜はテレビの音量を＿＿。",
+          "answers": ["下げる", "さげる"]
+        }
+      ]
+    },
+    {
+      "word": "下がる",
+      "reading": "さがる",
+      "meaning": "下降",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "下降",
+          "explanation": "日が沈むと気温が下がる。",
+          "text": "日が沈むと気温が＿＿。",
+          "answers": ["下がる", "さがる"]
+        },
+        {
+          "type": "relation",
+          "prompt": "在这个语境中，写出「上がる」的反义词。可填词形或假名。",
+          "explanation": "「気温が上がる／下がる」表示气温升高或下降。",
+          "text": "日が沈むと、気温が＿＿。",
+          "answers": ["下がる", "さがる"]
+        }
+      ]
+    },
+    {
+      "word": "探す",
+      "reading": "さがす",
+      "meaning": "寻找",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "寻找",
+          "explanation": "なくした鍵を部屋の中で探す。",
+          "text": "なくした鍵を部屋の中で＿＿。",
+          "answers": ["探す", "さがす"]
+        }
+      ]
+    },
+    {
+      "word": "見つける",
+      "reading": "みつける",
+      "meaning": "找到、发现",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "找到、发现",
+          "explanation": "かくれんぼでは、隠れた人を見つける。",
+          "text": "かくれんぼでは、隠れた人を＿＿。",
+          "answers": ["見つける", "みつける"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「見つかる」配对的他动词词典形。可填词形或假名。",
+          "explanation": "財布が見つかる／財布を見つける。",
+          "text": "財布を＿＿。",
+          "answers": ["見つける", "みつける"]
+        }
+      ]
+    },
+    {
+      "word": "見つかる",
+      "reading": "みつかる",
+      "meaning": "被找着",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "被找着",
+          "explanation": "なくした財布が見つかるといいね。",
+          "text": "なくした財布が＿＿といいね。",
+          "answers": ["見つかる", "みつかる"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「見つける」配对的自动词词典形。可填词形或假名。",
+          "explanation": "財布を見つける／財布が見つかる。",
+          "text": "財布が＿＿。",
+          "answers": ["見つかる", "みつかる"]
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "「見つかる」是自动词，被找到的东西是主语。把財布作为新信息引入时用「が」。",
+          "text": "なくした財布（　）やっと見つかった。",
+          "answer": "が",
+          "choices": ["が", "を", "に"]
+        }
+      ]
+    },
+    {
+      "word": "比べる",
+      "reading": "くらべる",
+      "meaning": "比较",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "比较",
+          "explanation": "買う前に二つの店の値段を比べる。",
+          "text": "買う前に二つの店の値段を＿＿。",
+          "answers": ["比べる", "くらべる"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "比べる（くらべる）意为「比较」。",
+          "text": "二つの絵を【比べる】。",
+          "choices": ["くらべる", "ならべる", "しらべる"],
+          "answer": "くらべる"
+        }
+      ]
+    },
+    {
+      "word": "選ぶ",
+      "reading": "えらぶ",
+      "meaning": "挑选",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "挑选",
+          "explanation": "好きな色を一つ選ぶ。",
+          "text": "好きな色を一つ＿＿。",
+          "answers": ["選ぶ", "えらぶ"]
+        }
+      ]
+    },
+    {
+      "word": "集める",
+      "reading": "あつめる",
+      "meaning": "收集",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "收集",
+          "explanation": "昔の切手を集めるのが趣味です。",
+          "text": "昔の切手を＿＿のが趣味です。",
+          "answers": ["集める", "あつめる"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「集まる」配对的他动词词典形。可填词形或假名。",
+          "explanation": "仲間が集まる／仲間を集める。",
+          "text": "仲間を＿＿。",
+          "answers": ["集める", "あつめる"]
+        }
+      ]
+    },
+    {
+      "word": "集まる",
+      "reading": "あつまる",
+      "meaning": "聚集",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "聚集",
+          "explanation": "練習の前に、みんなが体育館に集まる。",
+          "text": "練習の前に、みんなが体育館に＿＿。",
+          "answers": ["集まる", "あつまる"]
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出和「集める」配对的自动词词典形。可填词形或假名。",
+          "explanation": "仲間を集める／仲間が集まる。",
+          "text": "仲間が＿＿。",
+          "answers": ["集まる", "あつまる"]
+        }
+      ]
+    },
+    {
+      "word": "届ける",
+      "reading": "とどける",
+      "meaning": "送到、送交",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "送到、送交",
+          "explanation": "明日の朝、この荷物をお客さんに届ける。",
+          "text": "明日の朝、この荷物をお客さんに＿＿。",
+          "answers": ["届ける", "とどける"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "届ける（とどける）意为「送到、送交」。",
+          "text": "手紙を【届ける】。",
+          "choices": ["とどける", "とどかける", "ととかる"],
+          "answer": "とどける"
+        }
+      ]
+    },
+    {
+      "word": "運ぶ",
+      "reading": "はこぶ",
+      "meaning": "搬运",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "搬运",
+          "explanation": "二人で机を隣の部屋に運ぶ。",
+          "text": "二人で机を隣の部屋に＿＿。",
+          "answers": ["運ぶ", "はこぶ"]
+        }
+      ]
+    },
+    {
+      "word": "片付ける",
+      "reading": "かたづける",
+      "meaning": "收拾",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "收拾",
+          "explanation": "使い終わった道具を片付ける。",
+          "text": "使い終わった道具を＿＿。",
+          "answers": ["片付ける", "かたづける"]
+        },
+        {
+          "type": "morpheme",
+          "prompt": "选出组成目标词的后半部分。整词释义是「把用过的东西整理归位。」",
+          "explanation": "道具を片付ける。「付ける」构成整个词「片付ける」。",
+          "text": "片＋＿＿",
+          "answer": "付ける",
+          "choices": ["付ける", "付く", "立てる"]
+        }
+      ]
+    },
+    {
+      "word": "捨てる",
+      "reading": "すてる",
+      "meaning": "扔掉",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "扔掉",
+          "explanation": "いらない書類を捨てる。",
+          "text": "いらない書類を＿＿。",
+          "answers": ["捨てる", "すてる"]
+        }
+      ]
+    },
+    {
+      "word": "払う",
+      "reading": "はらう",
+      "meaning": "支付",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "支付",
+          "explanation": "店を出る前に代金を払う。",
+          "text": "店を出る前に代金を＿＿。",
+          "answers": ["払う", "はらう"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "払う（はらう）意为「支付」。",
+          "text": "レジでお金を【払う】。",
+          "choices": ["はらう", "はう", "もらう"],
+          "answer": "はらう"
+        },
+        {
+          "type": "correction",
+          "prompt": "找出用错的部分并替换。句意是「在收银台付钱」，保留原句的助词。",
+          "explanation": "支付费用说「代金を払う」。动作地点用「レジで」。",
+          "chunks": ["レジで", "代金を", "過ぎます。"],
+          "error": 2,
+          "choices": ["払います。", "届きます。", "残ります。"],
+          "answer": "払います。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "支付餐费可以说「料理の代金を払う」。",
+          "text": "店を出る前に、注文した料理の（　）を払った。",
+          "answer": "代金",
+          "choices": ["代金", "香り", "看板"]
+        },
+        {
+          "type": "scramble",
+          "prompt": "把下列语块拼成一句话。",
+          "translation": "出店之前，我在收银台付了钱。",
+          "explanation": "店を出る前に、｜レジで｜代金を｜払った。",
+          "chunks": ["店を出る前に、", "レジで", "代金を", "払った。"],
+          "alternatives": [
+            [0, 2, 1, 3],
+            [1, 0, 2, 3],
+            [1, 2, 0, 3],
+            [2, 0, 1, 3],
+            [2, 1, 0, 3]
+          ]
+        }
+      ]
+    },
+    {
+      "word": "興味",
+      "reading": "きょうみ",
+      "meaning": "兴趣",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "兴趣",
+          "explanation": "弟は昆虫に興味がある。",
+          "text": "弟は昆虫に＿＿がある。",
+          "answers": ["興味", "きょうみ"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "興味（きょうみ）意为「兴趣」。",
+          "text": "日本の歴史に【興味】がある。",
+          "choices": ["きょうみ", "きょみ", "きょうび"],
+          "answer": "きょうみ"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "「〜に興味がある」。",
+          "text": "弟は昆虫（　）興味がある。",
+          "answer": "に",
+          "choices": ["に", "で", "を"]
+        },
+        {
+          "type": "matching",
+          "prompt": "先点一个日语词，再点对应释义。",
+          "explanation": "搭配提示：興味がある、経験を生かす、習慣をつける。",
+          "pairs": [
+            {
+              "word": "興味",
+              "match": "兴趣"
+            },
+            {
+              "word": "経験",
+              "match": "亲自做过某事的经历"
+            },
+            {
+              "word": "習慣",
+              "match": "习惯"
+            },
+            {
+              "word": "安心",
+              "match": "放心"
+            },
+            {
+              "word": "危険",
+              "match": "危险"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "word": "経験",
+      "reading": "けいけん",
+      "meaning": "经验",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "经验",
+          "explanation": "海外で働いた経験を仕事に生かす。",
+          "text": "海外で働いた＿＿を仕事に生かす。",
+          "answers": ["経験", "けいけん"]
+        }
+      ]
+    },
+    {
+      "word": "習慣",
+      "reading": "しゅうかん",
+      "meaning": "习惯",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "习惯",
+          "explanation": "朝起きたら水を飲む習慣がある。",
+          "text": "朝起きたら水を飲む＿＿がある。",
+          "answers": ["習慣", "しゅうかん"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "習慣（しゅうかん）意为「习惯」。",
+          "text": "早起きの【習慣】をつける。",
+          "choices": ["しゅうかん", "しゅうけん", "じゅうかん"],
+          "answer": "しゅうかん"
+        }
+      ]
+    },
+    {
+      "word": "思い出す",
+      "reading": "おもいだす",
+      "meaning": "想起",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "想起",
+          "explanation": "この曲を聞くと学生時代を思い出す。",
+          "text": "この曲を聞くと学生時代を＿＿。",
+          "answers": ["思い出す", "おもいだす"]
+        },
+        {
+          "type": "morpheme",
+          "prompt": "选出组成目标词的后半部分。整词释义是「回想起以前的事。」",
+          "explanation": "思い出す。「思い込む」偏向深信，「思い切る」有下定决心的用法。",
+          "text": "思い＋＿＿",
+          "answer": "出す",
+          "choices": ["出す", "込む", "切る"]
+        },
+        {
+          "type": "scramble",
+          "prompt": "把下列语块拼成一句话。",
+          "translation": "每次听这首曲子，我就想起学生时代。",
+          "explanation": "この曲を｜聞くたびに、｜学生時代を｜思い出す。",
+          "chunks": ["この曲を", "聞くたびに、", "学生時代を", "思い出す。"],
+          "alternatives": [[2, 0, 1, 3]]
+        }
+      ]
+    },
+    {
+      "word": "引っ越す",
+      "reading": "ひっこす",
+      "meaning": "搬家",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "搬家",
+          "explanation": "来月、駅の近くの部屋に引っ越す。",
+          "text": "来月、駅の近くの部屋に＿＿。",
+          "answers": ["引っ越す", "ひっこす"]
+        }
+      ]
+    },
+    {
+      "word": "引き出す",
+      "reading": "ひきだす",
+      "meaning": "取出（钱）",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "取出（钱）",
+          "explanation": "銀行のATMでお金を引き出す。",
+          "text": "銀行のATMでお金を＿＿。",
+          "answers": ["引き出す", "ひきだす"]
+        },
+        {
+          "type": "morpheme",
+          "prompt": "选出组成目标词的后半部分。整词释义是「从银行账户取出钱。」",
+          "explanation": "お金を引き出す。「引き受ける」表示接受任务或责任。",
+          "text": "引き＋＿＿",
+          "answer": "出す",
+          "choices": ["出す", "受ける", "返す"]
+        }
+      ]
+    },
+    {
+      "word": "降り出す",
+      "reading": "ふりだす",
+      "meaning": "开始下（雨、雪）",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "开始下（雨、雪）",
+          "explanation": "空が暗いから、もうすぐ雨が降り出すだろう。",
+          "text": "空が暗いから、もうすぐ雨が＿＿だろう。",
+          "answers": ["降り出す", "ふりだす"]
+        },
+        {
+          "type": "morpheme",
+          "prompt": "选出组成目标词的后半部分。整词释义是「雨刚开始下。」",
+          "explanation": "雨が降り出す。「降り続く」表示一直下。",
+          "text": "降り＋＿＿",
+          "answer": "出す",
+          "choices": ["出す", "続く", "返す"]
+        }
+      ]
+    },
+    {
+      "word": "取り替える",
+      "reading": "とりかえる",
+      "meaning": "更换",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "更换",
+          "explanation": "時計が止まったから、古い電池を取り替える。",
+          "text": "時計が止まったから、古い電池を＿＿。",
+          "answers": ["取り替える", "とりかえる"]
+        },
+        {
+          "type": "morpheme",
+          "prompt": "选出组成目标词的后半部分。整词释义是「取下旧电池，换上另外一节。」",
+          "explanation": "電池を取り替える。「取り消す」表示取消，「取り出す」表示拿出。",
+          "text": "取り＋＿＿",
+          "answer": "替える",
+          "choices": ["替える", "消す", "出す"]
+        }
+      ]
+    },
+    {
+      "word": "慣れる",
+      "reading": "なれる",
+      "meaning": "习惯、适应",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "习惯、适应",
+          "explanation": "新しい仕事に慣れるまで時間がかかった。",
+          "text": "新しい仕事に＿＿まで時間がかかった。",
+          "answers": ["慣れる", "なれる"]
+        },
+        {
+          "type": "correction",
+          "prompt": "找出用错的部分并替换。句意是「适应了新工作」。",
+          "explanation": "适应的对象用「に」，例如「新しい仕事に慣れる」。",
+          "chunks": ["新しい仕事", "を", "慣れた。"],
+          "error": 1,
+          "choices": ["に", "で", "から"],
+          "answer": "に"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选出能组成正确搭配的选项。",
+          "explanation": "「〜に慣れる」用于表示逐渐适应。",
+          "text": "働き始めて一年で、新しい仕事（　）慣れた。",
+          "answer": "に",
+          "choices": ["に", "を", "が"]
+        }
+      ]
+    },
+    {
+      "word": "安心",
+      "reading": "あんしん",
+      "meaning": "放心",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "放心",
+          "explanation": "子供が無事に着いたと聞いて安心する。",
+          "text": "子供が無事に着いたと聞いて＿＿する。",
+          "answers": ["安心", "あんしん"]
+        }
+      ]
+    },
+    {
+      "word": "心配",
+      "reading": "しんぱい",
+      "meaning": "担心",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "担心",
+          "explanation": "遅い時間になっても帰らない家族のことを心配する。",
+          "text": "遅い時間になっても帰らない家族のことを＿＿する。",
+          "answers": ["心配", "しんぱい"]
+        }
+      ]
+    },
+    {
+      "word": "危険",
+      "reading": "きけん",
+      "meaning": "危险",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "危险",
+          "explanation": "雨で川の水が増えているので、近づくと危険だ。",
+          "text": "雨で川の水が増えているので、近づくと＿＿だ。",
+          "answers": ["危険", "きけん"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "危険（きけん）意为「危险」。",
+          "text": "夜はこの道を通ると【危険】です。",
+          "choices": ["きけん", "きげん", "きんけい"],
+          "answer": "きけん"
+        }
+      ]
+    },
+    {
+      "word": "安全",
+      "reading": "あんぜん",
+      "meaning": "安全",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "安全",
+          "explanation": "工事が終わるまでは、安全な道を通ってください。",
+          "text": "工事が終わるまでは、＿＿な道を通ってください。",
+          "answers": ["安全", "あんぜん"]
+        },
+        {
+          "type": "relation",
+          "prompt": "在这个语境中，写出「危険」的反义词。可填词形或假名。",
+          "explanation": "「安全な道」是安全的道路，「危険な道」是危险的道路。",
+          "text": "工事が終わるまで、＿＿な道を通ってください。",
+          "answers": ["安全", "あんぜん"]
+        }
+      ]
+    },
+    {
+      "word": "深い",
+      "reading": "ふかい",
+      "meaning": "深的",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "深的",
+          "explanation": "この辺りは水が深いので、子供は泳げない。",
+          "text": "この辺りは水が＿＿ので、子供は泳げない。",
+          "answers": ["深い", "ふかい"]
+        }
+      ]
+    },
+    {
+      "word": "浅い",
+      "reading": "あさい",
+      "meaning": "浅的",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "浅的",
+          "explanation": "このプールは水が浅いので、小さな子供も入れる。",
+          "text": "このプールは水が＿＿ので、小さな子供も入れる。",
+          "answers": ["浅い", "あさい"]
+        },
+        {
+          "type": "relation",
+          "prompt": "在这个语境中，写出「深い」的反义词。可填词形或假名。",
+          "explanation": "在水深这个义项里，「深い」与「浅い」相对。",
+          "text": "このプールは＿＿ので、小さい子も足が届く。",
+          "answers": ["浅い", "あさい"]
+        }
+      ]
+    },
+    {
+      "word": "優しい",
+      "reading": "やさしい",
+      "meaning": "温柔体贴的",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "温柔体贴的",
+          "explanation": "困っている人をすぐ助ける優しい人だ。",
+          "text": "困っている人をすぐ助ける＿＿人だ。",
+          "answers": ["優しい", "やさしい"]
+        }
+      ]
+    },
+    {
+      "word": "厳しい",
+      "reading": "きびしい",
+      "meaning": "严格的",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "严格的",
+          "explanation": "あの先生は授業中の私語に厳しい。",
+          "text": "あの先生は授業中の私語に＿＿。",
+          "answers": ["厳しい", "きびしい"]
+        }
+      ]
+    },
+    {
+      "word": "残念",
+      "reading": "ざんねん",
+      "meaning": "遗憾、可惜",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "遗憾、可惜",
+          "explanation": "楽しみにしていた花火大会が中止になって残念だ。",
+          "text": "楽しみにしていた花火大会が中止になって＿＿だ。",
+          "answers": ["残念", "ざんねん"]
+        },
+        {
+          "type": "reading",
+          "prompt": "选出这个单词在句中的读音。",
+          "explanation": "残念（ざんねん）意为「遗憾、可惜」。",
+          "text": "今日会えなくて【残念】です。",
+          "choices": ["ざんねん", "ざんなん", "さんねん"],
+          "answer": "ざんねん"
+        }
+      ]
+    },
+    {
+      "word": "嬉しい",
+      "reading": "うれしい",
+      "meaning": "高兴",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "高兴",
+          "explanation": "久しぶりに友達に会えて嬉しい。",
+          "text": "久しぶりに友達に会えて＿＿。",
+          "answers": ["嬉しい", "うれしい"]
+        }
+      ]
+    },
+    {
+      "word": "熱心",
+      "reading": "ねっしん",
+      "meaning": "热心、用心",
+      "questions": [
+        {
+          "type": "gloss",
+          "prompt": "可填词形或假名。",
+          "hint": "热心、用心",
+          "explanation": "彼女は子供たちにピアノを熱心に教えている。",
+          "text": "彼女は子供たちにピアノを＿＿に教えている。",
+          "answers": ["熱心", "ねっしん"]
+        }
+      ]
+    }
+  ]
+}

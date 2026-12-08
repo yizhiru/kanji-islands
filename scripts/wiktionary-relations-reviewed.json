@@ -1,0 +1,30 @@
+[
+  {
+    "spellings": ["高い"],
+    "reading": "たかい",
+    "title": "たかい",
+    "revision": 2421939,
+    "items": [
+      { "word": "低い", "reading": "ひくい", "rel": "ant" },
+      { "word": "安い", "reading": "やすい", "rel": "ant", "context": "价格" }
+    ]
+  },
+  {
+    "spellings": ["安い"],
+    "reading": "やすい",
+    "title": "やすい",
+    "revision": 2191199,
+    "items": [
+      { "word": "廉価", "reading": "れんか", "rel": "syn" },
+      { "word": "高い", "reading": "たかい", "rel": "ant" },
+      { "word": "高価", "reading": "こうか", "rel": "ant" }
+    ]
+  },
+  {
+    "spellings": ["早い", "速い", "はやい"],
+    "reading": "はやい",
+    "title": "はやい",
+    "revision": 2412931,
+    "items": [{ "word": "遅い", "reading": "おそい", "rel": "ant" }]
+  }
+]

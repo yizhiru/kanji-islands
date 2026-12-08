@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import voicevoxVoices from '../../electron/voicevox-voices.json';
 import { recordingFor, type WordRecordings } from './recordings';
 import type { LocalSpeechEngine, LocalSpeechStatus, SpeechEngine } from './types';
 
 const preferenceKey = 'kanji-islands.speech-engine';
+const voicevoxVoiceKey = 'kanji-islands.voicevox-voice';
 const names = {
   system: '系统日语语音',
   voicevox: 'VOICEVOX',
   kokoro: 'Kokoro',
   openjtalk: 'Open JTalk',
+  stylebert: 'Style-Bert-VITS2',
 } as const;
 const fallbackWaitMs = 2500;
 
@@ -22,14 +25,16 @@ export function usePronunciation(
 ) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [speaking, setSpeaking] = useState('');
-  const [voicevox, setVoicevox] = useState<'checking' | 'ready' | 'unavailable' | 'desktop-only'>(
-    window.islands?.voicevoxStatus ? 'checking' : 'desktop-only',
-  );
   const [engine, setPreference] = useState<SpeechEngine>(() => {
     try {
       const stored = localStorage.getItem(preferenceKey);
-      if (stored === 'system' || stored === 'voicevox') return stored;
-      if ((stored === 'kokoro' || stored === 'openjtalk') && window.islands?.synthesizeLocal)
+      if (stored === 'system' || !window.islands?.synthesizeLocal) return 'system';
+      if (
+        stored === 'voicevox' ||
+        stored === 'kokoro' ||
+        stored === 'openjtalk' ||
+        stored === 'stylebert'
+      )
         return stored;
       return localStorage.getItem('kanji-islands.prefer-voicevox') === 'true'
         ? 'voicevox'
@@ -38,10 +43,20 @@ export function usePronunciation(
       return 'system';
     }
   });
-  const local = engine === 'kokoro' || engine === 'openjtalk' ? engine : null;
+  const [voicevoxVoice, setVoicevoxVoice] = useState(() => {
+    try {
+      const stored = localStorage.getItem(voicevoxVoiceKey);
+      return voicevoxVoices.find((option) => String(option.id) === stored) ?? voicevoxVoices[0];
+    } catch {
+      return voicevoxVoices[0];
+    }
+  });
+  const local = engine === 'system' ? null : engine;
   const [resources, setResources] = useState<Record<LocalSpeechEngine, LocalSpeechStatus>>({
     kokoro: { state: 'missing' },
     openjtalk: { state: 'missing' },
+    voicevox: { state: 'missing' },
+    stylebert: { state: 'missing' },
   });
   useEffect(() => {
     const bridge = window.islands;
@@ -59,6 +74,8 @@ export function usePronunciation(
           setResources((previous) => ({
             kokoro: changed.has('kokoro') ? previous.kokoro : snapshot.kokoro,
             openjtalk: changed.has('openjtalk') ? previous.openjtalk : snapshot.openjtalk,
+            voicevox: changed.has('voicevox') ? previous.voicevox : snapshot.voicevox,
+            stylebert: changed.has('stylebert') ? previous.stylebert : snapshot.stylebert,
           }));
       })
       .catch(() => {});
@@ -67,29 +84,12 @@ export function usePronunciation(
       unsubscribe();
     };
   }, []);
-  const statusRequest = useRef(0);
   const releaseAudio = useRef<(() => void) | null>(null);
   const speechID = useRef(0);
   const lastRequest = useRef(request);
   const missingVoiceReported = useRef(false);
   const readingKey = readings.join('|');
   const voice = voices[0];
-  const checkVoicevox = useCallback(async () => {
-    const bridge = window.islands;
-    if (!bridge?.voicevoxStatus) return;
-    const id = ++statusRequest.current;
-    setVoicevox('checking');
-    const ready = await bridge.voicevoxStatus().catch(() => false);
-    if (id === statusRequest.current) setVoicevox(ready ? 'ready' : 'unavailable');
-  }, []);
-
-  useEffect(() => {
-    void checkVoicevox();
-    return () => {
-      statusRequest.current++;
-    };
-  }, [checkVoicevox]);
-
   const stopAudio = useCallback(() => {
     releaseAudio.current?.();
     releaseAudio.current = null;
@@ -132,28 +132,49 @@ export function usePronunciation(
       /* Session only. */
     }
   };
+  const selectVoicevoxVoice = (id: number) => {
+    const selected = voicevoxVoices.find((option) => option.id === id);
+    if (!selected) return;
+    stop();
+    setVoicevoxVoice(selected);
+    try {
+      localStorage.setItem(voicevoxVoiceKey, String(id));
+    } catch {
+      /* Session only. */
+    }
+  };
   const localStatus = local ? resources[local] : null;
   const downloadMessage =
     localStatus?.state === 'downloading'
       ? localStatus.done === localStatus.total
-        ? '正在校验并展开词典…'
+        ? '正在准备离线语音…'
         : `正在下载 ${names[local!]} · ${Math.floor((localStatus.done / localStatus.total) * 100)}%`
       : localStatus?.state === 'preparing'
         ? '正在准备语音资源…'
         : '';
 
   const play = useCallback(
-    (reading: string, automatic = false, recording?: string) => {
+    (
+      reading: string,
+      {
+        automatic,
+        recording,
+        preview,
+      }: {
+        automatic?: boolean;
+        recording?: string;
+        preview?: boolean;
+      } = {},
+    ) => {
       if (!reading) {
         if (!automatic) onNotify('这个词暂无可朗读的读音。');
         return;
       }
       const bridge = window.islands;
-      const useVoicevox = voicevox === 'ready' && bridge?.synthesizeVoicevox;
-      if (!recording && !local && !useVoicevox && !voice) {
+      if (!recording && !local && !voice) {
         if (!automatic || !missingVoiceReported.current)
           onNotify(
-            bridge?.voicevoxStatus
+            bridge?.synthesizeLocal
               ? '请在设置中选择日语朗读引擎。'
               : '本机未检测到日语语音，请安装后朗读。',
           );
@@ -163,13 +184,10 @@ export function usePronunciation(
       missingVoiceReported.current = false;
       // Each attempt owns its callbacks and audio; a new click or fallback retires the old one.
       const engines: (SpeechEngine | 'recording')[] = [];
+      if (recording) engines.push('recording');
       if (local) engines.push(local);
-      else {
-        if (voice) engines.push('system');
-        if (useVoicevox)
-          engine === 'voicevox' ? engines.unshift('voicevox') : engines.push('voicevox');
-      }
-      if (recording) engines.unshift('recording');
+      if (voice && (!local || ((local === 'voicevox' || local === 'stylebert') && !preview)))
+        engines.push('system');
       let index = 0;
       function attempt() {
         const id = ++speechID.current;
@@ -181,10 +199,6 @@ export function usePronunciation(
         };
         const fail = () => {
           if (!current()) return;
-          if (engine === 'voicevox') {
-            statusRequest.current++;
-            setVoicevox('unavailable');
-          }
           if (index < engines.length) attempt();
           else {
             finish();
@@ -193,7 +207,7 @@ export function usePronunciation(
                 ? '真人录音播放失败，请重试或在设置中检查日语朗读引擎。'
                 : local
                   ? `${names[local]} 朗读失败，可在设置中查看状态并重试。`
-                  : '朗读失败，请在设置中检查 VOICEVOX 连接或系统日语语音。',
+                  : '朗读失败，请在设置中检查系统日语语音。',
             );
           }
         };
@@ -215,12 +229,9 @@ export function usePronunciation(
           }
           return;
         }
-        // Allow slow cold starts when VOICEVOX is the only available engine.
+        // A recording should load quickly. A local engine may be downloading its model.
         const controller = engine === 'recording' ? new AbortController() : undefined;
-        const timer =
-          controller || index < engines.length
-            ? window.setTimeout(fail, fallbackWaitMs)
-            : undefined;
+        const timer = controller ? window.setTimeout(fail, fallbackWaitMs) : undefined;
         releaseAudio.current = () => {
           controller?.abort();
           window.clearTimeout(timer);
@@ -236,10 +247,8 @@ export function usePronunciation(
               if (!response.ok) throw new Error('Recording unavailable');
               clip = new Blob([await response.arrayBuffer()], { type: 'audio/ogg; codecs=opus' });
             } else {
-              const wav =
-                engine === 'voicevox'
-                  ? await bridge!.synthesizeVoicevox(reading)
-                  : await bridge!.synthesizeLocal(engine, reading);
+              const style = engine === 'voicevox' ? voicevoxVoice.id : undefined;
+              const wav = await bridge!.synthesizeLocal(engine, reading, style);
               clip = new Blob([wav], { type: 'audio/wav' });
             }
             if (!current()) return;
@@ -265,12 +274,12 @@ export function usePronunciation(
       }
       attempt();
     },
-    [voice, voicevox, engine, local, onNotify, stopAudio, stop],
+    [voice, local, voicevoxVoice, onNotify, stopAudio, stop],
   );
 
   const playWord = useCallback(
     (word: string, reading: string, automatic = false) =>
-      play(reading, automatic, recordingFor(recordings, word, reading)),
+      play(reading, { automatic, recording: recordingFor(recordings, word, reading) }),
     [play, recordings],
   );
   const firstReading = readings[0] ?? '';
@@ -281,22 +290,19 @@ export function usePronunciation(
   }, [request, autoPlay, playWord, word, firstReading]);
 
   return {
-    voicevox,
-    checkVoicevox,
     engine,
     setEngine,
+    voicevoxVoice,
+    selectVoicevoxVoice,
     localStatus,
     downloadMessage,
-    engineName: local
-      ? names[local]
-      : voicevox === 'ready' && (engine === 'voicevox' || !voice)
-        ? names.voicevox
-        : names.system,
+    engineName: names[engine],
     systemVoiceName: voice?.name,
-    canPlay: !!local || voicevox === 'ready' || !!voice,
+    canPlay: !!local || !!voice,
     speaking,
     stop,
     play: (text: string) => play(text),
+    preview: () => play('日本語を勉強しています。', { preview: true }),
     playWord,
     hasRecording: (word: string, reading: string) => !!recordingFor(recordings, word, reading),
   };

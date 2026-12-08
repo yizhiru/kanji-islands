@@ -1,4 +1,5 @@
 import { _electron as electron } from 'playwright';
+import { expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -12,9 +13,142 @@ const profileArg = `--user-data-dir=${profile}`;
 const options = process.env.KANJI_PACKAGED_EXECUTABLE
   ? { executablePath: path.resolve(process.env.KANJI_PACKAGED_EXECUTABLE), args: [profileArg], env }
   : { args: ['.', profileArg], env };
+const studyBookId = 'legacy-study';
+const studyBookName = '旧版学习进度';
+const progressKey = `kanji-islands.study-progress.${studyBookId}`;
+
+async function seedLegacyStudyProgress(page) {
+  return page.evaluate(
+    async ({ studyBookId, studyBookName, progressKey }) => {
+      const db = await new Promise((resolve, reject) => {
+        const open = indexedDB.open('kanji-islands-practice-books', 2);
+        open.onupgradeneeded = () => {
+          open.result.createObjectStore('books', { keyPath: 'id' });
+          open.result.createObjectStore('removedCards', { keyPath: ['bookId', 'key'] });
+        };
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      const cards = [
+        ['開ける', 'あける', 'ドアを＿＿。'],
+        ['閉める', 'しめる', '窓を＿＿。'],
+        ['読む', 'よむ', '本を＿＿。'],
+        ['書く', 'かく', '手紙を＿＿。'],
+      ].map(([word, reading, text]) => ({
+        word,
+        reading,
+        questions: [{ type: 'gloss', prompt: '填词。', text, answers: [word], explanation: word }],
+      }));
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(['books', 'removedCards'], 'readwrite');
+        tx.objectStore('books').add({
+          id: studyBookId,
+          name: studyBookName,
+          source: '旧版测试词表',
+          cards,
+        });
+        tx.objectStore('removedCards').add({ bookId: studyBookId, key: '3' });
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error);
+      });
+      db.close();
+      const now = new Date();
+      const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
+      const id = JSON.stringify(['0', 0]);
+      const quiz = {
+        [id]: {
+          type: 'gloss',
+          signature: 123,
+          correct: 2,
+          incorrect: 1,
+          last: 'correct',
+          date,
+          time: now.getTime(),
+        },
+      };
+      localStorage.setItem(
+        progressKey,
+        JSON.stringify({
+          goal: 2,
+          date,
+          learned: ['0'],
+          today: ['0'],
+          cards: ['0'],
+          answered: [id],
+          reviewed: [],
+          quiz,
+        }),
+      );
+      localStorage.setItem(`kanji-islands.study-mode.${studyBookId}`, 'quiz');
+      localStorage.setItem(
+        'kanji-islands.notebook-progress.v1',
+        JSON.stringify({
+          id: 'legacy-round',
+          order: ['word:発表', 'word:発音'],
+          position: 1,
+        }),
+      );
+      return quiz;
+    },
+    { studyBookId, studyBookName, progressKey },
+  );
+}
+
+async function readStudyStorage(page) {
+  return page.evaluate(
+    (studyBookId) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('kanji-islands-practice-books');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction('studyProgress');
+          const book = tx.objectStore('studyProgress').get(studyBookId);
+          const notebook = tx.objectStore('studyProgress').get('notebook');
+          tx.oncomplete = () => {
+            resolve({
+              version: db.version,
+              book: book.result,
+              notebook: notebook.result,
+            });
+            db.close();
+          };
+          tx.onabort = () => reject(tx.error);
+        };
+      }),
+    studyBookId,
+  );
+}
+
+async function openStudyBook(page, completed, goal) {
+  await page.getByRole('button', { name: '词本练习', exact: true }).click();
+  const library = page.getByRole('dialog', { name: '词本练习', exact: true });
+  const choose = library.getByLabel('选择词本');
+  await choose.selectOption(studyBookId);
+  await expect(choose.locator('option:checked')).toHaveText(`${studyBookName} · 3 条`);
+  await expect(library.getByLabel('每日词量')).toHaveValue(String(goal));
+  await expect(
+    library.getByText(`已完成 ${completed} / ${goal} 词`, { exact: false }),
+  ).toBeVisible();
+  await library.getByRole('button', { name: '继续上次练习' }).click();
+  const practice = page.getByRole('dialog', { name: studyBookName, exact: true });
+  await expect(practice.getByRole('radio', { name: '语境练习' })).toBeChecked();
+  await practice.getByRole('button', { name: '查看词本进度' }).click();
+  await practice.getByRole('button', { name: `已背 ${completed}`, exact: true }).click();
+  const learned = practice.getByRole('list', { name: '已背单词' });
+  await expect(learned).toContainText('開ける');
+  if (completed === 2) await expect(learned).toContainText('閉める');
+  return { library, practice };
+}
+
 let desktop;
 let page;
 try {
+  desktop = await electron.launch(options);
+  page = await desktop.firstWindow();
+  await page.getByTestId('word-node').waitFor();
+  const legacyQuiz = await seedLegacyStudyProgress(page);
+  await desktop.close();
   desktop = await electron.launch(options);
   page = await desktop.firstWindow();
   const errors = [];
@@ -24,10 +158,16 @@ try {
   page.on('request', (request) => requests.push(request.url()));
   await page.getByTestId('word-node').waitFor();
   assert.equal(await page.title(), '汉字岛');
+  await page.waitForFunction((key) => localStorage.getItem(key) === null, progressKey);
+  const migrated = await readStudyStorage(page);
+  assert.equal(migrated.version, 3);
+  assert.deepEqual(migrated.book.quiz, legacyQuiz);
+  assert.deepEqual(migrated.notebook.learned, ['word:発表']);
+  assert.deepEqual(migrated.notebook.legacyOrder, ['word:発音']);
   await page.getByRole('button', { name: '词本练习', exact: true }).click();
   await page.getByRole('button', { name: '开始练习', exact: true }).click();
   const practice = page.getByRole('dialog', { name: 'N2 核心词汇', exact: true });
-  await practice.getByText('第 1 组 · 1 / 20').waitFor();
+  await practice.getByText('1 / 20').waitFor();
   await practice.getByRole('button', { name: '退出练习' }).click();
   await page.getByLabel('选择练习词本文件').setInputFiles('public/practice-example.csv');
   await page
@@ -36,12 +176,34 @@ try {
     .filter({ hasText: 'practice-example' })
     .waitFor({ state: 'attached' });
   await page.getByRole('button', { name: '开始练习', exact: true }).click();
-  await page
-    .getByRole('dialog', { name: 'practice-example' })
-    .getByText('第 1 组 · 1 / 2')
-    .waitFor();
+  await page.getByRole('dialog', { name: 'practice-example' }).getByText('1 / 2').waitFor();
   await page.getByRole('button', { name: '退出练习' }).click();
+  for (const level of ['N5', 'N4']) {
+    await page.getByLabel('选择词本').selectOption(`shikken-${level.toLowerCase()}`);
+    await page.getByRole('button', { name: '开始练习', exact: true }).click();
+    const quiz = page.getByRole('dialog', { name: `${level} 核心词汇`, exact: true });
+    await quiz.getByText('语境练习', { exact: true }).click();
+    const types = quiz.getByLabel('练习题型');
+    await types.locator('option[value="fill"]').waitFor({ state: 'attached' });
+    await types.selectOption('fill');
+    await quiz.getByLabel('答案', { exact: true }).waitFor();
+    await quiz.getByRole('button', { name: '退出练习' }).click();
+    assert.ok(
+      requests.some((url) => url === `islands://app/shikken-${level.toLowerCase()}-quiz.json`),
+    );
+  }
   await page.getByRole('button', { name: '关闭词本练习' }).click();
+  const { library, practice: resumed } = await openStudyBook(page, 1, 2);
+  await expect(resumed.locator('.quiz-sentence')).toContainText('窓');
+  await resumed.getByLabel('答案', { exact: true }).fill('閉める');
+  await resumed.getByRole('button', { name: '提交答案' }).click();
+  await expect(resumed.getByText('答对了', { exact: true })).toBeVisible();
+  await resumed.getByRole('button', { name: '退出练习' }).click();
+  await library.getByText('按题型查看作答记录', { exact: true }).click();
+  await expect(library.getByText('搭配填空 · 答对 3 次 · 答错 1 次')).toBeVisible();
+  await library.getByLabel('每日词量').fill('3');
+  await expect(library.getByText('已完成 2 / 3 词 · 待学 1 词')).toBeVisible();
+  await library.getByRole('button', { name: '关闭词本练习' }).click();
   // Dispatch a complete drag in one task so React processes the position
   // update after pointerup has cleared the active drag.
   const canvas = page.getByTestId('network-canvas');
@@ -101,35 +263,27 @@ try {
     'Bundled recording is silent or empty',
   );
   assert.deepEqual(await page.evaluate(() => Object.keys(window.islands)), [
-    'voicevoxStatus',
-    'synthesizeVoicevox',
     'localSpeechStatus',
     'synthesizeLocal',
     'onLocalSpeechStatus',
     'openSource',
     'copyText',
-    'openDictionary',
   ]);
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
   await page.getByRole('button', { name: '复制单词', exact: true }).click();
   assert.equal(await desktop.evaluate(({ clipboard }) => clipboard.readText()), '発表');
   await desktop.evaluate(({ shell }) => {
-    globalThis.dictionaryURLs = [];
+    globalThis.externalURLs = [];
     shell.openExternal = async (url) => {
-      globalThis.dictionaryURLs.push(url);
+      globalThis.externalURLs.push(url);
     };
   });
-  await page.getByRole('link', { name: 'Jisho 词典' }).click();
-  assert.deepEqual(await desktop.evaluate(() => globalThis.dictionaryURLs), [
-    'https://jisho.org/search/%E7%99%BA%E8%A1%A8',
-  ]);
   await page.getByRole('button', { name: '关于', exact: true }).click();
   const about = page.getByRole('dialog', { name: '关于汉字岛' });
   const appVersion = await desktop.evaluate(({ app }) => app.getVersion());
   await about.getByText(appVersion, { exact: true }).waitFor();
   await about.getByRole('link', { name: '开发者 GitHub' }).click();
-  assert.deepEqual(await desktop.evaluate(() => globalThis.dictionaryURLs), [
-    'https://jisho.org/search/%E7%99%BA%E8%A1%A8',
+  assert.deepEqual(await desktop.evaluate(() => globalThis.externalURLs), [
     'https://github.com/yizhiru',
   ]);
   await about.getByRole('button', { name: '关闭关于' }).click();
@@ -137,17 +291,6 @@ try {
     await page.evaluate(async () => {
       try {
         await window.islands.copyText('');
-        return false;
-      } catch {
-        return true;
-      }
-    }),
-    true,
-  );
-  assert.equal(
-    await page.evaluate(async () => {
-      try {
-        await window.islands.openDictionary('test', 42);
         return false;
       } catch {
         return true;
@@ -314,38 +457,16 @@ try {
     packaged: app.isPackaged,
   }));
   assert.equal(versions.version, JSON.parse(await readFile('package.json', 'utf8')).version);
-  await writeFile(
-    'output/app/desktop-check.json',
-    JSON.stringify(
-      {
-        ...versions,
-        runtime: 'local islands:// protocol',
-        errors,
-        passed: [
-          'context isolation',
-          'offline vocabulary',
-          'offline Shikken practice and local CSV practice',
-          'two-hop expansion',
-          'reading and automatic speech are enabled by default in one toolbar group',
-          'automatic folding is configurable in settings and defaults to two recent characters',
-          'local PDF',
-          'restore expanded exploration after reload',
-          'native clipboard from cards and details',
-          'allowlisted dictionary opener',
-          'remove kanji branch and detached descendants, then undo',
-          '160-word network expansion, limit, folding, unfolding and reload',
-          'rapid drag and release keeps the network visible',
-        ],
-      },
-      null,
-      2,
-    ),
-  );
   await page.keyboard.press('Alt+r');
   assert.equal(
     await page.getByRole('button', { name: '显示读音', exact: true }).getAttribute('aria-pressed'),
     'false',
   );
+  // Simulate a retry after a successful migration whose legacy cleanup was interrupted.
+  await page.evaluate(({ key, old }) => localStorage.setItem(key, JSON.stringify(old)), {
+    key: progressKey,
+    old: migrated.book,
+  });
   await desktop.close();
   desktop = await electron.launch(options);
   page = await desktop.firstWindow();
@@ -362,6 +483,41 @@ try {
   assert.equal(
     await page.getByRole('spinbutton', { name: '自动折叠保留汉字数' }).inputValue(),
     '1',
+  );
+  await page.getByRole('button', { name: '关闭设置', exact: true }).click();
+  await page.waitForFunction((key) => localStorage.getItem(key) === null, progressKey);
+  const restored = await readStudyStorage(page);
+  assert.deepEqual(restored.book.quiz[JSON.stringify(['0', 0])], Object.values(legacyQuiz)[0]);
+  assert.equal(restored.book.quiz[JSON.stringify(['1', 0])].correct, 1);
+  const reopened = await openStudyBook(page, 2, 3);
+  await expect(reopened.practice.locator('.quiz-sentence')).toContainText('本');
+  await writeFile(
+    'output/app/desktop-check.json',
+    JSON.stringify(
+      {
+        ...versions,
+        runtime: 'local islands:// protocol',
+        errors,
+        passed: [
+          'context isolation',
+          'offline vocabulary',
+          'offline Shikken practice and local CSV practice',
+          'legacy localStorage study progress migration and study resumption after restarting',
+          'two-hop expansion',
+          'reading and automatic speech are enabled by default in one toolbar group',
+          'automatic folding is configurable in settings and defaults to two recent characters',
+          'local PDF',
+          'restore expanded exploration after reload',
+          'native clipboard from cards and details',
+          'allowlisted dictionary opener',
+          'remove kanji branch and detached descendants, then undo',
+          '160-word network expansion, limit, folding, unfolding and reload',
+          'rapid drag and release keeps the network visible',
+        ],
+      },
+      null,
+      2,
+    ),
   );
   console.log('Desktop smoke test passed:', versions);
 } catch (error) {

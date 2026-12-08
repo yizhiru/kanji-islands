@@ -6,3 +6,19 @@ Open JTalk and HTS Engine: https://open-jtalk.sourceforge.net/
 HTS Voice "Mei" (Normal) © 2009–2013 Nagoya Institute of Technology.
 Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
 https://github.com/r9y9/pyopenjtalk/blob/v0.4.1/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice
+VOICEVOX:四国めたん
+VOICEVOX:ずんだもん
+VOICEVOX:春日部つむぎ
+VOICEVOX:雨晴はう
+VOICEVOX Core 0.17.1 · MIT · https://github.com/VOICEVOX/voicevox_core
+VOICEVOX ONNX Runtime 1.23.2 · terms and third-party notices in licenses/voicevox/.
+The VOICEVOX 0.17.1 model is downloaded on demand from the official voicevox_vvm release.
+https://github.com/VOICEVOX/voicevox_vvm/releases/tag/0.17.1
+https://zunko.jp/con_ongen_kiyaku.html
+https://tsumugi-official.studio.site/rule
+https://amehau.com/rules/amehare-hau-rule
+Style-Bert-VITS2 JP-Extra inference: sbv2_core 0.2.0-alpha8 · MIT · https://github.com/neodyland/sbv2-api
+Japanese frontend: jpreprocess and NAIST-JDIC · dependency notices in licenses/stylebert/.
+On-demand voice: つくよみちゃん (CV. 夢前黎 / © 夢前黎) · https://tyc.rei-yumesaki.net/about/terms/
+On-demand Japanese DeBERTa: CC BY-SA 4.0 · https://huggingface.co/ku-nlp/deberta-v2-large-japanese-char-wwm
+Pinned ONNX assets: https://huggingface.co/neody/sbv2-api-assets

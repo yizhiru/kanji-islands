@@ -1,4 +1,5 @@
 import { Volume2 } from 'lucide-react';
+import { meikyoExampleSpeech } from '../core/dictionaries/exampleSpeech';
 import type { DictionaryBlock, DictionaryEntry, DictionaryMatch } from '../core/dictionaries/types';
 import type { PronunciationController } from '../core/usePronunciation';
 
@@ -54,7 +55,7 @@ export function MeikyoMeanings({
         <h4>词典释义</h4>
         <span className="definition-source">{matches[0].dictionary.title}</span>
       </summary>
-      {matches.map(({ entry, via }) => {
+      {matches.map(({ entry, term, via }) => {
         const { groups, hasMultipleSenses } = groupsOf(entry.blocks);
         return (
           <div className="imported-entry" key={entry.id}>
@@ -98,7 +99,11 @@ export function MeikyoMeanings({
                                     aria-label={`朗读例句 ${block.ja}`}
                                     title={speech.canPlay ? '朗读例句' : '请在设置中查看朗读方式'}
                                     disabled={!speech.canPlay}
-                                    onClick={() => speech.play(block.ja)}
+                                    onClick={() =>
+                                      speech.play(
+                                        meikyoExampleSpeech(block.ja, entry.heading, term),
+                                      )
+                                    }
                                   >
                                     <Volume2 size={14} aria-hidden="true" />
                                   </button>

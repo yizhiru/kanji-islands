@@ -14,6 +14,12 @@ import certifi
 
 KOKORO = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231"
 MEI = "https://raw.githubusercontent.com/r9y9/pyopenjtalk/0f0fc44e782a8134cd9a51d80b57b48a7c95bb80/pyopenjtalk/htsvoice"
+VOICEVOX_MODELS = "https://github.com/VOICEVOX/voicevox_vvm/releases/download/0.17.1"
+SBV2_MODELS = "https://huggingface.co/neody/sbv2-api-assets/resolve/595cc201719ee2315251f6418ea1616135a2a5ca"
+OPEN_JTALK_DICTIONARY = (
+    "dictionary.tar.gz", "https://github.com/r9y9/open_jtalk/releases/download/v1.11.1/open_jtalk_dic_utf_8-1.11.tar.gz",
+    23646843, "fe6ba0e43542cef98339abdffd903e062008ea170b04e7e2a35da805902f382a",
+)
 # Local name, immutable URL, compressed/download size, SHA-256.
 FILES = {
     "kokoro": [
@@ -24,10 +30,23 @@ FILES = {
     ],
     "openjtalk": [
         ("mei.htsvoice", f"{MEI}/mei_normal.htsvoice", 862503, "f3be49a6838904a6c218790b64e07c3e83c1886e995dca284b413caab19184de"),
-        ("dictionary.tar.gz", "https://github.com/r9y9/open_jtalk/releases/download/v1.11.1/open_jtalk_dic_utf_8-1.11.tar.gz", 23646843, "fe6ba0e43542cef98339abdffd903e062008ea170b04e7e2a35da805902f382a"),
+        OPEN_JTALK_DICTIONARY,
+    ],
+    "voicevox": [
+        ("0.vvm", f"{VOICEVOX_MODELS}/0.vvm", 59308488, "ecd35374d4182cd883cba5040376f7f888cc6ba248b1c2f4cea07cdb34bb1318"),
+        OPEN_JTALK_DICTIONARY,
+    ],
+    "stylebert": [
+        ("deberta.onnx", f"{SBV2_MODELS}/deberta/deberta.onnx", 1319259586, "b69bbb15b777a544d760d020dc55e316f658016775316ebd429f7e5fcccd00d4"),
+        ("tokenizer.json", f"{SBV2_MODELS}/deberta/tokenizer.json", 430981, "21a17e4d0032739e82dc60f155b4ae37e94519103e0d399657fdd249ec3e7905"),
+        ("tsukuyomi.sbv2", f"{SBV2_MODELS}/model/tsukuyomi.sbv2", 231162487, "db58ba0a94a65c845bcadaa598e43d05ac97ee52f3560e6e9c397c274c68a70c"),
     ],
 }
-PREFIX = {"kokoro": "unidic-lite-1.0.8/unidic_lite/dicdir", "openjtalk": "open_jtalk_dic_utf_8-1.11"}
+PREFIX = {
+    "kokoro": "unidic-lite-1.0.8/unidic_lite/dicdir",
+    "openjtalk": "open_jtalk_dic_utf_8-1.11",
+    "voicevox": "open_jtalk_dic_utf_8-1.11",
+}
 
 
 def digest(path):
@@ -35,13 +54,34 @@ def digest(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
+def download(url, part, checksum, size=None, progress=None):
+    context = ssl.create_default_context()
+    context.load_verify_locations(certifi.where())
+    hasher = hashlib.sha256()
+    with urlopen(url, timeout=45, context=context) as source, part.open("wb") as out:
+        received, last = 0, 0
+        while block := source.read(256 * 1024):
+            received += len(block)
+            if size is not None and received > size:
+                raise ValueError("Unexpected download size")
+            out.write(block)
+            hasher.update(block)
+            if progress and monotonic() - last >= 0.3:
+                progress(received)
+                last = monotonic()
+    if hasher.hexdigest() != checksum or (size is not None and received != size):
+        raise ValueError("Downloaded file failed its integrity check")
+
+
 def install(engine, progress):
     files = FILES[engine]
     total = sum(size for _, _, size, _ in files)
     done = 0
+    prefix = PREFIX.get(engine)
     directory = Path("dictionary")
     receipt = Path("ready.json")
-    directory.mkdir(exist_ok=True)
+    if prefix:
+        directory.mkdir(exist_ok=True)
     # Recover uncommitted files left by a power loss or a killed worker.
     for leftover in Path(".").glob("prepare-*"):
         if leftover.is_dir() and time() - leftover.stat().st_mtime > 86400:
@@ -53,25 +93,17 @@ def install(engine, progress):
             if not (dest.is_file() and dest.stat().st_size == size and digest(dest) == checksum):
                 progress(done, total)
                 part = stage / name
-                context = ssl.create_default_context()
-                context.load_verify_locations(certifi.where())
-                with urlopen(url, timeout=45, context=context) as source, part.open("wb") as out:
-                    received, last = 0, 0
-                    while block := source.read(256 * 1024):
-                        received += len(block)
-                        if received > size:
-                            raise ValueError("Unexpected download size")
-                        out.write(block)
-                        if monotonic() - last >= 0.3:
-                            progress(done + received, total)
-                            last = monotonic()
-                if received != size or digest(part) != checksum:
-                    raise ValueError("Downloaded file failed its integrity check")
+                download(url, part, checksum, size, lambda received: progress(done + received, total))
                 os.replace(part, dest)
             done += size
 
         # Only extract immediate dictionary data files from the verified archive.
         # The UniDic source distribution also contains Python files outside dicdir.
+        if not prefix:
+            temp = stage / "ready.json"
+            temp.write_text("{}")
+            os.replace(temp, receipt)
+            return
         try:
             inventory = json.loads(receipt.read_text())
             required = {"sys.dic", "unk.dic", "matrix.bin", "char.bin"}
@@ -87,7 +119,7 @@ def install(engine, progress):
         with tarfile.open("dictionary.tar.gz", "r|gz") as archive:
             for member in archive:
                 path = PurePosixPath(member.name)
-                if not member.isfile() or str(path.parent) != PREFIX[engine]:
+                if not member.isfile() or str(path.parent) != prefix:
                     continue
                 part = stage / path.name
                 with part.open("wb") as out:

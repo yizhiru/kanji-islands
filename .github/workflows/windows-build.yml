@@ -40,6 +40,11 @@ jobs:
           python-version: '3.12'
           architecture: x64
 
+      - name: Set up Rust for the bundled Style-Bert-VITS2 runtime
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal
+          rustup default 1.97.1
+
       - name: Check resource configuration
         env:
           DATA_ASSET: ${{ vars.WINDOWS_BUILD_DATA_ASSET_ID }}

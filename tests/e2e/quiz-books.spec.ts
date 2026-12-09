@@ -305,7 +305,7 @@ test('imports the N4 JSON and grades every question type', async ({ page }, test
   });
   await expect(library.getByRole('alert')).toContainText('汉字岛题库 JSON');
   const chooser = page.waitForEvent('filechooser');
-  await library.getByRole('button', { name: '导入资料', exact: true }).click();
+  await library.getByRole('button', { name: '导入词本或题库', exact: true }).click();
   await (await chooser).setFiles(filename);
   const selector = library.getByLabel('选择词本');
   await expect(selector.locator('option:checked')).toHaveText('Shikken N4 百词练习 · 100 条');

@@ -135,9 +135,77 @@ test('practices saved words without autoplay, reveals answers and undoes the fin
   await expect(page.getByRole('button', { name: '将発表移出生词本' })).toBeVisible();
 });
 
-test('starts from a selected word and resumes the same round across both entry points', async ({
+test('practices from a selected word through the end of the notebook without a daily limit', async ({
   page,
 }, testInfo) => {
+  const savedWords = [
+    '発表',
+    '発音',
+    '学校',
+    '勉強',
+    '電車',
+    '新幹線',
+    '授業',
+    '予習',
+    '復習',
+    '運動',
+    '紅茶',
+    '珈琲',
+    '新聞',
+    '読書',
+    '図書館',
+    '文章',
+    '文学',
+    '天気',
+    '約束',
+    '旅行',
+    '砂糖',
+    '塩',
+    '胡椒',
+    '醤油',
+  ];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript((words) => {
+    localStorage.setItem(
+      'kanji-islands.notebook.v1',
+      JSON.stringify(words.map((word) => `word:${word}`)),
+    );
+  }, savedWords);
+  await page.goto('/');
+  const notebook = page.getByRole('dialog', { name: '生词本', exact: true });
+  const practice = page.getByRole('dialog', { name: '生词练习', exact: true });
+  const search = notebook.getByRole('textbox', { name: '搜索生词本' });
+  const next = practice.getByRole('button', { name: '下一个', exact: true });
+  await page.getByRole('button', { name: '生词本 · 24', exact: true }).click();
+  await notebook.getByRole('button', { name: '开始练习', exact: true }).click();
+  await expect(practice.getByText('1 / 20', { exact: true })).toBeVisible();
+  await practice.getByRole('button', { name: '退出练习' }).click();
+
+  await search.fill('醤油');
+  await expect(notebook.getByRole('button', { name: /^从这里练习/ })).toHaveCount(1);
+  await notebook.screenshot({ path: testInfo.outputPath('notebook-start-at-word.png') });
+  await notebook.getByRole('button', { name: '从这里练习：醤油' }).click();
+  await expect(practice.getByRole('button', { name: '朗读醤油' })).toBeVisible();
+  await expect(practice.getByText('1 / 24', { exact: true })).toBeVisible();
+  await expect(practice.getByRole('button', { name: '上一个' })).toBeDisabled();
+  await next.click();
+  await expect(practice.getByRole('button', { name: '朗读胡椒' })).toBeVisible();
+  await practice.getByRole('button', { name: '退出练习' }).click();
+
+  await search.fill('塩');
+  await notebook.getByRole('button', { name: '从这里练习：塩', exact: true }).click();
+  await expect(practice.getByRole('button', { name: '朗读塩' })).toBeVisible();
+  await expect(practice.getByText('1 / 22', { exact: true })).toBeVisible();
+  for (const word of savedWords.slice(0, -3).reverse()) {
+    await next.click();
+    await expect(practice.getByRole('button', { name: `朗读${word}`, exact: true })).toBeVisible();
+  }
+  await expect(practice.getByText('22 / 22', { exact: true })).toBeVisible();
+  await practice.getByRole('button', { name: '完成练习' }).click();
+  await expect(practice.getByRole('heading', { name: '本轮练习完成' })).toBeVisible();
+});
+
+test('starts a daily round and resumes it across both entry points', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -151,10 +219,7 @@ test('starts from a selected word and resumes the same round across both entry p
   const notebook = page.getByRole('dialog', { name: '生词本', exact: true });
   const practice = page.getByRole('dialog', { name: '生词练习', exact: true });
   await page.getByRole('button', { name: '生词本 · 4', exact: true }).click();
-  await notebook.getByRole('textbox', { name: '搜索生词本' }).fill('はっぴょう');
-  await expect(notebook.getByRole('button', { name: /^从这里练习/ })).toHaveCount(1);
-  await notebook.screenshot({ path: testInfo.outputPath('notebook-start-at-word.png') });
-  await notebook.getByRole('button', { name: '从这里练习：発表' }).click();
+  await notebook.getByRole('button', { name: '开始练习', exact: true }).click();
   await expect(practice.getByRole('button', { name: '朗读発表' })).toBeVisible();
   await expect(practice.getByRole('button', { name: '上一个' })).toBeDisabled();
   await practice.getByRole('button', { name: '下一个' }).click();

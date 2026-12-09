@@ -437,7 +437,7 @@ export default function PracticeLibrary({
             disabled={busy}
             onClick={() => fileInput.current?.click()}
           >
-            <Upload size={15} /> 导入资料
+            <Upload size={15} /> 导入词本或题库
           </button>
           <a
             className="text-button"

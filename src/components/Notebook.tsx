@@ -81,36 +81,36 @@ export function Notebook({
     dialog.current?.showModal();
     return () => dialog.current?.close();
   }, []);
-  const matches = [...words]
-    .reverse()
-    .map((id) => vocab.get(id))
-    .filter((word) =>
-      [
-        word.text,
-        ...word.entries.flatMap((entry) => [
-          entry.reading_hiragana,
-          ...entry.meanings_zh,
-          ...entry.meanings_en,
-        ]),
-      ].some((text) => text.toLowerCase().includes(query.trim().toLowerCase())),
-    );
+  const listedWords = [...words].reverse().map((id) => vocab.get(id));
+  const matches = listedWords.filter((word) =>
+    [
+      word.text,
+      ...word.entries.flatMap((entry) => [
+        entry.reading_hiragana,
+        ...entry.meanings_zh,
+        ...entry.meanings_en,
+      ]),
+    ].some((text) => text.toLowerCase().includes(query.trim().toLowerCase())),
+  );
   function startPractice(firstWord?: string) {
     onNotify('');
     speech.stop();
-    const first = firstWord && ordered.find((card) => cardId(card) === firstWord);
+    if (firstWord !== undefined) {
+      const start = listedWords.findIndex((word) => word.id === firstWord);
+      if (start >= 0) {
+        setRound({
+          cards: listedWords.slice(start).map((word) => ({ word: word.text })),
+          startIndex: 0,
+        });
+      }
+      return;
+    }
     const daily = next.length
       ? [...done, ...next]
       : done.length
         ? done
         : ordered.slice(0, progress.goal);
-    setRound(
-      first
-        ? {
-            cards: [first, ...daily.filter((card) => card !== first)].slice(0, daily.length || 1),
-            startIndex: 0,
-          }
-        : { cards: daily, startIndex: next.length ? done.length : 0 },
-    );
+    setRound({ cards: daily, startIndex: next.length ? done.length : 0 });
   }
 
   return (

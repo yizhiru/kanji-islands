@@ -134,6 +134,18 @@ async function startApp() {
     if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
     return localSpeech.statuses();
   });
+  ipcMain.handle('speech:sizes', (event) => {
+    if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
+    return localSpeech.sizes();
+  });
+  ipcMain.handle('speech:remove', (event, engine) => {
+    if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
+    return localSpeech.remove(engine);
+  });
+  ipcMain.handle('speech:warmup', (event, engine) => {
+    if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
+    return localSpeech.warmup(engine);
+  });
   ipcMain.handle('speech:synthesize', (event, engine, text, style) => {
     if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
     return localSpeech.synthesize(engine, text, style);

@@ -21,7 +21,7 @@ export interface DisplaySettings {
   vocabularyOrder: VocabularyOrder;
 }
 
-const key = 'kanji-islands.display-settings.v1';
+export const displayKey = 'kanji-islands.display-settings.v1';
 const defaults: DisplaySettings = {
   autoCollapse: true,
   visibleKanjiCount: 2,
@@ -34,7 +34,7 @@ const defaults: DisplaySettings = {
 
 export function loadDisplaySettings(): DisplaySettings {
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
+    const saved = JSON.parse(localStorage.getItem(displayKey) ?? 'null');
     return {
       autoCollapse:
         typeof saved?.autoCollapse === 'boolean' ? saved.autoCollapse : defaults.autoCollapse,
@@ -70,7 +70,7 @@ export function loadDisplaySettings(): DisplaySettings {
 
 export function saveDisplaySettings(settings: DisplaySettings) {
   try {
-    localStorage.setItem(key, JSON.stringify(settings));
+    localStorage.setItem(displayKey, JSON.stringify(settings));
   } catch {
     // Display controls remain usable for this session when storage is unavailable.
   }

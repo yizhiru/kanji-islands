@@ -1,3 +1,4 @@
+import { validLessons } from './lessons';
 import { MAX_WORDS, startNetwork } from './network';
 import type { Filter, Network } from './types';
 import { wordId } from './vocabulary';
@@ -13,13 +14,27 @@ export interface ExplorationHistory {
   timeline: Timeline;
 }
 
-const storageKey = 'kanji-islands.exploration.v1';
+export const explorationKey = 'kanji-islands.exploration.v1';
 export const HISTORY_LIMIT = 60;
 
-function isNetwork(value: unknown): value is Network {
+export function isNetwork(value: unknown): value is Network {
   const network = value as Partial<Network> | null;
   if (!network || !Array.isArray(network.words) || !Array.isArray(network.expansions)) return false;
   const words = new Set(network.words);
+  if (network.pins !== undefined) {
+    if (!network.pins || typeof network.pins !== 'object' || Array.isArray(network.pins))
+      return false;
+    const ids = new Set([...words, ...network.expansions.map((e) => 'kanji:' + e?.kanji)]);
+    if (
+      !Object.entries(network.pins).every(
+        ([key, point]) =>
+          ids.has(key) &&
+          point &&
+          [point.x, point.y].every((n) => Number.isFinite(n) && Math.abs(n) <= 100000),
+      )
+    )
+      return false;
+  }
   return (
     words.size === network.words.length &&
     words.size <= MAX_WORDS &&
@@ -46,7 +61,7 @@ function isNetwork(value: unknown): value is Network {
 export function loadExploration(): ExplorationHistory {
   try {
     const saved = JSON.parse(
-      localStorage.getItem(storageKey) ?? 'null',
+      localStorage.getItem(explorationKey) ?? 'null',
     ) as ExplorationHistory | null;
     if (
       saved?.filter &&
@@ -57,7 +72,13 @@ export function loadExploration(): ExplorationHistory {
       const steps = (value: unknown) =>
         Array.isArray(value) ? value.slice(0, HISTORY_LIMIT).filter(isNetwork) : [];
       return {
-        filter: { scope: saved.filter.scope },
+        filter: {
+          scope: saved.filter.scope,
+          lessons:
+            saved.filter.scope === 'textbook' && validLessons(saved.filter.lessons)
+              ? saved.filter.lessons
+              : undefined,
+        },
         timeline: {
           present: saved.timeline.present,
           past: steps(saved.timeline.past),
@@ -76,7 +97,7 @@ export function loadExploration(): ExplorationHistory {
 
 export function saveExploration(history: ExplorationHistory) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(history));
+    localStorage.setItem(explorationKey, JSON.stringify(history));
   } catch {
     // The current session remains usable if local storage is unavailable.
   }

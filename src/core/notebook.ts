@@ -29,7 +29,7 @@ export function parseNotebookBackup(source: string): string[] {
   });
 }
 
-const STORAGE_KEY = 'kanji-islands.notebook.v1';
+export const notebookKey = 'kanji-islands.notebook.v1';
 
 export function useNotebookPracticeBook(words: ReadonlySet<string>, vocab: Vocabulary) {
   return useMemo(
@@ -43,7 +43,7 @@ export function useNotebookPracticeBook(words: ReadonlySet<string>, vocab: Vocab
 }
 
 function readWords(): Set<string> {
-  const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+  const stored: unknown = JSON.parse(localStorage.getItem(notebookKey) ?? '[]');
   if (!Array.isArray(stored)) throw new Error('无效的生词本数据');
   return new Set(
     stored.filter((id): id is string => typeof id === 'string' && id.startsWith('word:')),
@@ -61,7 +61,7 @@ export function useNotebook(onNotify: (message: string) => void) {
       }
     };
     const onStorage = (event: StorageEvent) => {
-      if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null))
+      if (event.storageArea === localStorage && (event.key === notebookKey || event.key === null))
         refresh();
     };
     window.addEventListener('storage', onStorage);
@@ -75,12 +75,12 @@ export function useNotebook(onNotify: (message: string) => void) {
 
   async function update(change: (current: Set<string>) => void) {
     try {
-      return await navigator.locks.request(STORAGE_KEY, () => {
+      return await navigator.locks.request(notebookKey, () => {
         const current = readWords();
         const before = current.size;
         change(current);
         if (current.size !== before)
-          localStorage.setItem(STORAGE_KEY, JSON.stringify([...current]));
+          localStorage.setItem(notebookKey, JSON.stringify([...current]));
         setWords(current);
         return current.size - before;
       });
@@ -105,5 +105,9 @@ export function useNotebook(onNotify: (message: string) => void) {
     update((current) => {
       for (const id of imported) current.add(id);
     });
-  return { words, toggle, setSaved, merge };
+  const removeMany = (ids: string[]) =>
+    update((current) => {
+      for (const id of ids) current.delete(id);
+    });
+  return { words, toggle, setSaved, merge, removeMany };
 }

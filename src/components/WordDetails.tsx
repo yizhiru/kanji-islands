@@ -1,3 +1,4 @@
+import { lessonsOf } from '../core/lessons';
 import { ArrowUpRight, BookOpen, Eye, EyeOff, GitBranch, Plus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Filter, LessonSource, Network } from '../core/types';
@@ -37,7 +38,7 @@ const formNames: Record<string, string> = {
   nominal_sa: 'さ形（名词化）',
   suru: 'する形式',
 };
-const textbookReferences = (references: string) => references.replace(/初级|中级/g, '标日$&');
+const textbookReferences = (references: string) => references.replace(/初级|中级|高级/g, '标日$&');
 interface Props {
   vocab: Vocabulary;
   dictionaries: DictionaryInfo[];
@@ -46,6 +47,7 @@ interface Props {
   filter: Filter;
   textbookQuery?: string;
   onSelect: (id: string) => void;
+  onLesson: (id: string) => void;
   onLookup: (word: string, id: string) => void;
   onNotify: (message: string) => void;
   speech: PronunciationController;
@@ -65,6 +67,7 @@ export function WordDetails({
   network,
   filter,
   textbookQuery,
+  onLesson,
   onSelect,
   onLookup,
   onNotify,
@@ -107,7 +110,7 @@ export function WordDetails({
         vocabularyOrder,
       )
     : [];
-  const relatedKey = (kanji: string) => JSON.stringify([filter.scope, kanji]);
+  const relatedKey = (kanji: string) => JSON.stringify([filter, kanji]);
   const relatedLimit = active ? (relatedPages[relatedKey(active)] ?? 12) : 12;
   const showMoreRelated = (kanji: string, total: number) => {
     const key = relatedKey(kanji);
@@ -237,7 +240,7 @@ export function WordDetails({
                 ?
               </button>
               <div className="reference-legend" id={referenceHelpId} role="tooltip">
-                <p>数字表示该词初次出现的课次。</p>
+                <p>数字为教材标注的课次。</p>
                 <dl>
                   <div>
                     <dt>无符号</dt>
@@ -257,6 +260,17 @@ export function WordDetails({
             </div>
           )}
         </div>
+        {references && (
+          <div className="lesson-links">
+            {lessonsOf(word)
+              .filter((id) => !filter.lessons || filter.lessons.includes(id))
+              .map((id) => (
+                <button className="text-button" key={id} onClick={() => onLesson(id)}>
+                  练习{id}
+                </button>
+              ))}
+          </div>
+        )}
       </div>
       {textbookForms.length > 0 && (
         <section className="textbook-forms" aria-label="标日教材写法">

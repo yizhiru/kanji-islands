@@ -3,7 +3,16 @@ import { wordId } from './japaneseText';
 import { legacyNotebookProgressKey, parseLegacyNotebookRound } from './notebookProgress';
 import { practiceTransaction, requestResult } from './practiceStorage';
 import { quizLabels, type QuizType } from './quizBook';
+import {
+  studyDate,
+  schedule,
+  recordActivity,
+  type Rating,
+  type Review,
+  type DailyActivity,
+} from './review';
 import { shikkenLevels } from './shikken';
+export { studyDate } from './review';
 
 export const DEFAULT_DAILY_GOAL = 20;
 const prefix = 'kanji-islands.study-progress.';
@@ -33,7 +42,9 @@ export interface QuizAttempt {
   time: number;
 }
 
-interface StudyProgress {
+export interface StudyProgress {
+  reviews?: Record<string, Review>;
+  activity?: Record<string, DailyActivity>;
   goal: number;
   learned: string[];
   date: string;
@@ -47,11 +58,20 @@ interface StudyProgress {
   legacyOrder: string[];
 }
 
-export function studyDate(now = new Date()) {
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
-}
-
 export type PracticeMode = 'cards' | 'quiz';
+
+export function isQuizAttempt(attempt: QuizAttempt) {
+  return (
+    attempt &&
+    Object.hasOwn(quizLabels, attempt.type) &&
+    Number.isSafeInteger(attempt.signature) &&
+    Number.isSafeInteger(attempt.correct) &&
+    Number.isSafeInteger(attempt.incorrect) &&
+    Number.isFinite(attempt.time) &&
+    typeof attempt.date === 'string' &&
+    (attempt.last === 'correct' || attempt.last === 'incorrect')
+  );
+}
 
 function parseLegacyProgress(raw: string): StudyProgress | null {
   try {
@@ -74,17 +94,7 @@ function parseLegacyProgress(raw: string): StudyProgress | null {
         cards: strings(saved.cards),
         reviewed: strings(saved.reviewed),
         quiz: Object.fromEntries(
-          Object.entries(saved.quiz ?? {}).filter(
-            ([, attempt]) =>
-              attempt &&
-              Object.hasOwn(quizLabels, attempt.type) &&
-              Number.isSafeInteger(attempt.signature) &&
-              Number.isSafeInteger(attempt.correct) &&
-              Number.isSafeInteger(attempt.incorrect) &&
-              Number.isFinite(attempt.time) &&
-              typeof attempt.date === 'string' &&
-              (attempt.last === 'correct' || attempt.last === 'incorrect'),
-          ),
+          Object.entries(saved.quiz ?? {}).filter(([, attempt]) => isQuizAttempt(attempt)),
         ),
       };
     }
@@ -267,7 +277,7 @@ export function useStudyProgress(bookId: string, onNotify: (message: string) => 
         'readwrite',
         async (tx) => {
           const store = tx.objectStore('studyProgress');
-          if (bookId !== 'notebook' && !shikkenLevels.has(bookId)) {
+          if (bookId !== 'notebook' && bookId !== 'biaori' && !shikkenLevels.has(bookId)) {
             if (!(await requestResult(tx.objectStore('books').getKey(bookId)))) return undefined;
           }
           const current = await requestResult<StudyProgress | undefined>(store.get(bookId));
@@ -293,6 +303,8 @@ export function useStudyProgress(bookId: string, onNotify: (message: string) => 
   const saved = datedProgress(snapshot?.value ?? empty, date);
   return {
     ...saved,
+    reviews: saved.reviews ?? {},
+    activity: saved.activity ?? {},
     ready: Boolean(snapshot?.value),
     loadFailed: Boolean(snapshot && !snapshot.value),
     learned: new Set(saved.learned),
@@ -307,12 +319,21 @@ export function useStudyProgress(bookId: string, onNotify: (message: string) => 
     setMode(mode: PracticeMode) {
       return update((current) => ({ ...current, mode }));
     },
-    recordCard(key: string) {
-      return update((current) => ({
-        ...current,
-        ...recordWords(current, [key]),
-        cards: Array.from(new Set([...current.cards, key])),
-      }));
+    recordCard(key: string, rating: Rating = 'good') {
+      return update((current) => {
+        const words = recordWords(current, [key]);
+        const added = words.learned.length - current.learned.length;
+        return {
+          ...current,
+          ...words,
+          cards: Array.from(new Set([...current.cards, key])),
+          reviews: {
+            ...current.reviews,
+            [key]: schedule(current.date, rating, current.reviews?.[key]),
+          },
+          activity: recordActivity(current.activity, current.date, added, { review: added === 0 }),
+        };
+      });
     },
     recordQuiz(
       entry: {
@@ -327,9 +348,23 @@ export function useStudyProgress(bookId: string, onNotify: (message: string) => 
       return update((current) => {
         const prior = current.quiz[entry.id];
         const previous = prior?.signature === entry.signature ? prior : undefined;
+        const words = entry.review ? current : recordWords(current, entry.keys);
+        const reviews = { ...current.reviews };
+        for (const key of entry.keys) {
+          if (!reviews[key])
+            reviews[key] = schedule(current.date, result === 'incorrect' ? 'hard' : 'good');
+        }
         return {
           ...current,
-          ...(!entry.review && recordWords(current, entry.keys)),
+          learned: words.learned,
+          today: words.today,
+          reviews,
+          activity: recordActivity(
+            current.activity,
+            current.date,
+            words.learned.length - current.learned.length,
+            { type: entry.type, correct: result === 'correct' },
+          ),
           answered: Array.from(new Set([...current.answered, entry.id])),
           reviewed: entry.review
             ? Array.from(new Set([...current.reviewed, entry.id]))

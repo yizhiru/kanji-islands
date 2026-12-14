@@ -13,6 +13,7 @@ import {
 import type { PronunciationController } from '../core/usePronunciation';
 import { practiceAnswer, type PracticeCard } from '../core/practiceBooks';
 import { wordId, type Vocabulary } from '../core/vocabulary';
+import { ratings, type Rating } from '../core/review';
 import { WordReadings } from './WordReadings';
 
 const shortcuts = {
@@ -31,7 +32,7 @@ interface Props {
   availableCards: readonly PracticeCard[];
   startIndex?: number;
   personal?: boolean;
-  onStudy: (card: PracticeCard) => Promise<unknown>;
+  onStudy: (card: PracticeCard, rating: Rating) => Promise<unknown>;
   matchEnglishSense?: boolean;
   title: string;
   returnLabel?: string;
@@ -71,7 +72,7 @@ export function NotebookPractice(props: Props) {
 }
 
 export function PracticeCards({
-  cards,
+  cards: initialCards,
   availableCards,
   startIndex = 0,
   personal = false,
@@ -93,6 +94,7 @@ export function PracticeCards({
   const wordButton = useRef<HTMLButtonElement>(null);
   const exitButton = useRef<HTMLButtonElement>(null);
   // A round keeps its original order and length as familiar words are removed.
+  const [cards, setCards] = useState(initialCards);
   const [index, setIndex] = useState(startIndex);
   const [showKana, setShowKana] = useState(false);
   const [showMeaning, setShowMeaning] = useState(false);
@@ -175,11 +177,21 @@ export function PracticeCards({
     if (!saving && card && !isAvailable(card)) moveTo(nextPosition);
   });
 
-  async function advance() {
+  async function advance(rating: Rating = 'good') {
     if (!card || saving) return;
     setSaving(true);
     try {
-      if (await onStudy(card)) moveTo(nextPosition);
+      if (!(await onStudy(card, rating))) return;
+      if (rating === 'again' && !cards.includes(card, index + 1)) {
+        setCards([...cards, card]);
+      } else if (rating !== 'again' && cards.includes(card, index + 1)) {
+        const remaining = cards.filter((item, i) => i <= index || item !== card);
+        setCards(remaining);
+        const following = remaining.findIndex((item, i) => i > index && isAvailable(item));
+        moveTo(following < 0 ? remaining.length : following);
+        return;
+      }
+      moveTo(nextPosition);
     } finally {
       setSaving(false);
     }
@@ -239,6 +251,7 @@ export function PracticeCards({
         {card ? (
           <>
             <section className="practice-card" aria-label="当前单词">
+              {card.lesson && <small>{card.lesson}</small>}
               <button
                 className="practice-word"
                 ref={wordButton}
@@ -287,13 +300,43 @@ export function PracticeCards({
                 <kbd aria-hidden="true">{shortcuts.meaning.key}</kbd>
               </button>
             </div>
+            <div className="review-ratings" role="group" aria-label="记忆程度">
+              {(Object.keys(ratings) as Rating[]).map((rating, i) => (
+                <button
+                  key={rating}
+                  type="button"
+                  aria-label={ratings[rating]}
+                  disabled={saving}
+                  aria-keyshortcuts={String(i + 1)}
+                  onClick={() => void advance(rating)}
+                >
+                  {ratings[rating]}
+                  <small>
+                    {rating === 'again'
+                      ? '本轮再练'
+                      : rating === 'hard'
+                        ? '缩短间隔'
+                        : rating === 'good'
+                          ? '正常复习'
+                          : '延长间隔'}
+                  </small>
+                </button>
+              ))}
+            </div>
           </>
         ) : (
           <section className="practice-card">
             <Check size={32} />
             <h3>本轮练习完成</h3>
             {first >= 0 && (
-              <button className="secondary-button" disabled={saving} onClick={() => moveTo(first)}>
+              <button
+                className="secondary-button"
+                disabled={saving}
+                onClick={() => {
+                  setCards(initialCards);
+                  moveTo(first);
+                }}
+              >
                 <RotateCcw size={15} />
                 再练一轮
               </button>
@@ -372,6 +415,7 @@ export function PracticeCards({
             <X size={18} />
           </button>
         </div>
+        <p>数字键 1–4 对应忘记了、有点难、记得、很简单。直接前进按「记得」记录。</p>
         <dl>
           {Object.values(shortcuts).map(({ key, label }) => (
             <div key={key}>

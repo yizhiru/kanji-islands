@@ -8,6 +8,9 @@ export type QuizBook = ReturnType<typeof parseQuizBook>;
 export const bundledQuizzes = new Map([
   ['shikken-n5', 'shikken-n5-quiz.json'],
   ['shikken-n4', 'shikken-n4-quiz.json'],
+  ['shikken-n3', 'shikken-n3-quiz.json'],
+  ['shikken-n2', 'shikken-n2-quiz.json'],
+  ['shikken-n1', 'shikken-n1-quiz.json'],
 ]);
 const bundledBooks = new Map<string, Promise<QuizBook>>();
 

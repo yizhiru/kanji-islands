@@ -162,14 +162,19 @@ def main():
     for line in sys.stdin:
         try:
             request = json.loads(line)
-            text, style = request["text"], request.get("style")
-            if not isinstance(text, str) or not 0 < len(text.strip()) <= 500:
+            prepare = request.get("prepare") is True
+            text, style = request.get("text"), request.get("style")
+            if not prepare and (not isinstance(text, str) or not 0 < len(text.strip()) <= 500):
                 raise ValueError("Invalid speech text")
             if generate is None:
-                install(engine, lambda done, total: emit(state="downloading", done=done, total=total))
+                install(engine, lambda done, total: emit(state="downloading", done=done, total=total),
+                        allow_download=not prepare)
                 generate = load_engine(engine)
                 emit(state="ready")
-            emit(wav=base64.b64encode(generate(text, style)).decode("ascii"))
+            if prepare:
+                emit(prepared=True)
+            else:
+                emit(wav=base64.b64encode(generate(text, style)).decode("ascii"))
         except Exception:
             traceback.print_exc(file=sys.stderr)
             emit(error="朗读失败，请重试。" if generate else "语音资源准备失败，请检查网络和磁盘空间后重试。")

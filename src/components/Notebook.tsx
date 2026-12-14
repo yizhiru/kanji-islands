@@ -1,3 +1,4 @@
+import { usePersonalData } from '../core/personalData';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Download, Upload, X } from 'lucide-react';
 import {
@@ -20,6 +21,7 @@ export function Notebook({
   message,
   onNotify,
   onImport,
+  onRemoveMany,
   onSelect,
   onClose,
 }: {
@@ -29,6 +31,7 @@ export function Notebook({
   speech: PronunciationController;
   message: string;
   onNotify: (message: string) => void;
+  onRemoveMany: (ids: string[]) => Promise<number>;
   onImport: (ids: string[]) => Promise<number>;
   onSelect: (id: string) => void;
   onClose: () => void;
@@ -76,13 +79,27 @@ export function Notebook({
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const [labels, writeLabels] = usePersonalData('labels', {}, onNotify);
+  const [group, setGroup] = useState('');
+  const [tag, setTag] = useState('');
+  const [selection, setSelection] = useState(new Set<string>());
+  const [batch, setBatch] = useState(false);
+  const [action, setAction] = useState('group');
+  const [value, setValue] = useState('');
+  const [confirm, setConfirm] = useState(false);
   const [query, setQuery] = useState('');
   useEffect(() => {
     dialog.current?.showModal();
     return () => dialog.current?.close();
   }, []);
   const listedWords = [...words].reverse().map((id) => vocab.get(id));
-  const matches = listedWords.filter((word) =>
+  const groups = [...new Set(listedWords.map((w) => labels[w.id]?.group).filter(Boolean))];
+  const tags = [...new Set(listedWords.flatMap((w) => labels[w.id]?.tags ?? []))];
+  const scoped = listedWords.filter(
+    ({ id }) =>
+      (!group || (labels[id]?.group ?? '') === group) && (!tag || labels[id]?.tags.includes(tag)),
+  );
+  const matches = scoped.filter((word) =>
     [
       word.text,
       ...word.entries.flatMap((entry) => [
@@ -92,14 +109,86 @@ export function Notebook({
       ]),
     ].some((text) => text.toLowerCase().includes(query.trim().toLowerCase())),
   );
+  const checked = matches.filter((w) => selection.has(w.id));
+  const targets = batch ? checked : matches;
+  function resetSelection() {
+    setConfirm(false);
+    setSelection(new Set());
+    setValue('');
+  }
+  function practiceSet() {
+    speech.stop();
+    onNotify('');
+    setRound({ cards: targets.map((w) => ({ word: w.text })), startIndex: 0 });
+  }
+  function follow() {
+    if (speech.drill) {
+      speech.stop();
+      return;
+    }
+    const items = targets.map((w) => ({
+      word: w.text,
+      reading: w.entries[0]?.reading_hiragana || (/^[ぁ-ゖァ-ヶー]+$/u.test(w.text) ? w.text : ''),
+    }));
+    if (
+      !items.some((i) => i.reading && (speech.canPlay || speech.hasRecording(i.word, i.reading)))
+    ) {
+      setFeedback({ text: '没有可播放的读音，请检查日语朗读设置。', error: true });
+      return;
+    }
+    setFeedback(undefined);
+    speech.practice(items);
+  }
+  function organize() {
+    const name = value.trim();
+    const ok = writeLabels((current) => {
+      const next = { ...current };
+      for (const { id } of checked) {
+        const old = current[id] ?? { group: '', tags: [] };
+        const entry =
+          action === 'group'
+            ? { ...old, group: name }
+            : {
+                ...old,
+                tags:
+                  action === 'add'
+                    ? [...new Set([...old.tags, name])]
+                    : old.tags.filter((t) => t !== name),
+              };
+        if (entry.group || entry.tags.length) next[id] = entry;
+        else delete next[id];
+      }
+      return next;
+    });
+    if (ok) {
+      setFeedback({ text: '已更新 ' + checked.length + ' 个生词。' });
+      resetSelection();
+      setTag('');
+      setGroup('');
+    } else setFeedback({ text: '无法保存分组或标签，请检查存储空间。', error: true });
+  }
+  async function removeChecked() {
+    setImporting(true);
+    try {
+      const count = await onRemoveMany(checked.map((w) => w.id));
+      setFeedback({ text: '已移出 ' + Math.abs(count) + ' 个生词。' });
+      resetSelection();
+      setGroup('');
+      setTag('');
+    } catch {
+      setFeedback({ text: '移出失败，请重试。', error: true });
+    } finally {
+      setImporting(false);
+    }
+  }
   function startPractice(firstWord?: string) {
     onNotify('');
     speech.stop();
     if (firstWord !== undefined) {
-      const start = listedWords.findIndex((word) => word.id === firstWord);
+      const start = scoped.findIndex((word) => word.id === firstWord);
       if (start >= 0) {
         setRound({
-          cards: listedWords.slice(start).map((word) => ({ word: word.text })),
+          cards: scoped.slice(start).map((word) => ({ word: word.text })),
           startIndex: 0,
         });
       }
@@ -134,17 +223,160 @@ export function Notebook({
         aria-label="搜索生词本"
         placeholder="搜索单词、假名或释义…"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          resetSelection();
+        }}
       />
+      {words.size > 0 && (
+        <div className="label-tools">
+          <select
+            aria-label="按分组筛选"
+            value={group}
+            onChange={(e) => {
+              setGroup(e.target.value);
+              resetSelection();
+            }}
+          >
+            <option value="">全部分组</option>
+            {groups.map((g) => (
+              <option key={g}>{g}</option>
+            ))}
+          </select>
+          <select
+            aria-label="按标签筛选"
+            value={tag}
+            onChange={(e) => {
+              setTag(e.target.value);
+              resetSelection();
+            }}
+          >
+            <option value="">全部标签</option>
+            {tags.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+          <button
+            className="text-button"
+            aria-pressed={batch}
+            onClick={() => {
+              resetSelection();
+              setBatch(!batch);
+              setFeedback(undefined);
+            }}
+          >
+            {batch ? '完成整理' : '批量整理'}
+          </button>
+        </div>
+      )}
+      {batch && words.size > 0 && (
+        <section className="batch-editor" aria-label="整理生词">
+          <div className="batch-line">
+            <label>
+              <input
+                type="checkbox"
+                checked={!!matches.length && checked.length === matches.length}
+                onChange={(e) => {
+                  setSelection(new Set(e.target.checked ? matches.map((w) => w.id) : []));
+                  setConfirm(false);
+                }}
+              />
+              全选当前结果
+            </label>
+            <span>已选 {checked.length} 词</span>
+          </div>
+          <div className="batch-line">
+            <select
+              aria-label="整理方式"
+              value={action}
+              onChange={(e) => {
+                setAction(e.target.value);
+                setValue('');
+                setConfirm(false);
+              }}
+            >
+              <option value="group">设置分组</option>
+              <option value="add">添加标签</option>
+              <option value="remove">移除标签</option>
+            </select>
+            <input
+              aria-label="分组或标签名称"
+              list="known-labels"
+              maxLength={32}
+              value={value}
+              placeholder={action === 'group' ? '输入组名，留空移出组' : '输入标签名'}
+              onChange={(e) => {
+                setValue(e.target.value);
+                setConfirm(false);
+              }}
+            />
+            <datalist id="known-labels">
+              {(action === 'group' ? groups : tags).map((t) => (
+                <option key={t} value={t} />
+              ))}
+            </datalist>
+            <button
+              className="secondary-button"
+              disabled={importing || !checked.length || (action !== 'group' && !value.trim())}
+              onClick={organize}
+            >
+              应用
+            </button>
+          </div>
+          <div className="batch-line">
+            {confirm ? (
+              <>
+                <span>从生词本移出 {checked.length} 词？</span>
+                <button className="text-button" onClick={() => setConfirm(false)}>
+                  取消
+                </button>
+                <button
+                  className="text-button danger"
+                  disabled={importing}
+                  onClick={() => void removeChecked()}
+                >
+                  确认移出
+                </button>
+              </>
+            ) : (
+              <button
+                className="text-button danger"
+                disabled={!checked.length}
+                onClick={() => setConfirm(true)}
+              >
+                批量移出
+              </button>
+            )}
+          </div>
+        </section>
+      )}
       <div className="notebook-backup-actions">
         <button
           type="button"
           className="primary-button practice-entry"
-          disabled={!words.size || importing || !progress.ready}
-          onClick={() => startPractice()}
+          disabled={
+            !words.size ||
+            importing ||
+            !progress.ready ||
+            (!!(batch || group || tag) && !targets.length)
+          }
+          onClick={() => (batch || group || tag ? practiceSet() : startPractice())}
         >
           <BookOpen size={16} aria-hidden="true" />
-          {canResume ? '继续上次练习' : next.length ? '开始练习' : '复习词汇'}
+          {batch || group || tag
+            ? '练习所选词'
+            : canResume
+              ? '继续上次练习'
+              : next.length
+                ? '开始练习'
+                : '复习词汇'}
+        </button>
+        <button
+          className="text-button"
+          onClick={follow}
+          disabled={!speech.drill && !targets.length}
+        >
+          {speech.drill ? '停止跟读' : '连续跟读'}
         </button>
         <input
           ref={fileInput}
@@ -170,6 +402,12 @@ export function Notebook({
           <Download size={15} aria-hidden="true" /> 导出生词
         </button>
       </div>
+      {speech.drill && (
+        <p className="follow-status" role="status">
+          {speech.drill.step} / {speech.drill.total} · {speech.drill.word}（{speech.drill.reading}）
+          · {speech.drill.waiting ? '请跟读' : '正在朗读'}
+        </p>
+      )}
       {progress.loadFailed && <p role="alert">无法读取学习进度，请重新打开生词本。</p>}
       {feedback && (
         <p className="notebook-backup-feedback" role={feedback.error ? 'alert' : 'status'}>
@@ -182,6 +420,20 @@ export function Notebook({
       <div className="notebook-list">
         {matches.map((word) => (
           <div className="notebook-row" key={word.id}>
+            {batch && (
+              <input
+                type="checkbox"
+                aria-label={'选择生词' + word.text}
+                checked={selection.has(word.id)}
+                onChange={(e) => {
+                  const next = new Set(selection);
+                  if (e.target.checked) next.add(word.id);
+                  else next.delete(word.id);
+                  setSelection(next);
+                  setConfirm(false);
+                }}
+              />
+            )}
             <button
               className="related-word"
               aria-label={`探索生词${word.text}`}
@@ -192,23 +444,34 @@ export function Notebook({
                 <small>
                   {[...new Set(word.entries.map((entry) => entry.reading_hiragana))].join(' / ')}
                 </small>
+                {labels[word.id] && (
+                  <small className="word-labels">
+                    {[labels[word.id].group, ...labels[word.id].tags.map((t) => '#' + t)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                )}
               </span>
             </button>
-            <button
-              className="text-button notebook-row-practice"
-              aria-label={`从这里练习：${word.text}`}
-              disabled={importing || !progress.ready}
-              onClick={() => startPractice(word.id)}
-            >
-              从这里练习
-            </button>
-            <button
-              className="text-button"
-              aria-label={`删除生词${word.text}`}
-              onClick={() => setSaved(word.id, false)}
-            >
-              删除
-            </button>
+            {!batch && (
+              <>
+                <button
+                  className="text-button notebook-row-practice"
+                  aria-label={`从这里练习：${word.text}`}
+                  disabled={importing || !progress.ready}
+                  onClick={() => startPractice(word.id)}
+                >
+                  从这里练习
+                </button>
+                <button
+                  className="text-button"
+                  aria-label={`删除生词${word.text}`}
+                  onClick={() => setSaved(word.id, false)}
+                >
+                  删除
+                </button>
+              </>
+            )}
           </div>
         ))}
       </div>
@@ -220,7 +483,7 @@ export function Notebook({
           startIndex={round.startIndex}
           availableCards={cards}
           personal
-          onStudy={(card) => progress.recordCard(cardId(card))}
+          onStudy={(card, rating) => progress.recordCard(cardId(card), rating)}
           vocab={vocab}
           speech={speech}
           message={message}

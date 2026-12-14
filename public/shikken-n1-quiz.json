@@ -1,0 +1,2047 @@
+{
+  "format": "kanji-islands-quiz-book",
+  "version": 1,
+  "name": "Shikken N1 语境精选",
+  "source": "词形、读音和顺序来自 Shikken N1（EDRDG / JMdict，CC BY-SA 4.0）。日语例句、题目和中文提示由 OpenAI Codex 编写。",
+  "credits": {
+    "wordList": "https://shikken.app/en/jlpt-n1-vocabulary-list/",
+    "JMdict": "https://www.edrdg.org/edrdg/licence.html",
+    "shareAlike": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "cards": [
+    {
+      "word": "私",
+      "reading": "あたし",
+      "meaning": "我（女性口语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "「＿＿も一緒に行っていい？」",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "我（女性口语）",
+          "answers": [
+            "あたし"
+          ],
+          "explanation": "「私」在这里练习的是「あたし」这一读法。「私も一緒に行っていい？」"
+        }
+      ]
+    },
+    {
+      "word": "御",
+      "reading": "ご",
+      "meaning": "敬意前缀",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "【御】協力ありがとうございます。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "み",
+            "ご",
+            "お"
+          ],
+          "answer": "ご",
+          "explanation": "这里的「御」读作「ご」，表示敬意前缀。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "面向顾客的正式通知中，选择恰当的敬语前缀。",
+          "text": "皆様の＿＿理解をお願い申し上げます。",
+          "explanation": "汉语词「理解」前通常加「ご」，写作「御理解」。",
+          "answer": "御",
+          "choices": [
+            "御",
+            "拝",
+            "弊"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "来る",
+      "reading": "きたる",
+      "meaning": "即将到来的",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "【来る】四月に新校舎が完成します。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "きたる",
+            "きたす",
+            "きる"
+          ],
+          "answer": "きたる",
+          "explanation": "这里的「来る」读作「きたる」，表示即将到来的。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "公告中选出表示即将到来的书面表达。",
+          "text": "＿＿五月三日、記念式典を開催いたします。",
+          "explanation": "公告中的「来る」读作きたる，放在日期前。",
+          "answer": "来る",
+          "choices": [
+            "去る",
+            "先の",
+            "来る"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "人",
+      "reading": "じん",
+      "meaning": "国籍后缀",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "父はカナダ【人】です。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ひと",
+            "にん",
+            "じん"
+          ],
+          "answer": "じん",
+          "explanation": "这里的「人」读作「じん」，表示国籍后缀。"
+        }
+      ]
+    },
+    {
+      "word": "様",
+      "reading": "さま",
+      "meaning": "尊称",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "封筒の宛名には「田中一郎【様】」と書く。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ざま",
+            "さま",
+            "よう"
+          ],
+          "answer": "さま",
+          "explanation": "这里的「様」读作「さま」，表示尊称。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "公司首次写信给个人客户，选择合适的称呼后缀。",
+          "text": "山田太郎＿＿",
+          "explanation": "「様」可用于商务信件中收件人的姓名之后。",
+          "answer": "様",
+          "choices": [
+            "様",
+            "御中",
+            "君"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "等",
+      "reading": "とう",
+      "meaning": "等等",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "住所、氏名、電話番号【等】をご記入ください。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "とう",
+            "ひと",
+            "ら"
+          ],
+          "answer": "とう",
+          "explanation": "这里的「等」读作「とう」，表示等等。"
+        }
+      ]
+    },
+    {
+      "word": "僕",
+      "reading": "しもべ",
+      "meaning": "仆人",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "昔、王に仕える【僕】がいた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ぼく",
+            "しもて",
+            "しもべ"
+          ],
+          "answer": "しもべ",
+          "explanation": "这里的「僕」读作「しもべ」，表示仆人。"
+        }
+      ]
+    },
+    {
+      "word": "さん",
+      "reading": "さん",
+      "meaning": "称呼人名的后缀",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "「鈴木＿＿、お電話です。」",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "称呼人名的后缀",
+          "answers": [
+            "さん"
+          ],
+          "explanation": "「さん」表示称呼人名的后缀。「鈴木さん、お電話です。」"
+        }
+      ]
+    },
+    {
+      "word": "持てる",
+      "reading": "もてる",
+      "meaning": "受欢迎（口语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "「どうして彼はあんなに＿＿んだろうね。」",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "受欢迎（口语）",
+          "answers": [
+            "もてる"
+          ],
+          "explanation": "「持てる」在这里练习的是「もてる」这一读法。「どうして彼はあんなに持てるんだろうね。」"
+        }
+      ]
+    },
+    {
+      "word": "前",
+      "reading": "ぜん",
+      "meaning": "上一任",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "【前】会長から引き継いだ仕事だ。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "まえ",
+            "さき",
+            "ぜん"
+          ],
+          "answer": "ぜん",
+          "explanation": "这里的「前」读作「ぜん」，表示上一任。"
+        }
+      ]
+    },
+    {
+      "word": "的",
+      "reading": "まと",
+      "meaning": "靶子",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "放った矢が【的】の中心に当たった。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "やく",
+            "まと",
+            "てき"
+          ],
+          "answer": "まと",
+          "explanation": "这里的「的」读作「まと」，表示靶子。"
+        }
+      ]
+    },
+    {
+      "word": "的",
+      "reading": "てき",
+      "meaning": "表示性质的后缀",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "もっと具体【的】に説明してください。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "てき",
+            "まと",
+            "だい"
+          ],
+          "answer": "てき",
+          "explanation": "这里的「的」读作「てき」，表示表示性质的后缀。"
+        }
+      ]
+    },
+    {
+      "word": "直ぐ",
+      "reading": "すぐ",
+      "meaning": "马上",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "急用なので今【直ぐ】来てください。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "なおぐ",
+            "ちょくぐ",
+            "すぐ"
+          ],
+          "answer": "すぐ",
+          "explanation": "这里的「直ぐ」读作「すぐ」，表示马上。"
+        }
+      ]
+    },
+    {
+      "word": "未だ",
+      "reading": "いまだ",
+      "meaning": "迄今尚未",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "問題は＿＿解決していない。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "迄今尚未",
+          "answers": [
+            "いまだ"
+          ],
+          "explanation": "「未だ」在这里练习的是「いまだ」这一读法。問題は未だ解決していない。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "选书面语中表示迄今尚未的词。",
+          "text": "原因は＿＿解明されていない。",
+          "explanation": "「いまだ～ない」用于强调直到现在也还没有发生。",
+          "answer": "未だ",
+          "choices": [
+            "未だ",
+            "すでに",
+            "とっくに"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "入る",
+      "reading": "いる",
+      "meaning": "进入（固定表达）",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "新しい靴がすっかり気に【入る】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "いる",
+            "はいる",
+            "ある"
+          ],
+          "answer": "いる",
+          "explanation": "这里的「入る」读作「いる」，表示进入（固定表达）。"
+        }
+      ]
+    },
+    {
+      "word": "長",
+      "reading": "おさ",
+      "meaning": "首领",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "村の【長】が皆を集めた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ながい",
+            "なが",
+            "おさ"
+          ],
+          "answer": "おさ",
+          "explanation": "这里的「長」读作「おさ」，表示首领。"
+        }
+      ]
+    },
+    {
+      "word": "分",
+      "reading": "ふん",
+      "meaning": "分钟",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "駅まで徒歩五【分】です。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ぷん",
+            "ふん",
+            "ぶん"
+          ],
+          "answer": "ふん",
+          "explanation": "这里的「分」读作「ふん」，表示分钟。"
+        }
+      ]
+    },
+    {
+      "word": "機",
+      "reading": "はた",
+      "meaning": "织布机",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "祖母は古い【機】で布を織っていた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "はた",
+            "き",
+            "つくえ"
+          ],
+          "answer": "はた",
+          "explanation": "这里的「機」读作「はた」，表示织布机。"
+        }
+      ]
+    },
+    {
+      "word": "店",
+      "reading": "てん",
+      "meaning": "店铺",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "兄は飲食【店】で働いている。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "みせ",
+            "たな",
+            "てん"
+          ],
+          "answer": "てん",
+          "explanation": "这里的「店」读作「てん」，表示店铺。"
+        }
+      ]
+    },
+    {
+      "word": "頃",
+      "reading": "けい",
+      "meaning": "中国传统土地面积单位",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "古い中国の記録に、田畑の面積が三【頃】と記されていた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ごろ",
+            "けい",
+            "ころ"
+          ],
+          "answer": "けい",
+          "explanation": "这里的「頃」读作「けい」，表示中国传统土地面积单位。"
+        }
+      ]
+    },
+    {
+      "word": "次",
+      "reading": "じ",
+      "meaning": "下一届",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "【次】会長は来月決まる。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "じ",
+            "つぎ",
+            "つぐ"
+          ],
+          "answer": "じ",
+          "explanation": "这里的「次」读作「じ」，表示下一届。"
+        }
+      ]
+    },
+    {
+      "word": "怒る",
+      "reading": "いかる",
+      "meaning": "愤怒（い开头）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "理不尽な扱いに＿＿のも無理はない。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "愤怒（い开头）",
+          "answers": [
+            "いかる"
+          ],
+          "explanation": "「怒る」在这里练习的是「いかる」这一读法。理不尽な扱いに怒るのも無理はない。"
+        }
+      ]
+    },
+    {
+      "word": "館",
+      "reading": "かん",
+      "meaning": "场馆",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "駅前に新しい図書【館】ができた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "たて",
+            "かん",
+            "やかた"
+          ],
+          "answer": "かん",
+          "explanation": "这里的「館」读作「かん」，表示场馆。"
+        }
+      ]
+    },
+    {
+      "word": "上手",
+      "reading": "うわて",
+      "meaning": "更高明的一方",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "交渉では相手のほうが一枚【上手】だった。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "うわて",
+            "じょうず",
+            "かみて"
+          ],
+          "answer": "うわて",
+          "explanation": "这里的「上手」读作「うわて」，表示更高明的一方。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择构成更胜一筹的固定说法的量词。",
+          "text": "戦略では相手のほうが一＿＿上手だ。",
+          "explanation": "「一枚上手」读作いちまいうわて。",
+          "answer": "枚",
+          "choices": [
+            "本",
+            "段階",
+            "枚"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "正しく",
+      "reading": "まさしく",
+      "meaning": "的确",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "これこそ【正しく】私が探していた本だ。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ただしく",
+            "よろしく",
+            "まさしく"
+          ],
+          "answer": "まさしく",
+          "explanation": "这里的「正しく」读作「まさしく」，表示的确。"
+        },
+        {
+          "type": "relation",
+          "prompt": "写出与「まさに」近义、读作まさしく的副词。",
+          "text": "これは＿＿奇跡だ。",
+          "explanation": "「正しく」读作まさしく时表示的确、正是。",
+          "answers": [
+            "正しく",
+            "まさしく"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "十分",
+      "reading": "じっぷん",
+      "meaning": "十分钟",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "駅まで歩いて【十分】ほどです。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "じゅうふん",
+            "じっぷん",
+            "じゅうぶん"
+          ],
+          "answer": "じっぷん",
+          "explanation": "这里的「十分」读作「じっぷん」，表示十分钟。"
+        }
+      ]
+    },
+    {
+      "word": "会",
+      "reading": "え",
+      "meaning": "佛教法会",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "盆には寺で盂蘭盆【会】が営まれる。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "え",
+            "かい",
+            "あい"
+          ],
+          "answer": "え",
+          "explanation": "这里的「会」读作「え」，表示佛教法会。"
+        }
+      ]
+    },
+    {
+      "word": "体",
+      "reading": "てい",
+      "meaning": "样子、状态",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "その文章は報告書の【体】をなしていない。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "からだ",
+            "たい",
+            "てい"
+          ],
+          "answer": "てい",
+          "explanation": "这里的「体」读作「てい」，表示样子、状态。"
+        }
+      ]
+    },
+    {
+      "word": "共",
+      "reading": "とも",
+      "meaning": "一起、随着",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "季節と【共】に風景も変わる。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ども",
+            "とも",
+            "きょう"
+          ],
+          "answer": "とも",
+          "explanation": "这里的「共」读作「とも」，表示一起、随着。"
+        }
+      ]
+    },
+    {
+      "word": "音",
+      "reading": "ね",
+      "meaning": "音色",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "窓の外から虫の【音】が聞こえる。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ね",
+            "おん",
+            "いん"
+          ],
+          "answer": "ね",
+          "explanation": "这里的「音」读作「ね」，表示音色。"
+        }
+      ]
+    },
+    {
+      "word": "少女",
+      "reading": "おとめ",
+      "meaning": "少女（お开头的文学说法）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "詩の中で、花を摘む＿＿が歌を口ずさむ。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "少女（お开头的文学说法）",
+          "answers": [
+            "おとめ"
+          ],
+          "explanation": "「少女」在这里练习的是「おとめ」这一读法。詩の中で、花を摘む少女が歌を口ずさむ。"
+        }
+      ]
+    },
+    {
+      "word": "生",
+      "reading": "き",
+      "meaning": "不掺杂的",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "父は日本酒を【生】のまま飲む。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "しょう",
+            "き",
+            "せい"
+          ],
+          "answer": "き",
+          "explanation": "这里的「生」读作「き」，表示不掺杂的。"
+        }
+      ]
+    },
+    {
+      "word": "万",
+      "reading": "ばん",
+      "meaning": "万全、完全",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "試合に向けて【万】全の準備を整えた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ばん",
+            "まん",
+            "よろず"
+          ],
+          "answer": "ばん",
+          "explanation": "这里的「万」读作「ばん」，表示万全、完全。"
+        }
+      ]
+    },
+    {
+      "word": "易い",
+      "reading": "やすい",
+      "meaning": "容易的",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "説明するのは【易い】が、実行は難しい。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "かるい",
+            "はやい",
+            "やすい"
+          ],
+          "answer": "やすい",
+          "explanation": "这里的「易い」读作「やすい」，表示容易的。"
+        }
+      ]
+    },
+    {
+      "word": "がる",
+      "reading": "がる",
+      "meaning": "显露某种感觉的后缀",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "弟は暗い場所を怖＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "显露某种感觉的后缀",
+          "answers": [
+            "がる"
+          ],
+          "explanation": "「がる」表示显露某种感觉的后缀。弟は暗い場所を怖がる。"
+        }
+      ]
+    },
+    {
+      "word": "なんか",
+      "reading": "なんか",
+      "meaning": "表示轻视的口语助词",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "「そんな言い訳＿＿聞きたくない。」",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "表示轻视的口语助词",
+          "answers": [
+            "なんか"
+          ],
+          "explanation": "「なんか」表示表示轻视的口语助词。「そんな言い訳なんか聞きたくない。」"
+        }
+      ]
+    },
+    {
+      "word": "ぐらい",
+      "reading": "ぐらい",
+      "meaning": "大约",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "完成まで一週間＿＿かかりそうだ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "大约",
+          "answers": [
+            "ぐらい"
+          ],
+          "explanation": "「ぐらい」表示大约。完成まで一週間ぐらいかかりそうだ。"
+        }
+      ]
+    },
+    {
+      "word": "役",
+      "reading": "えき",
+      "meaning": "战役",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "歴史の授業で文永の【役】を学んだ。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "えん",
+            "えき",
+            "やく"
+          ],
+          "answer": "えき",
+          "explanation": "这里的「役」读作「えき」，表示战役。"
+        }
+      ]
+    },
+    {
+      "word": "奴",
+      "reading": "やっこ",
+      "meaning": "武士的随从",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "時代劇で大名行列の【奴】を演じた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "やっこ",
+            "やつ",
+            "やし"
+          ],
+          "answer": "やっこ",
+          "explanation": "这里的「奴」读作「やっこ」，表示武士的随从。"
+        }
+      ]
+    },
+    {
+      "word": "ヶ月",
+      "reading": "かげつ",
+      "meaning": "月数",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "工事には三【ヶ月】かかる。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "げつ",
+            "こつき",
+            "かげつ"
+          ],
+          "answer": "かげつ",
+          "explanation": "这里的「ヶ月」读作「かげつ」，表示月数。"
+        }
+      ]
+    },
+    {
+      "word": "彼の",
+      "reading": "あの",
+      "meaning": "那个（指远处）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "「ほら、＿＿山の向こうに海があるよ。」",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "那个（指远处）",
+          "answers": [
+            "あの"
+          ],
+          "explanation": "「彼の」在这里练习的是「あの」这一读法。「ほら、彼の山の向こうに海があるよ。」"
+        }
+      ]
+    },
+    {
+      "word": "休める",
+      "reading": "やすめる",
+      "meaning": "让…休息",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "木陰で少し足を＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "让…休息",
+          "answers": [
+            "休める",
+            "やすめる"
+          ],
+          "explanation": "「休める」表示让…休息。木陰で少し足を休める。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择表示让眼睛休息的助词。",
+          "text": "画面から離れて目＿＿休める。",
+          "explanation": "「休める」是他动词，休息的部位用「を」。",
+          "answer": "を",
+          "choices": [
+            "が",
+            "に",
+            "を"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "認める",
+      "reading": "したためる",
+      "meaning": "书写（书信）",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "恩師にお礼の手紙を【認める】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "みとめる",
+            "ながめる",
+            "したためる"
+          ],
+          "answer": "したためる",
+          "explanation": "这里的「認める」读作「したためる」，表示书写（书信）。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "在正式文章中选择表示执笔写信的动词。",
+          "text": "旅先で友人に一筆＿＿。",
+          "explanation": "「一筆認める」中的「認める」读作したためる。",
+          "answer": "認める",
+          "choices": [
+            "認め合う",
+            "認める",
+            "許す"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "第",
+      "reading": "だい",
+      "meaning": "序数前缀",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "本書の＿＿三章を参照してください。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "序数前缀",
+          "answers": [
+            "第",
+            "だい"
+          ],
+          "explanation": "「第」表示序数前缀。本書の第三章を参照してください。"
+        }
+      ]
+    },
+    {
+      "word": "氏",
+      "reading": "うじ",
+      "meaning": "姓氏",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "【氏】より育ちということわざがある。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "うじ",
+            "し",
+            "せい"
+          ],
+          "answer": "うじ",
+          "explanation": "这里的「氏」读作「うじ」，表示姓氏。"
+        }
+      ]
+    },
+    {
+      "word": "暇",
+      "reading": "いとま",
+      "meaning": "空闲、余暇",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "忙しくて休む＿＿もない。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "空闲、余暇",
+          "answers": [
+            "いとま"
+          ],
+          "explanation": "「暇」在这里练习的是「いとま」这一读法。忙しくて休む暇もない。"
+        }
+      ]
+    },
+    {
+      "word": "弾く",
+      "reading": "はじく",
+      "meaning": "用手指弹",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "指で硬貨を【弾く】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "たたく",
+            "はじく",
+            "ひく"
+          ],
+          "answer": "はじく",
+          "explanation": "这里的「弾く」读作「はじく」，表示用手指弹。"
+        }
+      ]
+    },
+    {
+      "word": "員",
+      "reading": "いん",
+      "meaning": "成员后缀",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "兄はこの会社の社＿＿だ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "成员后缀",
+          "answers": [
+            "員",
+            "いん"
+          ],
+          "explanation": "「員」表示成员后缀。兄はこの会社の社員だ。"
+        }
+      ]
+    },
+    {
+      "word": "死",
+      "reading": "し",
+      "meaning": "死亡",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "恩師の＿＿を悼む。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "死亡",
+          "answers": [
+            "死",
+            "し"
+          ],
+          "explanation": "「死」表示死亡。恩師の死を悼む。"
+        }
+      ]
+    },
+    {
+      "word": "側",
+      "reading": "がわ",
+      "meaning": "一方",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "契約を結ぶ前に相手【側】の意向を確かめる。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "はた",
+            "がわ",
+            "そば"
+          ],
+          "answer": "がわ",
+          "explanation": "这里的「側」读作「がわ」，表示一方。"
+        }
+      ]
+    },
+    {
+      "word": "側",
+      "reading": "かわ",
+      "meaning": "一侧（清音读法）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "「側」の「がわ」は「＿＿」が濁った形だ。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "一侧（清音读法）",
+          "answers": [
+            "かわ"
+          ],
+          "explanation": "「側」在这里练习的是「かわ」这一读法。「側」の「がわ」は「側」が濁った形だ。"
+        }
+      ]
+    },
+    {
+      "word": "件",
+      "reading": "くだん",
+      "meaning": "前述的",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "これが先ほどお話しした【件】の資料です。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "くだり",
+            "けつ",
+            "くだん"
+          ],
+          "answer": "くだん",
+          "explanation": "这里的「件」读作「くだん」，表示前述的。"
+        }
+      ]
+    },
+    {
+      "word": "街",
+      "reading": "がい",
+      "meaning": "街区",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "駅前の商店【街】に活気が戻った。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "みち",
+            "がい",
+            "まち"
+          ],
+          "answer": "がい",
+          "explanation": "这里的「街」读作「がい」，表示街区。"
+        }
+      ]
+    },
+    {
+      "word": "部",
+      "reading": "ぶ",
+      "meaning": "部门",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "四月に営業＿＿へ異動した。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "部门",
+          "answers": [
+            "部",
+            "ぶ"
+          ],
+          "explanation": "「部」表示部门。四月に営業部へ異動した。"
+        }
+      ]
+    },
+    {
+      "word": "難い",
+      "reading": "かたい",
+      "meaning": "困难（か开头）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "「想像に難くない」の「難く」を辞書形にすると「＿＿」になる。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "困难（か开头）",
+          "answers": [
+            "かたい"
+          ],
+          "explanation": "「難い」在这里练习的是「かたい」这一读法。「想像に難くない」の「難く」を辞書形にすると「難い」になる。"
+        }
+      ]
+    },
+    {
+      "word": "辺り",
+      "reading": "ほとり",
+      "meaning": "水边（ほ开头）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "湖の＿＿に小さな宿がある。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "水边（ほ开头）",
+          "answers": [
+            "ほとり"
+          ],
+          "explanation": "「辺り」在这里练习的是「ほとり」这一读法。湖の辺りに小さな宿がある。"
+        }
+      ]
+    },
+    {
+      "word": "向け",
+      "reading": "むけ",
+      "meaning": "面向",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "初心者＿＿の講座を開く。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "面向",
+          "answers": [
+            "向け",
+            "むけ"
+          ],
+          "explanation": "「向け」表示面向。初心者向けの講座を開く。"
+        }
+      ]
+    },
+    {
+      "word": "嗚呼",
+      "reading": "ああ",
+      "meaning": "啊（感叹）",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "【嗚呼】、なんて美しい夕焼けだろう。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "おお",
+            "うう",
+            "ああ"
+          ],
+          "answer": "ああ",
+          "explanation": "这里的「嗚呼」读作「ああ」，表示啊（感叹）。"
+        }
+      ]
+    },
+    {
+      "word": "種",
+      "reading": "しゅ",
+      "meaning": "物种",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "絶滅の危機にある【種】を守る。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ぐさ",
+            "しゅ",
+            "たね"
+          ],
+          "answer": "しゅ",
+          "explanation": "这里的「種」读作「しゅ」，表示物种。"
+        }
+      ]
+    },
+    {
+      "word": "個",
+      "reading": "か",
+      "meaning": "表示国家数量的量词",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "国際会議には二十【個】国が参加した。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "か",
+            "こ",
+            "ご"
+          ],
+          "answer": "か",
+          "explanation": "这里的「個」读作「か」，表示表示国家数量的量词。"
+        }
+      ]
+    },
+    {
+      "word": "諦め",
+      "reading": "あきらめ",
+      "meaning": "放弃",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "彼は＿＿が早い。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "放弃",
+          "answers": [
+            "諦め",
+            "あきらめ"
+          ],
+          "explanation": "「諦め」表示放弃。彼は諦めが早い。"
+        }
+      ]
+    },
+    {
+      "word": "敵",
+      "reading": "かたき",
+      "meaning": "宿敌、仇人",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "物語の主人公は父の＿＿を探して旅に出る。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "宿敌、仇人",
+          "answers": [
+            "かたき"
+          ],
+          "explanation": "「敵」在这里练习的是「かたき」这一读法。物語の主人公は父の敵を探して旅に出る。"
+        }
+      ]
+    },
+    {
+      "word": "新",
+      "reading": "しん",
+      "meaning": "新的（前缀）",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "来月から【新】制度が始まる。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "しん",
+            "あら",
+            "にい"
+          ],
+          "answer": "しん",
+          "explanation": "这里的「新」读作「しん」，表示新的（前缀）。"
+        }
+      ]
+    },
+    {
+      "word": "代",
+      "reading": "しろ",
+      "meaning": "用来粘合的预留部分（后缀）",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "封筒を作るときは、のり【代】を残して切る。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "だい",
+            "よ",
+            "しろ"
+          ],
+          "answer": "しろ",
+          "explanation": "这里的「代」读作「しろ」，表示用来粘合的预留部分（后缀）。"
+        }
+      ]
+    },
+    {
+      "word": "誠",
+      "reading": "まこと",
+      "meaning": "真诚",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "【誠】を尽くして対応いたします。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "じょう",
+            "まこと",
+            "せい"
+          ],
+          "answer": "まこと",
+          "explanation": "这里的「誠」读作「まこと」，表示真诚。"
+        }
+      ]
+    },
+    {
+      "word": "事業",
+      "reading": "じぎょう",
+      "meaning": "事业",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "新たな＿＿に乗り出す。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "事业",
+          "answers": [
+            "事業",
+            "じぎょう"
+          ],
+          "explanation": "「事業」表示事业。新たな事業に乗り出す。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择与开展新事业搭配的助词。",
+          "text": "新規事業＿＿乗り出す。",
+          "explanation": "「事業に乗り出す」表示着手开展事业。",
+          "answer": "に",
+          "choices": [
+            "を",
+            "が",
+            "に"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "吐く",
+      "reading": "つく",
+      "meaning": "发出叹息",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "彼は深いため息を【吐く】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "とく",
+            "ふく",
+            "つく"
+          ],
+          "answer": "つく",
+          "explanation": "这里的「吐く」读作「つく」，表示发出叹息。"
+        }
+      ]
+    },
+    {
+      "word": "室",
+      "reading": "しつ",
+      "meaning": "房间（后缀）",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "会議【室】の利用を予約した。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "へや",
+            "しつ",
+            "むろ"
+          ],
+          "answer": "しつ",
+          "explanation": "这里的「室」读作「しつ」，表示房间（后缀）。"
+        }
+      ]
+    },
+    {
+      "word": "大事",
+      "reading": "おおごと",
+      "meaning": "严重事态",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "小さな誤解が【大事】に発展した。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "おおごと",
+            "だいじ",
+            "たいじ"
+          ],
+          "answer": "おおごと",
+          "explanation": "这里的「大事」读作「おおごと」，表示严重事态。"
+        }
+      ]
+    },
+    {
+      "word": "眼鏡",
+      "reading": "がんきょう",
+      "meaning": "眼镜（汉语音读）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "展示室には明治時代の＿＿が並んでいる。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "眼镜（汉语音读）",
+          "answers": [
+            "がんきょう"
+          ],
+          "explanation": "「眼鏡」在这里练习的是「がんきょう」这一读法。展示室には明治時代の眼鏡が並んでいる。"
+        }
+      ]
+    },
+    {
+      "word": "塩",
+      "reading": "えん",
+      "meaning": "盐类（化学）",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "化学の授業で酸と塩基から【塩】ができると習った。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "しょ",
+            "えん",
+            "しお"
+          ],
+          "answer": "えん",
+          "explanation": "这里的「塩」读作「えん」，表示盐类（化学）。"
+        }
+      ]
+    },
+    {
+      "word": "嘗て",
+      "reading": "かつて",
+      "meaning": "曾经",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "この地域は【嘗て】炭鉱で栄えた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "かつて",
+            "はじめて",
+            "あえて"
+          ],
+          "answer": "かつて",
+          "explanation": "这里的「嘗て」读作「かつて」，表示曾经。"
+        }
+      ]
+    },
+    {
+      "word": "オレンジ",
+      "reading": "オレンジ",
+      "meaning": "橙子",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "朝食に＿＿を一つ食べた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "橙子",
+          "answers": [
+            "オレンジ"
+          ],
+          "explanation": "「オレンジ」表示橙子。朝食にオレンジを一つ食べた。"
+        }
+      ]
+    },
+    {
+      "word": "灯",
+      "reading": "ともしび",
+      "meaning": "灯火",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "遠くに村の【灯】が見える。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ひかり",
+            "ともしび",
+            "とう"
+          ],
+          "answer": "ともしび",
+          "explanation": "这里的「灯」读作「ともしび」，表示灯火。"
+        }
+      ]
+    },
+    {
+      "word": "うんざり",
+      "reading": "うんざり",
+      "meaning": "厌烦",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "同じ話を何度も聞かされて＿＿した。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "厌烦",
+          "answers": [
+            "うんざり"
+          ],
+          "explanation": "「うんざり」表示厌烦。同じ話を何度も聞かされてうんざりした。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "对方反复失约，选择表示厌烦的词。",
+          "text": "度重なる約束違反には、もう＿＿だ。",
+          "explanation": "「うんざり」表示腻烦、厌倦。",
+          "answer": "うんざり",
+          "choices": [
+            "うっとり",
+            "ほっと",
+            "うんざり"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "選挙",
+      "reading": "せんきょ",
+      "meaning": "选举",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "次の＿＿で初めて投票する。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "选举",
+          "answers": [
+            "選挙",
+            "せんきょ"
+          ],
+          "explanation": "「選挙」表示选举。次の選挙で初めて投票する。"
+        }
+      ]
+    },
+    {
+      "word": "社",
+      "reading": "やしろ",
+      "meaning": "神社",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "村の外れに小さな【社】がある。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "かいしゃ",
+            "やしろ",
+            "しゃ"
+          ],
+          "answer": "やしろ",
+          "explanation": "这里的「社」读作「やしろ」，表示神社。"
+        }
+      ]
+    },
+    {
+      "word": "園",
+      "reading": "えん",
+      "meaning": "园（后缀）",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "日曜に家族で動物【園】へ行った。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "えん",
+            "その",
+            "はら"
+          ],
+          "answer": "えん",
+          "explanation": "这里的「園」读作「えん」，表示园（后缀）。"
+        }
+      ]
+    },
+    {
+      "word": "齎らす",
+      "reading": "もたらす",
+      "meaning": "带来",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "新技術が社会に変化を【齎らす】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ちらす",
+            "ゆらす",
+            "もたらす"
+          ],
+          "answer": "もたらす",
+          "explanation": "这里的「齎らす」读作「もたらす」，表示带来。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "在正式议论中，选择表示带来结果的词。",
+          "text": "今回の改革は何を＿＿のだろうか。",
+          "explanation": "「もたらす」表示导致某种结果。",
+          "answer": "齎らす",
+          "choices": [
+            "起こる",
+            "齎らす",
+            "至る"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "然も",
+      "reading": "さも",
+      "meaning": "仿佛、好像",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "彼は＿＿当然のように言った。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "仿佛、好像",
+          "answers": [
+            "然も",
+            "さも"
+          ],
+          "explanation": "「然も」表示仿佛、好像。彼は然も当然のように言った。"
+        }
+      ]
+    },
+    {
+      "word": "面",
+      "reading": "おも",
+      "meaning": "脸、面容（固定表达）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "思わず＿＿を伏せた。",
+          "prompt": "听读音，用平假名填空。",
+          "hint": "脸、面容（固定表达）",
+          "answers": [
+            "おも"
+          ],
+          "explanation": "「面」在这里练习的是「おも」这一读法。思わず面を伏せた。"
+        }
+      ]
+    },
+    {
+      "word": "相",
+      "reading": "あい",
+      "meaning": "相互（前缀）",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "両者の利害は【相】反する。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "そう",
+            "しょう",
+            "あい"
+          ],
+          "answer": "あい",
+          "explanation": "这里的「相」读作「あい」，表示相互（前缀）。"
+        }
+      ]
+    },
+    {
+      "word": "行為",
+      "reading": "こうい",
+      "meaning": "行为",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "そのような＿＿は規則に反する。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "行为",
+          "answers": [
+            "行為",
+            "こうい"
+          ],
+          "explanation": "「行為」表示行为。そのような行為は規則に反する。"
+        }
+      ]
+    },
+    {
+      "word": "支持",
+      "reading": "しじ",
+      "meaning": "支持",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "この案は幅広い＿＿を得た。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "支持",
+          "answers": [
+            "支持",
+            "しじ"
+          ],
+          "explanation": "「支持」表示支持。この案は幅広い支持を得た。"
+        },
+        {
+          "type": "relation",
+          "prompt": "写出与「反対」意思相反、读作しじ的词。",
+          "text": "委員の過半数が提案を＿＿した。",
+          "explanation": "「提案を支持する」表示赞成提案。",
+          "answers": [
+            "支持",
+            "しじ"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "危機",
+      "reading": "きき",
+      "meaning": "危机",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "チームは解散の＿＿に直面している。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "危机",
+          "answers": [
+            "危機",
+            "きき"
+          ],
+          "explanation": "「危機」表示危机。チームは解散の危機に直面している。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择面临危机的固定搭配。",
+          "text": "会社は存続の危機に＿＿。",
+          "explanation": "「危機に直面する」表示直接面临危机。",
+          "answer": "直面する",
+          "choices": [
+            "面会する",
+            "直面する",
+            "対面する"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "一部",
+      "reading": "いちぶ",
+      "meaning": "一部分",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "売上の＿＿を寄付する。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "一部分",
+          "answers": [
+            "一部",
+            "いちぶ"
+          ],
+          "explanation": "「一部」表示一部分。売上の一部を寄付する。"
+        }
+      ]
+    },
+    {
+      "word": "発言",
+      "reading": "はつげん",
+      "meaning": "发言",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "司会者が委員に＿＿を求めた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "发言",
+          "answers": [
+            "発言",
+            "はつげん"
+          ],
+          "explanation": "「発言」表示发言。司会者が委員に発言を求めた。"
+        }
+      ]
+    },
+    {
+      "word": "資金",
+      "reading": "しきん",
+      "meaning": "资金",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "研究に必要な＿＿を調達した。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "资金",
+          "answers": [
+            "資金",
+            "しきん"
+          ],
+          "explanation": "「資金」表示资金。研究に必要な資金を調達した。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择筹措资金的搭配。",
+          "text": "事業に必要な資金を＿＿。",
+          "explanation": "「資金を調達する」指筹措资金。",
+          "answer": "調達する",
+          "choices": [
+            "到達する",
+            "調達する",
+            "上達する"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "取り引き",
+      "reading": "とりひき",
+      "meaning": "交易",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "海外企業との＿＿を始めた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "交易",
+          "answers": [
+            "取り引き",
+            "とりひき"
+          ],
+          "explanation": "「取り引き」表示交易。海外企業との取り引きを始めた。"
+        }
+      ]
+    },
+    {
+      "word": "民主",
+      "reading": "みんしゅ",
+      "meaning": "民主（复合词前项）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "市民の参加は＿＿主義の基本だ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "民主（复合词前项）",
+          "answers": [
+            "民主",
+            "みんしゅ"
+          ],
+          "explanation": "「民主」表示民主（复合词前项）。市民の参加は民主主義の基本だ。"
+        }
+      ]
+    },
+    {
+      "word": "政策",
+      "reading": "せいさく",
+      "meaning": "政策",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "政府は新たな住宅＿＿を打ち出した。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "政策",
+          "answers": [
+            "政策",
+            "せいさく"
+          ],
+          "explanation": "「政策」表示政策。政府は新たな住宅政策を打ち出した。"
+        }
+      ]
+    },
+    {
+      "word": "交渉",
+      "reading": "こうしょう",
+      "meaning": "谈判",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "労使の＿＿は難航している。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "谈判",
+          "answers": [
+            "交渉",
+            "こうしょう"
+          ],
+          "explanation": "「交渉」表示谈判。労使の交渉は難航している。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择谈判破裂的搭配。",
+          "text": "条件が折り合わず、交渉が＿＿した。",
+          "explanation": "「交渉が決裂する」表示谈判破裂。",
+          "answer": "決裂",
+          "choices": [
+            "決裂",
+            "分裂",
+            "破裂"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "開発",
+      "reading": "かいはつ",
+      "meaning": "开发",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "新製品の＿＿に着手した。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "开发",
+          "answers": [
+            "開発",
+            "かいはつ"
+          ],
+          "explanation": "「開発」表示开发。新製品の開発に着手した。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择表示着手开发的助词。",
+          "text": "新技術の開発＿＿着手する。",
+          "explanation": "「～に着手する」表示开始做某事。",
+          "answer": "に",
+          "choices": [
+            "を",
+            "が",
+            "に"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "曲",
+      "reading": "きょく",
+      "meaning": "曲子",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "アンコールでもう一＿＿演奏した。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "曲子",
+          "answers": [
+            "曲",
+            "きょく"
+          ],
+          "explanation": "「曲」表示曲子。アンコールでもう一曲演奏した。"
+        }
+      ]
+    },
+    {
+      "word": "殺人",
+      "reading": "さつじん",
+      "meaning": "杀人（罪名）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "法学の授業で＿＿罪の成立要件を学ぶ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "杀人（罪名）",
+          "answers": [
+            "殺人",
+            "さつじん"
+          ],
+          "explanation": "「殺人」表示杀人（罪名）。法学の授業で殺人罪の成立要件を学ぶ。"
+        }
+      ]
+    },
+    {
+      "word": "兵士",
+      "reading": "へいし",
+      "meaning": "士兵",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "古い写真には一人の＿＿が写っている。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "士兵",
+          "answers": [
+            "兵士",
+            "へいし"
+          ],
+          "explanation": "「兵士」表示士兵。古い写真には一人の兵士が写っている。"
+        }
+      ]
+    },
+    {
+      "word": "投資",
+      "reading": "とうし",
+      "meaning": "投资",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "将来を見据えて設備＿＿を増やす。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "投资",
+          "answers": [
+            "投資",
+            "とうし"
+          ],
+          "explanation": "「投資」表示投资。将来を見据えて設備投資を増やす。"
+        }
+      ]
+    },
+    {
+      "word": "財政",
+      "reading": "ざいせい",
+      "meaning": "财政",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "市の＿＿を立て直す。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "财政",
+          "answers": [
+            "財政",
+            "ざいせい"
+          ],
+          "explanation": "「財政」表示财政。市の財政を立て直す。"
+        }
+      ]
+    },
+    {
+      "word": "保護",
+      "reading": "ほご",
+      "meaning": "保护",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "個人情報の＿＿を徹底する。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "保护",
+          "answers": [
+            "保護",
+            "ほご"
+          ],
+          "explanation": "「保護」表示保护。個人情報の保護を徹底する。"
+        }
+      ]
+    },
+    {
+      "word": "法案",
+      "reading": "ほうあん",
+      "meaning": "法案",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "国会で＿＿が可決された。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "法案",
+          "answers": [
+            "法案",
+            "ほうあん"
+          ],
+          "explanation": "「法案」表示法案。国会で法案が可決された。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择通过法案的正式说法。",
+          "text": "議会は賛成多数で法案を＿＿した。",
+          "explanation": "议会通过法案用「可決する」。",
+          "answer": "可決",
+          "choices": [
+            "決心",
+            "可決",
+            "解決"
+          ]
+        }
+      ]
+    }
+  ]
+}

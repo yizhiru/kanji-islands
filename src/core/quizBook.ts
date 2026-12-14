@@ -101,7 +101,7 @@ function selection(record: Record<string, unknown>, min = 2, max = 4) {
   return { choices, answer };
 }
 
-function parseQuestion(raw: unknown): StoredQuizQuestion {
+export function parseQuestion(raw: unknown): StoredQuizQuestion {
   const record = object(raw);
   const { type } = record;
   const prompt = field(record.prompt, 'prompt');

@@ -275,7 +275,7 @@ test('preserves lesson symbols and explains them beside textbook references', as
   await expect(page.locator('.reference-legend')).toBeHidden();
   await help.hover();
   await expect(page.locator('.reference-legend')).toBeVisible();
-  await expect(page.locator('.reference-legend')).toContainText('数字表示该词初次出现的课次');
+  await expect(page.locator('.reference-legend')).toContainText('数字为教材标注的课次');
   await expect(page.locator('.reference-legend')).toContainText('讲解或练习中的生词');
   await expect(page.locator('.reference-legend')).toContainText('关联词语');
   await page.getByRole('heading', { name: '词汇成岛，汉字相连。' }).hover();
@@ -347,8 +347,8 @@ test('copies card and detail words without expanding or selecting another card',
   await expect(page.getByRole('status')).toContainText('已复制「発表」');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('発表');
   await page.getByRole('button', { name: '展开汉字発', exact: true }).click();
-  const count = await page.getByTestId('word-node').count();
   await page.locator('[data-word="発音"]').hover();
+  const count = await page.getByTestId('word-node').count();
   await page.getByRole('button', { name: '复制词卡单词発音', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('已复制「発音」');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('発音');

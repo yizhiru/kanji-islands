@@ -9,16 +9,22 @@ import {
   forceY,
 } from 'd3-force';
 import type { SimulationNodeDatum } from 'd3-force';
-import { LocateFixed, Minus, Plus, Move, X } from 'lucide-react';
+import { LocateFixed, Minus, Plus, Pin, ImageDown, X } from 'lucide-react';
 import { partsOfSpeech } from '../core/partsOfSpeech';
 import { graphOf } from '../core/network';
 import type { Filter, Network } from '../core/types';
 import { entriesFor, wordReferences, Vocabulary } from '../core/vocabulary';
+import { exportNetworkImage } from '../core/networkImage';
+import { NetworkShelf } from './NetworkShelf';
+import type { SavedNetwork } from '../core/personalData';
 import { CopyButton } from './CopyButton';
 
 interface Props {
   vocab: Vocabulary;
   network: Network;
+  fullNetwork: Network;
+  onPins: (pins: NonNullable<Network['pins']>) => void;
+  onOpen: (map: SavedNetwork) => void;
   filter: Filter;
   showPartOfSpeech: boolean;
   showReading: boolean;
@@ -44,6 +50,9 @@ const measure = (text: string) => Math.max(112, Math.min(270, [...text].length *
 export function NetworkCanvas({
   vocab,
   network,
+  fullNetwork,
+  onPins,
+  onOpen,
   filter,
   showPartOfSpeech,
   showReading,
@@ -78,7 +87,7 @@ export function NetworkCanvas({
   useEffect(() => {
     positions.current.clear();
     setCamera({ x: 0, y: 0, zoom: 1 });
-  }, [network.root, filter.scope]);
+  }, [network.root, filter]);
 
   useEffect(() => {
     const list: Positioned[] = graph.nodes.map((node, i) => {
@@ -86,6 +95,8 @@ export function NetworkCanvas({
       const angle = i * 2.39996;
       return {
         ...node,
+        fx: network.pins?.[node.id]?.x,
+        fy: network.pins?.[node.id]?.y,
         width: node.kind === 'kanji' ? 48 : measure(node.text),
         x: previous?.x ?? (node.root ? 0 : Math.cos(angle) * 180),
         y: previous?.y ?? (node.root ? 0 : Math.sin(angle) * 150),
@@ -117,7 +128,7 @@ export function NetworkCanvas({
     positions.current = new Map(settled.map((n) => [n.id, n]));
     setNodes(settled);
     simulation.stop();
-  }, [graph]);
+  }, [graph, network.pins, filter]);
 
   const cardText = useMemo(
     () =>
@@ -143,9 +154,31 @@ export function NetworkCanvas({
             ] as const;
           }),
       ),
-    [nodes, vocab, filter.scope, showPartOfSpeech],
+    [nodes, vocab, filter, showPartOfSpeech],
   );
   const byId = new Map(nodes.map((n) => [n.id, n]));
+  function pinButton(node: Positioned) {
+    const pinned = !!network.pins?.[node.id];
+    const label =
+      (pinned ? '取消固定' : '固定') + (node.kind === 'word' ? '词汇' : '汉字') + node.text;
+    return (
+      <button
+        className="node-pin"
+        title={label}
+        aria-label={label}
+        aria-pressed={pinned}
+        onClick={(e) => {
+          e.stopPropagation();
+          const pins = { ...network.pins };
+          if (pinned) delete pins[node.id];
+          else pins[node.id] = { x: node.x!, y: node.y! };
+          onPins(pins);
+        }}
+      >
+        <Pin size={13} fill={pinned ? 'currentColor' : 'none'} />
+      </button>
+    );
+  }
   const fit = () => {
     if (!nodes.length) return;
     const minX = Math.min(...nodes.map((n) => n.x! - n.width / 2));
@@ -169,6 +202,7 @@ export function NetworkCanvas({
   useEffect(() => {
     const element = host.current;
     const wheel = (event: WheelEvent) => {
+      if ((event.target as Element).closest('dialog')) return;
       event.preventDefault();
       const rect = element!.getBoundingClientRect();
       const x = event.clientX - rect.left - rect.width / 2;
@@ -192,7 +226,7 @@ export function NetworkCanvas({
       className="network-canvas"
       data-testid="network-canvas"
       onPointerDown={(e) => {
-        if ((e.target as Element).closest('.word-node, button')) return;
+        if ((e.target as Element).closest('.word-node, button,dialog')) return;
         drag.current = { x: e.clientX, y: e.clientY, initialX: camera.x, initialY: camera.y };
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
@@ -243,6 +277,7 @@ export function NetworkCanvas({
                   className="hub-object"
                 >
                   <div className="hub-controls">
+                    {pinButton(node)}
                     <button
                       className="hub-node"
                       onClick={() => onHub(node.text)}
@@ -279,7 +314,7 @@ export function NetworkCanvas({
                 <div
                   className={`word-node ${selected ? 'is-selected' : ''} ${node.root ? 'is-root' : ''} ${showReading ? 'show-reading' : ''}`}
                   title={showReading ? reading || '词库中暂无读音' : undefined}
-                  style={{ fontSize: [...node.text].length > 8 ? 17 : 25 }}
+                  style={{ fontSize: [...node.text].length > 8 ? '1.0625rem' : '1.5625rem' }}
                   data-testid="word-node"
                   data-word={node.text}
                   onClick={(event) => {
@@ -297,6 +332,7 @@ export function NetworkCanvas({
                       }}
                     />
                   )}
+                  {pinButton(node)}
                   <CopyButton
                     text={node.text}
                     label={`复制词卡单词${node.text}`}
@@ -352,9 +388,24 @@ export function NetworkCanvas({
         </button>
       )}
       <div className="canvas-footer">
-        <span>
-          <Move size={14} /> 拖动平移 · 滚轮缩放
-        </span>
+        <div className="map-actions">
+          <NetworkShelf network={fullNetwork} filter={filter} onOpen={onOpen} onNotify={onNotify} />
+          <button
+            className="map-button"
+            aria-label="导出词网图片"
+            title="导出未折叠的节点为 PNG"
+            disabled={!nodes.length}
+            onClick={() =>
+              void exportNetworkImage(nodes, graph.edges, network.selected, (id) => {
+                const card = cardText.get(id);
+                return (showReading ? card?.reading : card?.reference) ?? '';
+              }).catch(() => onNotify('词网图片导出失败，请重试。'))
+            }
+          >
+            <ImageDown size={16} />
+            <span>导出图片</span>
+          </button>
+        </div>
         <div className="zoom-controls">
           <button aria-label="缩小网络" title="缩小" onClick={() => zoomBy(1 / 1.2)}>
             <Minus size={16} />

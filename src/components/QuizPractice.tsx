@@ -11,7 +11,7 @@ import {
 } from '../core/quizBook';
 import type { PronunciationController } from '../core/usePronunciation';
 import type { Vocabulary } from '../core/vocabulary';
-import { quizRuby } from './QuizRuby';
+import { quizRuby, quizWordRuby } from './QuizRuby';
 import { ScrambleAnswer } from './ScrambleAnswer';
 
 import { shuffled } from '../core/practiceBooks';
@@ -27,7 +27,7 @@ const mismatchFlashMs = 500;
 type QuizResult = 'correct' | 'incorrect' | 'skipped';
 
 function QuizItem({
-  entry: { word, reading, question, review },
+  entry: { word, reading, question, review, pairReadings },
   vocab,
   showRuby,
   speech,
@@ -327,7 +327,11 @@ function QuizItem({
                         setMismatch(null);
                       }}
                     >
-                      <span lang="ja">{japanese(pair.word)}</span>
+                      <span lang="ja">
+                        {showRuby
+                          ? quizWordRuby(pair.word, vocab, pairReadings?.[index])
+                          : pair.word}
+                      </span>
                       {matched && <small>{pair.match}</small>}
                     </button>
                   );

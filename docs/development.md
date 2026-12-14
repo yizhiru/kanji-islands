@@ -5,6 +5,7 @@
 数据与 PDF 不纳入 Git，克隆后需自行准备：
 
 - `data/biaori/标日四册总词汇表.csv`：四册课次索引。构建时逐条对照两份校对稿，保留同词跨课记录和 ※、▼ 标记。仅已核准的词条关联具体读音和义项，其他记录按词头关联教材出处。
+- `data/biaori/标日高级上下册-合并总词汇表.md`：高级两册的本地课次索引。提供该文件时，构建会将高级词汇加入「标日」范围。相同词典形汇总课次，保留原词形、册次、页码和课次标记。没有明确词头的示例和残缺公式保留在原表中。词条释义使用应用已有的词典数据。
 - `data/vocabulary/vocabulary.json`：已核对的教材词汇。
 - `data/jitendex-en/`：Jitendex 2026.08.11.0 的 `dictionary.zip`、`metadata.json`、`index.json`。
 - `data/jitendex-zh/`：原校对流程使用的 v2026.08.11-zh.4 的 `dictionary.zip`、`metadata.json` 和 `index.json`，用于重建教材数据和延续已校对的词形映射。

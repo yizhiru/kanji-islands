@@ -67,6 +67,14 @@ export function removeExpansion(network: Network, kanji: string, vocab: Vocabula
   return {
     ...network,
     words,
+    ...(network.pins && {
+      pins: Object.fromEntries(
+        Object.entries(network.pins).filter(
+          ([id]) =>
+            reachableWords.has(id) || (id.startsWith('kanji:') && reachableKanji.has(id.slice(6))),
+        ),
+      ),
+    }),
     selected: reachableWords.has(network.selected)
       ? network.selected
       : reachableWords.has(removed.parent)
@@ -150,6 +158,8 @@ export function collapsedNetwork(network: Network, vocab: Vocabulary, keepCount 
     return path.reverse();
   };
   const visible = new Set([...pathTo(network.selected), network.selected, network.root]);
+  for (const id of Object.keys(network.pins ?? {}))
+    for (const step of pathTo(id)) visible.add(step);
   for (const expansion of network.expansions.slice(-count)) {
     const hub = `kanji:${expansion.kanji}`;
     for (const id of pathTo(hub)) visible.add(id);

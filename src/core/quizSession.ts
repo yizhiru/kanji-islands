@@ -18,6 +18,7 @@ export interface QuizEntry {
   word: string;
   reading: string;
   question: QuizQuestion;
+  pairReadings?: readonly (string | undefined)[];
   review?: boolean;
 }
 
@@ -51,18 +52,20 @@ export function buildQuestions(cards: readonly StudyCard[], only?: ReadonlySet<s
       };
       if (question.type !== 'matching') return [{ ...base, question, studied: [key] }];
       const studied: string[] = [];
+      const pairReadings: (string | undefined)[] = [];
       const spelling = normalize(card.word);
       const pairs = question.pairs.filter(({ word }) => {
         const pairWord = normalize(word);
         const matches = byWord.get(pairWord);
         const match =
-          pairWord === spelling ? key : matches?.length === 1 ? matches[0].key : undefined;
-        if (match === undefined) return false;
-        studied.push(match);
+          pairWord === spelling ? { key, card } : matches?.length === 1 ? matches[0] : undefined;
+        if (!match) return false;
+        studied.push(match.key);
+        pairReadings.push(match.card.reading);
         return true;
       });
       if (pairs.length < 4) return [];
-      return [{ ...base, question: { ...question, pairs }, studied }];
+      return [{ ...base, question: { ...question, pairs }, studied, pairReadings }];
     });
   });
 }

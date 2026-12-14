@@ -349,3 +349,42 @@ test('defaults to system Japanese and tries local VOICEVOX before falling back o
   await expect.poll(spoken).toEqual(['はっぴょう']);
   await expect(page.getByRole('button', { name: '重试并试听' })).toBeEnabled();
 });
+
+test('prepares the selected installed voice without synthesizing or starting an uninstalled engine', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('kanji-islands.speech-engine', 'voicevox');
+    Object.defineProperty(window, 'islands', {
+      value: {
+        localSpeechStatus: async () => ({
+          voicevox: { state: 'ready' },
+          kokoro: { state: 'missing' },
+          openjtalk: { state: 'ready' },
+          stylebert: { state: 'missing' },
+        }),
+        onLocalSpeechStatus: () => () => {},
+        warmLocalSpeech: async (engine: string) => {
+          const element = document.documentElement;
+          element.dataset.warmed = [...(element.dataset.warmed?.split(',') ?? []), engine].join(
+            ',',
+          );
+        },
+        synthesizeLocal: async () => {
+          document.documentElement.dataset.synthesized = 'true';
+          throw new Error('Unexpected synthesis');
+        },
+      },
+    });
+  });
+  await page.goto('/');
+  const state = page.locator('html');
+  await expect(state).toHaveAttribute('data-warmed', 'voicevox');
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  const preference = page.getByRole('combobox', { name: '朗读引擎' });
+  await preference.selectOption('kokoro');
+  await expect(page.getByRole('button', { name: '下载并试听' })).toBeEnabled();
+  await preference.selectOption('openjtalk');
+  await expect(state).toHaveAttribute('data-warmed', 'voicevox,openjtalk');
+  await expect(state).not.toHaveAttribute('data-synthesized', /.+/);
+});

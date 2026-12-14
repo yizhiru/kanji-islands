@@ -17,6 +17,7 @@ import type { Vocabulary } from '../core/vocabulary';
 import { PracticeCards } from './NotebookPractice';
 import { QuizCoverageSummary } from './QuizCoverageSummary';
 import { QuizPractice } from './QuizPractice';
+import type { Rating } from '../core/review';
 import { StudyWordProgress } from './StudyWordProgress';
 
 const quizRubyPreference = 'kanji-islands.quiz-ruby';
@@ -43,7 +44,7 @@ interface Props {
   vocab: Vocabulary;
   speech: PronunciationController;
   message: string;
-  onStudyCard: (card: PracticeCard) => Promise<unknown>;
+  onStudyCard: (card: PracticeCard, rating: Rating) => Promise<unknown>;
   onSetRemoved: (card: PracticeCard, removed: boolean) => Promise<boolean>;
   onNotify: (message: string) => void;
   onClose: () => void;

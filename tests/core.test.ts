@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isNetwork } from '../src/core/explorationHistory';
 import type { VocabularyOrder } from '../src/core/vocabularyOrder';
 import { existsSync, readFileSync } from 'node:fs';
 import type { Dataset, PackedDataset, Entry, Filter, Source } from '../src/core/types';
@@ -178,6 +179,26 @@ describe('word indexing and textbook filters', () => {
     expect(dictionary.inScope(beginner).map((w) => w.text)).toEqual(['計算']);
     expect(referencesFor(dictionary.get(wordId('量子計算')).entries)).toBe('');
   });
+  it('merges textbook and search-only kana with ordinary readings before ranking and limiting', () => {
+    const frog = { ...entry('蛙', [], 'かえる'), jmdict_id: 2 };
+    const home = entry('帰る', [], 'かえる');
+    const alias = { ...entry('還る', [], 'もどる'), searchReadings: ['かえる'] };
+    const base = fixture([frog, home, alias]).data;
+    const dictionary = new Vocabulary({
+      ...base,
+      textbookLinks: [
+        { word: 'カエル', reading: 'かえる', entryId: frog.id, sources: [source('中级', 1)] },
+      ],
+    });
+    expect(dictionary.search('かえる', all, 1)[0].text).toBe('帰る');
+    expect(dictionary.search('カエル', all).map((w) => w.text)).toEqual(['帰る', '蛙', '還る']);
+    expect(
+      dictionary.search('かえる', all, 1, ['标日', 'N5', 'N4', 'N3', 'N2', 'N1'])[0].text,
+    ).toBe('蛙');
+    expect(dictionary.search('かえる', { scope: 'textbook' }).map((w) => w.text)).toEqual(['蛙']);
+    expect(dictionary.search('かえる', beginner)).toEqual([]);
+    expect(dictionary.search('かえる', all, 1)[0].text).toBe('帰る');
+  });
   it('uses complete Unicode kanji and ignores kana, repeated characters and iteration marks', () => {
     expect(kanjiOf('時々、時に𠮷！')).toEqual(['時', '𠮷']);
     expect(kanjiOf('カタカナ')).toEqual([]);
@@ -266,6 +287,22 @@ describe('point-to-network expansion', () => {
     expect(net.expansions.map((e) => e.kanji)).toEqual(['表', '音', '発']);
     expect(collapsedNetwork(net, branches).words).toEqual(['発表音', '発展', '音楽'].map(wordId));
     expect(new Set(net.expansions.map((e) => e.kanji)).size).toBe(3);
+  });
+  it('keeps pinned paths open and drops disconnected pins when a branch is removed', () => {
+    const branches = fixture(['発表音', '発展', '表面', '音楽'].map((w) => entry(w)));
+    let net = startNetwork(wordId('発表音'));
+    for (const kanji of ['発', '表', '音']) net = expandNetwork(net, kanji, branches, all);
+    const point = { x: 12, y: -54 };
+    net.pins = { [wordId('発展')]: point, 'kanji:表': point };
+    expect(isNetwork(net)).toBe(true);
+    expect(isNetwork({ ...net, pins: { [net.root]: { x: Infinity, y: 0 } } })).toBe(false);
+    const visible = collapsedNetwork(net, branches, 1);
+    expect(visible.words).toEqual(['発表音', '発展', '音楽'].map(wordId));
+    expect(visible.expansions.map((e) => e.kanji)).toEqual(['発', '表', '音']);
+    const removed = removeExpansion(net, '発', branches);
+    expect(removed.pins).toEqual({ 'kanji:表': point });
+    expect(isNetwork(removed)).toBe(true);
+    expect(isNetwork({ ...removed, pins: net.pins })).toBe(false);
   });
   it('preserves words shared with recent groups and connecting paths through cycles', () => {
     const shared = fixture(['発表音', '発展', '発音', '表面', '音楽'].map((w) => entry(w)));
@@ -419,8 +456,26 @@ describe('production vocabulary integrity', () => {
       }
     },
   );
-  it('ships all four volumes including previously unresolved occurrences and the line-break correction', () => {
-    expect(data.textbookIndex).toHaveLength(7687);
+  it('preserves the four original volumes with or without the optional advanced volumes', () => {
+    const rows = data.textbookIndex!;
+    expect(rows.filter((row) => row.level === '初级')).toHaveLength(2980);
+    expect(rows.filter((row) => row.level === '中级')).toHaveLength(4707);
+    const advanced = rows.filter((row) => row.level === '高级');
+    expect(advanced).toHaveLength(data.metadata.advancedTextbookWords ?? 0);
+    expect(rows).toHaveLength(7687 + advanced.length);
+    if (data.metadata.advancedTextbookWords !== undefined) {
+      const lessons = advanced.flatMap((row) => row.lessons.map((ref) => ref.lesson));
+      expect([...new Set(lessons)].sort((a, b) => a - b)).toEqual(
+        Array.from({ length: 24 }, (_, i) => i + 1),
+      );
+      expect(
+        advanced.some(
+          (row) =>
+            row.words.includes('会話') &&
+            row.lessons.some((ref) => ref.lesson === 1 && ref.symbol === '※'),
+        ),
+      ).toBe(true);
+    }
     const has = (word: string, lesson: number, symbol: string) =>
       data.textbookIndex!.some(
         (row) =>

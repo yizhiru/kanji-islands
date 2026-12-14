@@ -6,7 +6,7 @@ import { digest, resourcePaths } from './cloud-build-data.mjs';
 
 const archive = process.argv[2];
 assert(archive, '请提供 app.asar 路径。');
-const quizBooks = ['public/shikken-n5-quiz.json', 'public/shikken-n4-quiz.json'];
+const quizBooks = [5, 4, 3, 2, 1].map((level) => `public/shikken-n${level}-quiz.json`);
 for (const source of [...resourcePaths, ...quizBooks]) {
   const local = await readFile(source);
   if (source.startsWith('public/word-relations/'))
@@ -66,4 +66,4 @@ assert(
   !packedFiles.some((name) => /\.(?:vvm|sbv2|onnx)$/i.test(name)),
   '安装包中含有应按需下载的语音模型。',
 );
-console.log('安装包中的词库、N5/N4 题库、真人录音、教材 PDF 和语音运行时及许可均已通过校验。');
+console.log('安装包中的词库、N5–N1 题库、真人录音、教材 PDF 和语音运行时及许可均已通过校验。');

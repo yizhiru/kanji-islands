@@ -2,7 +2,7 @@
 """Build the Jitendex base, Tomoshi additions, and verified textbook overlays.
 
 Identical senses are interned to keep alternate spellings/readings inexpensive.
-Word-level lesson membership comes from the proofread four-volume CSV.
+Word-level lesson membership comes from the proofread textbook indexes.
 Individual dictionary readings retain their previously curated source links.
 """
 import hashlib
@@ -10,6 +10,7 @@ import json
 import zipfile
 
 from biaori_lessons import CSV_PATH, load_lesson_index
+from biaori_advanced import ADVANCED_PATH, build_advanced_index
 from build_vocabulary import ROOT, raw_senses, applies
 from check_zhwiktionary_coverage import SOURCES, canonical_surface, hira, sha256
 from tomoshi_textbook import DATABASE, DATABASE_SHA256, VERSION, build_tomoshi_textbook
@@ -31,6 +32,9 @@ def main():
     )]
     inputs.extend([CSV_PATH, ROOT / "scripts/biaori_lessons.py", *(ROOT / f for _, f in SOURCES)])
     inputs.extend([ROOT / "scripts/tomoshi_textbook.py", JMDICT])
+    if ADVANCED_PATH.is_file():
+        inputs.extend([ADVANCED_PATH, ROOT / "scripts/biaori_advanced.py",
+                       ROOT / "scripts/vocabulary_curation.py"])
     if not JMDICT.is_file():
         raise FileNotFoundError(f"JMdict reading reference missing: {JMDICT}. See docs/development.md.")
     if not DATABASE.is_file():
@@ -144,14 +148,21 @@ def main():
         pool[index]["notes_zh"] = []
     enrichment = enrich_vocabulary(entries, pool)
     assert len(entries) == len({e["id"] for e in entries})
+    textbook_index = list(lesson_index.values())
+    advanced = {}
+    if ADVANCED_PATH.is_file():
+        rows, links, skipped = build_advanced_index(ADVANCED_PATH, entries, pool)
+        textbook_index.extend(rows)
+        textbook_links.extend(links)
+        advanced = {"advancedTextbookWords": len(rows), "advancedNonHeadwordRows": skipped}
     metadata = {"entryCount": len(entries), "dictionaryEntries": len({e["jmdict_id"] for e in entries}),
-        "textbookEntries": len(used), "textbookWords": len({w for row in lesson_index.values() for w in row["words"]}),
-        "textbookIndexRows": len(lesson_index),
+        "textbookEntries": len(used), "textbookWords": len({w for row in textbook_index for w in row["words"]}),
+        "textbookIndexRows": len(textbook_index),
         "pendingGroups": curated["metadata"]["summary"]["unmatched_groups"] + curated["metadata"]["summary"]["ambiguous_groups"],
         "sourceHash": digest, "tomoshiVersion": VERSION, "chineseVersion": f"Tomoshi {VERSION}",
-        "englishVersion": "Jitendex 2026.08.11.0 / JMdict", **enrichment}
+        "englishVersion": "Jitendex 2026.08.11.0 / JMdict", **enrichment, **advanced}
     result = {"version": 2, "metadata": metadata, "senses": pool, "entries": entries,
-              "textbookIndex": list(lesson_index.values()), "textbookLinks": textbook_links}
+              "textbookIndex": textbook_index, "textbookLinks": textbook_links}
     temporary = dest.with_suffix(".json.part")
     temporary.write_text(encode(result))
     temporary.replace(dest)

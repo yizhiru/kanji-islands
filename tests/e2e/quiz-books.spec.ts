@@ -22,12 +22,9 @@ async function reachQuestion(practice: Locator, type: QuizType, limit: number) {
   await expect(heading).toHaveText(quizLabels[type]);
 }
 
-async function appendChunks(available: Locator, selected: Locator, chunks: string[]) {
-  for (const chunk of chunks) {
-    const hasAnswer = (await selected.locator('[data-chunk]').count()) > 0;
+async function appendChunks(available: Locator, chunks: string[]) {
+  for (const chunk of chunks)
     await available.getByRole('button', { name: chunk, exact: true }).click();
-    if (hasAnswer) await selected.getByRole('button', { name: '插到句末', exact: true }).click();
-  }
 }
 
 function quizText(locator: Locator, restoreBlank = false) {
@@ -59,8 +56,8 @@ test('shows whole-book coverage inside practice and omits it from book selection
   await selector.selectOption('shikken-n2');
   await start.click();
   const core = page.getByRole('dialog', { name: 'N2 核心词汇', exact: true });
-  await core.getByRole('button', { name: '查看词本进度' }).click();
-  await expect(core.getByText(coverage)).toContainText('0 / 1,739 词');
+  await core.getByText('语境练习', { exact: true }).click();
+  await expect(core.getByText(coverage)).toContainText('100 / 1,739 词');
   await core.getByRole('button', { name: '退出练习' }).click();
   await selector.selectOption('shikken-n4');
   await expect(start).toBeEnabled();
@@ -150,6 +147,57 @@ test('shows whole-book coverage inside practice and omits it from book selection
   await selector.selectOption('notebook');
   await start.click();
   await expect(practiceCoverage).toHaveText('语境题库覆盖 2 / 2 词');
+});
+
+test('annotates the N5 matching words using their own readings without word segmentation', async ({
+  page,
+}, testInfo) => {
+  const { cards, source } = parseQuizBook(readFileSync('public/shikken-n5-quiz.json', 'utf8'));
+  const owner = cards.find(({ word }) => word === '此の')!;
+  const matching = owner.questions.find((question) => question.type === 'matching')!;
+  const name = '配对注音';
+  await page.addInitScript(() => {
+    Object.defineProperty(Intl, 'Segmenter', { value: undefined });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: '词本练习', exact: true }).click();
+  const library = page.getByRole('dialog', { name: '词本练习', exact: true });
+  await library.getByLabel('选择练习词本文件').setInputFiles({
+    name: 'matching-readings.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        format: 'kanji-islands-quiz-book',
+        version: 1,
+        name,
+        source,
+        cards: matching.pairs.map(({ word }) => {
+          const card = cards.find((entry) => entry.word === word)!;
+          return { ...card, questions: card === owner ? [matching] : [card.questions[0]] };
+        }),
+      }),
+    ),
+  });
+  await expect(library.getByLabel('选择词本').locator('option:checked')).toContainText(name);
+  await library.getByRole('button', { name: '开始练习' }).click();
+  const practice = page.getByRole('dialog', { name, exact: true });
+  await practice.getByText('语境练习', { exact: true }).click();
+  await practice.getByLabel('练习题型').selectOption('matching');
+  const words = practice.getByRole('group', { name: '日语单词' });
+  await expect(words.locator('rt')).toHaveText(['こ', 'いえ', 'い', 'なか']);
+  await expect(words.getByRole('button', { name: 'その', exact: true }).locator('rt')).toHaveCount(
+    0,
+  );
+  await expect(words.getByRole('button', { name: '中', exact: true }).locator('rt')).toBeVisible();
+  await practice.screenshot({ path: testInfo.outputPath('quiz-matching-readings.png') });
+  const selected = words.getByRole('button', { name: '家', exact: true });
+  await selected.click();
+  const toggle = practice.getByRole('switch', { name: '假名注音' });
+  await toggle.uncheck();
+  await expect(words.locator('rt')).toHaveCount(0);
+  await toggle.check();
+  await expect(selected).toHaveAttribute('aria-pressed', 'true');
+  await expect(selected.locator('rt')).toHaveText('いえ');
 });
 
 test('interleaves four kinds of interactions at the start of a mixed round', async ({ page }) => {
@@ -410,7 +458,7 @@ test('imports the N4 JSON and grades every question type', async ({ page }, test
       const secondCandidate = available.getByRole('button', { name: second, exact: true });
       await secondCandidate.dragTo(selected);
       await expect.poll(() => quizText(selected.getByRole('button'))).toEqual([second]);
-      await appendChunks(available, selected, [first, ...rest]);
+      await appendChunks(available, [first, ...rest]);
       const pickedSecond = selected.getByRole('button', { name: second, exact: true });
       const pickedFirst = selected.getByRole('button', { name: first, exact: true });
       await pickedSecond.dragTo(pickedFirst);
@@ -419,7 +467,10 @@ test('imports the N4 JSON and grades every question type', async ({ page }, test
         .toEqual([first, second, ...rest]);
       await pickedFirst.click();
       await available.getByRole('button', { name: first, exact: true }).click();
-      await selected.getByRole('button', { name: '插到第 1 个语块前', exact: true }).click();
+      await expect
+        .poll(() => quizText(selected.getByRole('button')))
+        .toEqual([second, ...rest, first]);
+      await pickedFirst.dragTo(pickedSecond);
       await expect
         .poll(() => quizText(selected.getByRole('button')))
         .toEqual([first, second, ...rest]);
@@ -428,7 +479,7 @@ test('imports the N4 JSON and grades every question type', async ({ page }, test
       await selected.getByRole('button', { name: last, exact: true }).click();
       const lastCandidate = available.getByRole('button', { name: last, exact: true });
       await lastCandidate.dragTo(practice.getByRole('heading', { name: quizLabels.scramble }));
-      await expect(lastCandidate).toHaveAttribute('aria-pressed', 'false');
+      await expect(lastCandidate).toBeEnabled();
       await expect
         .poll(() => quizText(selected.getByRole('button')))
         .toEqual([first, second, ...rest.slice(0, -1)]);
@@ -615,7 +666,8 @@ test('separates a legacy scramble instruction and translation at mobile width', 
   const [first, second, ...rest] = question.chunks;
   const available = practice.getByRole('group', { name: '待选语块' });
   const selected = practice.getByRole('group', { name: '已选语块' });
-  await appendChunks(available, selected, [second, ...rest, first]);
+  await appendChunks(available, [second, ...rest, first]);
+  await expect.poll(() => quizText(selected.getByRole('button'))).toEqual([second, ...rest, first]);
 
   const pickedFirst = selected.getByRole('button', { name: first, exact: true });
   const pickedSecond = selected.getByRole('button', { name: second, exact: true });
@@ -644,16 +696,6 @@ test('separates a legacy scramble instruction and translation at mobile width', 
   const submit = practice.getByRole('button', { name: '提交答案' });
   await expect(submit).toBeDisabled();
   const candidate = available.getByRole('button', { name: middle, exact: true });
-  await candidate.click();
-  await expect(candidate).toHaveAttribute('aria-pressed', 'true');
-  await expect(submit).toBeDisabled();
-  await expect(selected.getByRole('button', { name: /^插到/ })).toHaveCount(question.chunks.length);
-  await expect(selected.getByRole('button', { name: '插到第 1 个语块前' })).toBeFocused();
-  expect(await practice.evaluate((dialog) => dialog.scrollWidth)).toBe(390);
-  await practice.screenshot({ path: testInfo.outputPath('quiz-scramble-insert-mobile.png') });
-  await selected.getByRole('button', { name: '插到第 3 个语块前', exact: true }).click();
-  await expect.poll(() => quizText(selected.getByRole('button'))).toEqual(question.chunks);
-  await selected.getByRole('button', { name: middle, exact: true }).click();
   const nextChunk = selected.getByRole('button', { name: rest[1], exact: true });
   const candidateBox = (await candidate.boundingBox())!;
   const nextBox = (await nextChunk.boundingBox())!;
@@ -668,7 +710,6 @@ test('separates a legacy scramble instruction and translation at mobile width', 
     touchPoints: [{ x: nextBox.x + nextBox.width / 4, y: nextBox.y + nextBox.height / 2 }],
   });
   await expect(nextChunk).toHaveAttribute('data-drop-side', 'before');
-  await expect(selected.getByRole('button', { name: /^插到/ })).toHaveCount(0);
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect.poll(() => quizText(selected.getByRole('button'))).toEqual(question.chunks);
   await expect(submit).toBeEnabled();

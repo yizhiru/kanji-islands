@@ -1,0 +1,2073 @@
+{
+  "format": "kanji-islands-quiz-book",
+  "version": 1,
+  "name": "Shikken N2 语境精选",
+  "source": "词形、读音和顺序来自 Shikken N2（EDRDG / JMdict，CC BY-SA 4.0）。日语例句、题目和中文提示由 OpenAI Codex 编写。",
+  "credits": {
+    "wordList": "https://shikken.app/en/jlpt-n2-vocabulary-list/",
+    "JMdict": "https://www.edrdg.org/edrdg/licence.html",
+    "shareAlike": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "cards": [
+    {
+      "word": "揚げる",
+      "reading": "あげる",
+      "meaning": "油炸",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "高温の油で天ぷらを＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "油炸",
+          "answers": [
+            "揚げる",
+            "あげる"
+          ],
+          "explanation": "「揚げる」表示油炸。高温の油で天ぷらを揚げる。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "选择表示烹调方法的词。",
+          "text": "油を熱して魚を＿＿。",
+          "explanation": "放入油中炸用「揚げる」。",
+          "answer": "揚げる",
+          "choices": [
+            "競る",
+            "揚げる",
+            "挙げる"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "挙げる",
+      "reading": "あげる",
+      "meaning": "列举",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "具体的な例を三つ＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "列举",
+          "answers": [
+            "挙げる",
+            "あげる"
+          ],
+          "explanation": "「挙げる」表示列举。具体的な例を三つ挙げる。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "选择表示列举的同音词。",
+          "text": "失敗した原因を二つ＿＿。",
+          "explanation": "「例を挙げる」指列出实例。",
+          "answer": "挙げる",
+          "choices": [
+            "挙げる",
+            "揚げる",
+            "上げる"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "載る",
+      "reading": "のる",
+      "meaning": "被刊登",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "私の写真が明日の新聞に＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "被刊登",
+          "answers": [
+            "載る",
+            "のる"
+          ],
+          "explanation": "「載る」表示被刊登。私の写真が明日の新聞に載る。"
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出与「載せる」对应的自动词原形。",
+          "text": "記事が雑誌に＿＿。",
+          "explanation": "刊物上出现文章用「記事が載る」。",
+          "answers": [
+            "載る",
+            "のる"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "点く",
+      "reading": "つく",
+      "meaning": "亮起",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "人が近づくと自動で明かりが＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "亮起",
+          "answers": [
+            "点く",
+            "つく"
+          ],
+          "explanation": "「点く」表示亮起。人が近づくと自動で明かりが点く。"
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出与「点ける」对应的自动词原形。",
+          "text": "暗くなると街灯が＿＿。",
+          "explanation": "灯自行亮起时用「点く」。",
+          "answers": [
+            "点く",
+            "つく"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "お願いします",
+      "reading": "おねがいします",
+      "meaning": "拜托了",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "「コピーを二部、＿＿。」",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "拜托了",
+          "answers": [
+            "お願いします",
+            "おねがいします"
+          ],
+          "explanation": "「お願いします」表示拜托了。「コピーを二部、お願いします。」"
+        },
+        {
+          "type": "nuance",
+          "prompt": "对前台人员礼貌地提出请求。",
+          "text": "予約の変更を＿＿。",
+          "explanation": "用「お願いします」礼貌地请求办理。",
+          "answer": "お願いします",
+          "choices": [
+            "お願いします",
+            "お願いしろ",
+            "お願いした"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "御免",
+      "reading": "ごめん",
+      "meaning": "对不起",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "「＿＿、待たせちゃったね。」",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "对不起",
+          "answers": [
+            "御免",
+            "ごめん"
+          ],
+          "explanation": "「御免」表示对不起。「御免、待たせちゃったね。」"
+        }
+      ]
+    },
+    {
+      "word": "放れる",
+      "reading": "はなれる",
+      "meaning": "脱离",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "杭からロープが＿＿と、船が流されてしまう。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "脱离",
+          "answers": [
+            "放れる",
+            "はなれる"
+          ],
+          "explanation": "「放れる」表示脱离。杭からロープが放れると、船が流されてしまう。"
+        }
+      ]
+    },
+    {
+      "word": "係わる",
+      "reading": "かかわる",
+      "meaning": "关系到",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "命に＿＿問題だから、慎重に扱う。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "关系到",
+          "answers": [
+            "係わる",
+            "かかわる"
+          ],
+          "explanation": "「係わる」表示关系到。命に係わる問題だから、慎重に扱う。"
+        }
+      ]
+    },
+    {
+      "word": "治す",
+      "reading": "なおす",
+      "meaning": "治好",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "風邪を早く＿＿には休養が大切だ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "治好",
+          "answers": [
+            "治す",
+            "なおす"
+          ],
+          "explanation": "「治す」表示治好。風邪を早く治すには休養が大切だ。"
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出与「治る」对应的他动词原形。",
+          "text": "医師が病気を＿＿。",
+          "explanation": "「病気が治る」表示病好了，「病気を治す」表示治好疾病。",
+          "answers": [
+            "治す",
+            "なおす"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "止まる",
+      "reading": "とどまる",
+      "meaning": "限于",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "被害は一部の地域に【止まる】見込みだ。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "とまる",
+            "やまる",
+            "とどまる"
+          ],
+          "answer": "とどまる",
+          "explanation": "这里的「止まる」读作「とどまる」，表示限于。"
+        }
+      ]
+    },
+    {
+      "word": "ほどく",
+      "reading": "ほどく",
+      "meaning": "解开",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "玄関で靴のひもを＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "解开",
+          "answers": [
+            "ほどく"
+          ],
+          "explanation": "「ほどく」表示解开。玄関で靴のひもをほどく。"
+        }
+      ]
+    },
+    {
+      "word": "騙す",
+      "reading": "だます",
+      "meaning": "欺骗",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "人を＿＿ような広告は許されない。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "欺骗",
+          "answers": [
+            "騙す",
+            "だます"
+          ],
+          "explanation": "「騙す」表示欺骗。人を騙すような広告は許されない。"
+        }
+      ]
+    },
+    {
+      "word": "為す",
+      "reading": "なす",
+      "meaning": "构成",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "三つの島が一つの町を【為す】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ためす",
+            "さす",
+            "なす"
+          ],
+          "answer": "なす",
+          "explanation": "这里的「為す」读作「なす」，表示构成。"
+        }
+      ]
+    },
+    {
+      "word": "少なくとも",
+      "reading": "すくなくとも",
+      "meaning": "至少",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "駅まで歩いて＿＿二十分はかかる。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "至少",
+          "answers": [
+            "少なくとも",
+            "すくなくとも"
+          ],
+          "explanation": "「少なくとも」表示至少。駅まで歩いて少なくとも二十分はかかる。"
+        },
+        {
+          "type": "relation",
+          "prompt": "写出与「多くとも」相对、表示下限的副词。",
+          "text": "＿＿三人は必要だ。",
+          "explanation": "「少なくとも」给出最低数量。",
+          "answers": [
+            "少なくとも",
+            "すくなくとも"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "掻く",
+      "reading": "かく",
+      "meaning": "抓痒",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "かゆくても肌を＿＿のはよくない。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "抓痒",
+          "answers": [
+            "掻く",
+            "かく"
+          ],
+          "explanation": "「掻く」表示抓痒。かゆくても肌を掻くのはよくない。"
+        }
+      ]
+    },
+    {
+      "word": "渇く",
+      "reading": "かわく",
+      "meaning": "口渴",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "辛い物を食べると喉が＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "口渴",
+          "answers": [
+            "渇く",
+            "かわく"
+          ],
+          "explanation": "「渇く」表示口渴。辛い物を食べると喉が渇く。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "请选择表示口渴的写法。",
+          "text": "長く話すと喉が＿＿。",
+          "explanation": "喉咙渴用「渇く」，衣物变干用「乾く」。",
+          "answer": "渇く",
+          "choices": [
+            "掻く",
+            "渇く",
+            "乾く"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "からかう",
+      "reading": "からかう",
+      "meaning": "捉弄",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "人の失敗を＿＿のはやめよう。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "捉弄",
+          "answers": [
+            "からかう"
+          ],
+          "explanation": "「からかう」表示捉弄。人の失敗をからかうのはやめよう。"
+        }
+      ]
+    },
+    {
+      "word": "注す",
+      "reading": "さす",
+      "meaning": "添入液体",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "スープが煮詰まったら水を【注す】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "さす",
+            "ちゅうす",
+            "そそす"
+          ],
+          "answer": "さす",
+          "explanation": "这里的「注す」读作「さす」，表示添入液体。"
+        }
+      ]
+    },
+    {
+      "word": "挿す",
+      "reading": "さす",
+      "meaning": "插入",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "一輪の花を花瓶に＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "插入",
+          "answers": [
+            "挿す",
+            "さす"
+          ],
+          "explanation": "「挿す」表示插入。一輪の花を花瓶に挿す。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "选择表示把花插进容器的同音词。",
+          "text": "花瓶にバラを一本＿＿。",
+          "explanation": "「挿す」表示插入。",
+          "answer": "挿す",
+          "choices": [
+            "指す",
+            "挿す",
+            "注す"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "通ずる",
+      "reading": "つうずる",
+      "meaning": "通往（书面语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "これは港に＿＿道だ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "通往（书面语）",
+          "answers": [
+            "通ずる",
+            "つうずる"
+          ],
+          "explanation": "「通ずる」表示通往（书面语）。これは港に通ずる道だ。"
+        }
+      ]
+    },
+    {
+      "word": "従姉妹",
+      "reading": "いとこ",
+      "meaning": "表姐妹",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "母の姉の娘は私の【従姉妹】だ。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "いとこ",
+            "おい",
+            "めい"
+          ],
+          "answer": "いとこ",
+          "explanation": "这里的「従姉妹」读作「いとこ」，表示表姐妹。"
+        }
+      ]
+    },
+    {
+      "word": "あてはまる",
+      "reading": "あてはまる",
+      "meaning": "符合",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "この条件に＿＿人を探しています。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "符合",
+          "answers": [
+            "あてはまる"
+          ],
+          "explanation": "「あてはまる」表示符合。この条件にあてはまる人を探しています。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择标记适用范围的助词。",
+          "text": "この規則は全員＿＿あてはまる。",
+          "explanation": "「～にあてはまる」表示符合、适用于。",
+          "answer": "に",
+          "choices": [
+            "で",
+            "に",
+            "を"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "溜める",
+      "reading": "ためる",
+      "meaning": "积攒",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "庭のタンクに雨水を＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "积攒",
+          "answers": [
+            "溜める",
+            "ためる"
+          ],
+          "explanation": "「溜める」表示积攒。庭のタンクに雨水を溜める。"
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出与「溜まる」对应的他动词原形。",
+          "text": "浴槽にお湯を＿＿。",
+          "explanation": "主动蓄水用「お湯を溜める」。",
+          "answers": [
+            "溜める",
+            "ためる"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "あちらこちら",
+      "reading": "あちらこちら",
+      "meaning": "到处",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "町の＿＿に花が飾ってある。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "到处",
+          "answers": [
+            "あちらこちら"
+          ],
+          "explanation": "「あちらこちら」表示到处。町のあちらこちらに花が飾ってある。"
+        }
+      ]
+    },
+    {
+      "word": "アイデア",
+      "reading": "アイデア",
+      "meaning": "点子",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "いい＿＿が浮かんだ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "点子",
+          "answers": [
+            "アイデア"
+          ],
+          "explanation": "「アイデア」表示点子。いいアイデアが浮かんだ。"
+        }
+      ]
+    },
+    {
+      "word": "めでたい",
+      "reading": "めでたい",
+      "meaning": "可喜可贺的",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "今日は二人の結婚式だ。本当に＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "可喜可贺的",
+          "answers": [
+            "めでたい"
+          ],
+          "explanation": "「めでたい」表示可喜可贺的。今日は二人の結婚式だ。本当にめでたい。"
+        }
+      ]
+    },
+    {
+      "word": "くるむ",
+      "reading": "くるむ",
+      "meaning": "包裹",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "赤ちゃんを柔らかい毛布で＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "包裹",
+          "answers": [
+            "くるむ"
+          ],
+          "explanation": "「くるむ」表示包裹。赤ちゃんを柔らかい毛布でくるむ。"
+        }
+      ]
+    },
+    {
+      "word": "さようなら",
+      "reading": "さようなら",
+      "meaning": "再见",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "先生に「＿＿」と言って教室を出た。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "再见",
+          "answers": [
+            "さようなら"
+          ],
+          "explanation": "「さようなら」表示再见。先生に「さようなら」と言って教室を出た。"
+        }
+      ]
+    },
+    {
+      "word": "存ずる",
+      "reading": "ぞんずる",
+      "meaning": "认为（自谦语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "それが最善の方法かと＿＿次第です。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "认为（自谦语）",
+          "answers": [
+            "存ずる",
+            "ぞんずる"
+          ],
+          "explanation": "「存ずる」表示认为（自谦语）。それが最善の方法かと存ずる次第です。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "社员在致客户的正式信函中用自谦语表达自己的看法。",
+          "text": "皆様のお役に立てるかと＿＿次第です。",
+          "explanation": "「存ずる」是「思う」的自谦表达。",
+          "answer": "存ずる",
+          "choices": [
+            "存ずる",
+            "おっしゃる",
+            "ご覧になる"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "生ずる",
+      "reading": "しょうずる",
+      "meaning": "产生（书面语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "手続きに遅れが＿＿場合があります。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "产生（书面语）",
+          "answers": [
+            "生ずる",
+            "しょうずる"
+          ],
+          "explanation": "「生ずる」表示产生（书面语）。手続きに遅れが生ずる場合があります。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "为正式公告选择表示发生的书面表达。",
+          "text": "システムに不具合が＿＿可能性があります。",
+          "explanation": "「生ずる」表示产生、发生。",
+          "answer": "生ずる",
+          "choices": [
+            "作る",
+            "達する",
+            "生ずる"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "追い掛ける",
+      "reading": "おいかける",
+      "meaning": "追赶",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "逃げた犬を走って＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "追赶",
+          "answers": [
+            "追い掛ける",
+            "おいかける"
+          ],
+          "explanation": "「追い掛ける」表示追赶。逃げた犬を走って追い掛ける。"
+        }
+      ]
+    },
+    {
+      "word": "ランチ",
+      "reading": "ランチ",
+      "meaning": "午餐",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "お昼は駅前で＿＿を食べよう。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "午餐",
+          "answers": [
+            "ランチ"
+          ],
+          "explanation": "「ランチ」表示午餐。お昼は駅前でランチを食べよう。"
+        }
+      ]
+    },
+    {
+      "word": "シーツ",
+      "reading": "シーツ",
+      "meaning": "床单",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "ベッドに新しい＿＿を敷いた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "床单",
+          "answers": [
+            "シーツ"
+          ],
+          "explanation": "「シーツ」表示床单。ベッドに新しいシーツを敷いた。"
+        }
+      ]
+    },
+    {
+      "word": "こぼす",
+      "reading": "こぼす",
+      "meaning": "洒出",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "コーヒーを＿＿と染みになる。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "洒出",
+          "answers": [
+            "こぼす"
+          ],
+          "explanation": "「こぼす」表示洒出。コーヒーをこぼすと染みになる。"
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出与「こぼれる」对应的他动词原形。",
+          "text": "子供が牛乳を＿＿。",
+          "explanation": "液体洒出来是「こぼれる」，人把液体洒出来是「こぼす」。",
+          "answers": [
+            "こぼす"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "流行る",
+      "reading": "はやる",
+      "meaning": "流行",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "冬はインフルエンザが【流行る】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "りゅうこうる",
+            "はやる",
+            "ながれる"
+          ],
+          "answer": "はやる",
+          "explanation": "这里的「流行る」读作「はやる」，表示流行。"
+        }
+      ]
+    },
+    {
+      "word": "漸く",
+      "reading": "ようやく",
+      "meaning": "终于",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "三時間待って【漸く】順番が来た。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ようやく",
+            "しばらく",
+            "まもなく"
+          ],
+          "answer": "ようやく",
+          "explanation": "这里的「漸く」读作「ようやく」，表示终于。"
+        },
+        {
+          "type": "relation",
+          "prompt": "写出与「やっと」近义、读作ようやく的副词。",
+          "text": "長い冬が終わり、＿＿春が来た。",
+          "explanation": "「漸く」表示经过等待终于实现，常见于书面语。",
+          "answers": [
+            "漸く",
+            "ようやく"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "蝋燭",
+      "reading": "ろうそく",
+      "meaning": "蜡烛",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "停電したので【蝋燭】に火をつけた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ろうそん",
+            "ろうしき",
+            "ろうそく"
+          ],
+          "answer": "ろうそく",
+          "explanation": "这里的「蝋燭」读作「ろうそく」，表示蜡烛。"
+        }
+      ]
+    },
+    {
+      "word": "発つ",
+      "reading": "たつ",
+      "meaning": "启程",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "明朝、東京を【発つ】予定だ。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "まつ",
+            "たつ",
+            "はつ"
+          ],
+          "answer": "たつ",
+          "explanation": "这里的「発つ」读作「たつ」，表示启程。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择标记出发地的助词。",
+          "text": "明日、大阪＿＿発つ。",
+          "explanation": "离开某地用「場所を発つ」。",
+          "answer": "を",
+          "choices": [
+            "を",
+            "と",
+            "が"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "あふれる",
+      "reading": "あふれる",
+      "meaning": "溢出",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "大雨で川の水が＿＿恐れがある。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "溢出",
+          "answers": [
+            "あふれる"
+          ],
+          "explanation": "「あふれる」表示溢出。大雨で川の水があふれる恐れがある。"
+        }
+      ]
+    },
+    {
+      "word": "インキ",
+      "reading": "インキ",
+      "meaning": "墨水",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "万年筆に青い＿＿を入れた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "墨水",
+          "answers": [
+            "インキ"
+          ],
+          "explanation": "「インキ」表示墨水。万年筆に青いインキを入れた。"
+        }
+      ]
+    },
+    {
+      "word": "拭く",
+      "reading": "ふく",
+      "meaning": "擦拭",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "乾いた布で窓を【拭く】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "かく",
+            "ふく",
+            "ふせぐ"
+          ],
+          "answer": "ふく",
+          "explanation": "这里的「拭く」读作「ふく」，表示擦拭。"
+        }
+      ]
+    },
+    {
+      "word": "恵まれる",
+      "reading": "めぐまれる",
+      "meaning": "受到眷顾",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "良い仲間に＿＿ことは幸せだ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "受到眷顾",
+          "answers": [
+            "恵まれる",
+            "めぐまれる"
+          ],
+          "explanation": "「恵まれる」表示受到眷顾。良い仲間に恵まれることは幸せだ。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择恵まれる前的助词。",
+          "text": "旅の間は天気＿＿恵まれた。",
+          "explanation": "受到某种恩惠用「に恵まれる」。",
+          "answer": "に",
+          "choices": [
+            "を",
+            "が",
+            "に"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "蹴る",
+      "reading": "ける",
+      "meaning": "踢",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "ゴールに向かってボールを＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "踢",
+          "answers": [
+            "蹴る",
+            "ける"
+          ],
+          "explanation": "「蹴る」表示踢。ゴールに向かってボールを蹴る。"
+        }
+      ]
+    },
+    {
+      "word": "その上",
+      "reading": "そのうえ",
+      "meaning": "而且",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "この宿は安い。＿＿、駅にも近い。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "而且",
+          "answers": [
+            "その上",
+            "そのうえ"
+          ],
+          "explanation": "「その上」表示而且。この宿は安い。その上、駅にも近い。"
+        }
+      ]
+    },
+    {
+      "word": "タイヤ",
+      "reading": "タイヤ",
+      "meaning": "轮胎",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "自転車の＿＿に空気を入れる。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "轮胎",
+          "answers": [
+            "タイヤ"
+          ],
+          "explanation": "「タイヤ」表示轮胎。自転車のタイヤに空気を入れる。"
+        }
+      ]
+    },
+    {
+      "word": "羨ましい",
+      "reading": "うらやましい",
+      "meaning": "令人羡慕的",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "自由に旅行できる友人が【羨ましい】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "うらやしい",
+            "うやましい",
+            "うらやましい"
+          ],
+          "answer": "うらやましい",
+          "explanation": "这里的「羨ましい」读作「うらやましい」，表示令人羡慕的。"
+        }
+      ]
+    },
+    {
+      "word": "女の人",
+      "reading": "おんなのひと",
+      "meaning": "女性",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "赤い帽子をかぶった＿＿が道を教えてくれた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "女性",
+          "answers": [
+            "女の人",
+            "おんなのひと"
+          ],
+          "explanation": "「女の人」表示女性。赤い帽子をかぶった女の人が道を教えてくれた。"
+        }
+      ]
+    },
+    {
+      "word": "一旦",
+      "reading": "いったん",
+      "meaning": "暂且",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "作業を【一旦】中止して、安全を確認する。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "いったん",
+            "いちだん",
+            "いったい"
+          ],
+          "answer": "いったん",
+          "explanation": "这里的「一旦」读作「いったん」，表示暂且。"
+        }
+      ]
+    },
+    {
+      "word": "繋がる",
+      "reading": "つながる",
+      "meaning": "连通",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "この道は隣町に＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "连通",
+          "answers": [
+            "繋がる",
+            "つながる"
+          ],
+          "explanation": "「繋がる」表示连通。この道は隣町に繋がる。"
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出与「繋げる」对应的自动词原形。",
+          "text": "電話がやっと＿＿。",
+          "explanation": "连接成功用「電話が繋がる」。",
+          "answers": [
+            "繋がる",
+            "つながる"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "溜息",
+      "reading": "ためいき",
+      "meaning": "叹气",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "弟は深い【溜息】をついた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ためいけ",
+            "ためいき",
+            "たいそく"
+          ],
+          "answer": "ためいき",
+          "explanation": "这里的「溜息」读作「ためいき」，表示叹气。"
+        }
+      ]
+    },
+    {
+      "word": "こんばんは",
+      "reading": "こんばんは",
+      "meaning": "晚上好",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "夜、隣の人に「＿＿」とあいさつした。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "晚上好",
+          "answers": [
+            "こんばんは"
+          ],
+          "explanation": "「こんばんは」表示晚上好。夜、隣の人に「こんばんは」とあいさつした。"
+        }
+      ]
+    },
+    {
+      "word": "梯子",
+      "reading": "はしご",
+      "meaning": "梯子",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "屋根に上るために【梯子】をかけた。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "ていじ",
+            "かいだん",
+            "はしご"
+          ],
+          "answer": "はしご",
+          "explanation": "这里的「梯子」读作「はしご」，表示梯子。"
+        }
+      ]
+    },
+    {
+      "word": "おはよう",
+      "reading": "おはよう",
+      "meaning": "早上好",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "朝、弟に「＿＿」と声をかけた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "早上好",
+          "answers": [
+            "おはよう"
+          ],
+          "explanation": "「おはよう」表示早上好。朝、弟に「おはよう」と声をかけた。"
+        }
+      ]
+    },
+    {
+      "word": "マスク",
+      "reading": "マスク",
+      "meaning": "口罩",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "風邪をひいたので＿＿をつけた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "口罩",
+          "answers": [
+            "マスク"
+          ],
+          "explanation": "「マスク」表示口罩。風邪をひいたのでマスクをつけた。"
+        }
+      ]
+    },
+    {
+      "word": "モデル",
+      "reading": "モデル",
+      "meaning": "模特",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "姉は雑誌の＿＿をしている。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "模特",
+          "answers": [
+            "モデル"
+          ],
+          "explanation": "「モデル」表示模特。姉は雑誌のモデルをしている。"
+        }
+      ]
+    },
+    {
+      "word": "対策",
+      "reading": "たいさく",
+      "meaning": "应对措施",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "暑さへの＿＿を講じる。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "应对措施",
+          "answers": [
+            "対策",
+            "たいさく"
+          ],
+          "explanation": "「対策」表示应对措施。暑さへの対策を講じる。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择采取对策的正式搭配。",
+          "text": "早急に対策を＿＿必要がある。",
+          "explanation": "「対策を講じる」表示采取措施。",
+          "answer": "講じる",
+          "choices": [
+            "講じる",
+            "生じる",
+            "越える"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "段階",
+      "reading": "だんかい",
+      "meaning": "阶段",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "計画は最終＿＿に入った。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "阶段",
+          "answers": [
+            "段階",
+            "だんかい"
+          ],
+          "explanation": "「段階」表示阶段。計画は最終段階に入った。"
+        }
+      ]
+    },
+    {
+      "word": "方針",
+      "reading": "ほうしん",
+      "meaning": "方针",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "会社の経営＿＿が変わった。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "方针",
+          "answers": [
+            "方針",
+            "ほうしん"
+          ],
+          "explanation": "「方針」表示方针。会社の経営方針が変わった。"
+        }
+      ]
+    },
+    {
+      "word": "追加",
+      "reading": "ついか",
+      "meaning": "追加",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "注文の＿＿をお願いします。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "追加",
+          "answers": [
+            "追加",
+            "ついか"
+          ],
+          "explanation": "「追加」表示追加。注文の追加をお願いします。"
+        }
+      ]
+    },
+    {
+      "word": "迫る",
+      "reading": "せまる",
+      "meaning": "临近",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "応募の締め切りが刻々と＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "临近",
+          "answers": [
+            "迫る",
+            "せまる"
+          ],
+          "explanation": "「迫る」表示临近。応募の締め切りが刻々と迫る。"
+        }
+      ]
+    },
+    {
+      "word": "基準",
+      "reading": "きじゅん",
+      "meaning": "标准",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "採用の＿＿を明らかにした。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "标准",
+          "answers": [
+            "基準",
+            "きじゅん"
+          ],
+          "explanation": "「基準」表示标准。採用の基準を明らかにした。"
+        }
+      ]
+    },
+    {
+      "word": "構造",
+      "reading": "こうぞう",
+      "meaning": "结构",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "橋の＿＿を図で説明する。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "结构",
+          "answers": [
+            "構造",
+            "こうぞう"
+          ],
+          "explanation": "「構造」表示结构。橋の構造を図で説明する。"
+        }
+      ]
+    },
+    {
+      "word": "調整",
+      "reading": "ちょうせい",
+      "meaning": "调整",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "会議の日程を＿＿する。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "调整",
+          "answers": [
+            "調整",
+            "ちょうせい"
+          ],
+          "explanation": "「調整」表示调整。会議の日程を調整する。"
+        }
+      ]
+    },
+    {
+      "word": "押さえる",
+      "reading": "おさえる",
+      "meaning": "按住",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "紙が飛ばないように手で＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "按住",
+          "answers": [
+            "押さえる",
+            "おさえる"
+          ],
+          "explanation": "「押さえる」表示按住。紙が飛ばないように手で押さえる。"
+        }
+      ]
+    },
+    {
+      "word": "正面",
+      "reading": "しょうめん",
+      "meaning": "正面",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "駅の＿＿に大きな時計がある。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "正面",
+          "answers": [
+            "正面",
+            "しょうめん"
+          ],
+          "explanation": "「正面」表示正面。駅の正面に大きな時計がある。"
+        }
+      ]
+    },
+    {
+      "word": "資料",
+      "reading": "しりょう",
+      "meaning": "资料",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "会議の前に＿＿を配る。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "资料",
+          "answers": [
+            "資料",
+            "しりょう"
+          ],
+          "explanation": "「資料」表示资料。会議の前に資料を配る。"
+        }
+      ]
+    },
+    {
+      "word": "政党",
+      "reading": "せいとう",
+      "meaning": "政党",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "選挙を前に新しい＿＿ができた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "政党",
+          "answers": [
+            "政党",
+            "せいとう"
+          ],
+          "explanation": "「政党」表示政党。選挙を前に新しい政党ができた。"
+        }
+      ]
+    },
+    {
+      "word": "改正",
+      "reading": "かいせい",
+      "meaning": "修订",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "法律の＿＿を求める声が上がった。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "修订",
+          "answers": [
+            "改正",
+            "かいせい"
+          ],
+          "explanation": "「改正」表示修订。法律の改正を求める声が上がった。"
+        }
+      ]
+    },
+    {
+      "word": "吊る",
+      "reading": "つる",
+      "meaning": "吊挂",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "天井から照明器具を＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "吊挂",
+          "answers": [
+            "吊る",
+            "つる"
+          ],
+          "explanation": "「吊る」表示吊挂。天井から照明器具を吊る。"
+        }
+      ]
+    },
+    {
+      "word": "刷る",
+      "reading": "する",
+      "meaning": "印刷",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "招待状を百枚＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "印刷",
+          "answers": [
+            "刷る",
+            "する"
+          ],
+          "explanation": "「刷る」表示印刷。招待状を百枚刷る。"
+        }
+      ]
+    },
+    {
+      "word": "擦る",
+      "reading": "こする",
+      "meaning": "摩擦",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "眠くて目を【擦る】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "なぞる",
+            "こする",
+            "かする"
+          ],
+          "answer": "こする",
+          "explanation": "这里的「擦る」读作「こする」，表示摩擦。"
+        }
+      ]
+    },
+    {
+      "word": "生える",
+      "reading": "はえる",
+      "meaning": "长出",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "春になると庭に草が＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "长出",
+          "answers": [
+            "生える",
+            "はえる"
+          ],
+          "explanation": "「生える」表示长出。春になると庭に草が生える。"
+        }
+      ]
+    },
+    {
+      "word": "期限",
+      "reading": "きげん",
+      "meaning": "期限",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "申込＿＿は金曜日です。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "期限",
+          "answers": [
+            "期限",
+            "きげん"
+          ],
+          "explanation": "「期限」表示期限。申込期限は金曜日です。"
+        },
+        {
+          "type": "collocation",
+          "prompt": "选择表示遵守期限的动词。",
+          "text": "提出期限を必ず＿＿こと。",
+          "explanation": "「期限を守る」表示按时完成。",
+          "answer": "守る",
+          "choices": [
+            "通う",
+            "守る",
+            "達する"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "さっさと",
+      "reading": "さっさと",
+      "meaning": "赶快",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "予定があるので＿＿仕事を済ませた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "赶快",
+          "answers": [
+            "さっさと"
+          ],
+          "explanation": "「さっさと」表示赶快。予定があるのでさっさと仕事を済ませた。"
+        },
+        {
+          "type": "nuance",
+          "prompt": "同事催促你赶紧开工，选出比「早く」更不客气、带有不耐烦语气的副词。",
+          "text": "「＿＿仕事に取りかかれよ。」",
+          "explanation": "「さっさと」用于催促时语气生硬，「速やかに」多见于正式通知，「じっくり」表示慢慢来。",
+          "answer": "さっさと",
+          "choices": [
+            "さっさと",
+            "速やかに",
+            "じっくり"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "儲ける",
+      "reading": "もうける",
+      "meaning": "赚钱",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "商売でお金を【儲ける】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "もうける",
+            "つづける",
+            "もうしける"
+          ],
+          "answer": "もうける",
+          "explanation": "这里的「儲ける」读作「もうける」，表示赚钱。"
+        }
+      ]
+    },
+    {
+      "word": "ぶつかる",
+      "reading": "ぶつかる",
+      "meaning": "撞上",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "自転車が壁に＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "撞上",
+          "answers": [
+            "ぶつかる"
+          ],
+          "explanation": "「ぶつかる」表示撞上。自転車が壁にぶつかる。"
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出与「ぶつける」对应的自动词原形。",
+          "text": "車が塀に＿＿。",
+          "explanation": "物体发生碰撞用「ぶつかる」。",
+          "answers": [
+            "ぶつかる"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "よこす",
+      "reading": "よこす",
+      "meaning": "寄来",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "息子は月に一度、手紙を＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "寄来",
+          "answers": [
+            "よこす"
+          ],
+          "explanation": "「よこす」表示寄来。息子は月に一度、手紙をよこす。"
+        }
+      ]
+    },
+    {
+      "word": "飽くまで",
+      "reading": "あくまで",
+      "meaning": "终究、仅仅",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "これは＿＿個人の意見です。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "终究、仅仅",
+          "answers": [
+            "飽くまで",
+            "あくまで"
+          ],
+          "explanation": "「飽くまで」表示终究、仅仅。これは飽くまで個人の意見です。"
+        }
+      ]
+    },
+    {
+      "word": "纏める",
+      "reading": "まとめる",
+      "meaning": "汇总",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "調査結果を一枚の表に【纏める】。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "しめる",
+            "つとめる",
+            "まとめる"
+          ],
+          "answer": "まとめる",
+          "explanation": "这里的「纏める」读作「まとめる」，表示汇总。"
+        }
+      ]
+    },
+    {
+      "word": "交替",
+      "reading": "こうたい",
+      "meaning": "轮换",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "二人で＿＿しながら運転した。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "轮换",
+          "answers": [
+            "交替",
+            "こうたい"
+          ],
+          "explanation": "「交替」表示轮换。二人で交替しながら運転した。"
+        }
+      ]
+    },
+    {
+      "word": "溶ける",
+      "reading": "とける",
+      "meaning": "溶化",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "暖かい部屋では氷がすぐに＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "溶化",
+          "answers": [
+            "溶ける",
+            "とける"
+          ],
+          "explanation": "「溶ける」表示溶化。暖かい部屋では氷がすぐに溶ける。"
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出与「溶かす」对应的自动词原形。",
+          "text": "砂糖が水に＿＿。",
+          "explanation": "溶质自行溶解用「溶ける」。",
+          "answers": [
+            "溶ける",
+            "とける"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "潰す",
+      "reading": "つぶす",
+      "meaning": "打发时间",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "駅前の喫茶店で時間を＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "打发时间",
+          "answers": [
+            "潰す",
+            "つぶす"
+          ],
+          "explanation": "「潰す」表示打发时间。駅前の喫茶店で時間を潰す。"
+        }
+      ]
+    },
+    {
+      "word": "めちゃくちゃ",
+      "reading": "めちゃくちゃ",
+      "meaning": "乱七八糟的",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "引っ越しで部屋の中が＿＿だ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "乱七八糟的",
+          "answers": [
+            "めちゃくちゃ"
+          ],
+          "explanation": "「めちゃくちゃ」表示乱七八糟的。引っ越しで部屋の中がめちゃくちゃだ。"
+        }
+      ]
+    },
+    {
+      "word": "こないだ",
+      "reading": "こないだ",
+      "meaning": "前几天（口语）",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "＿＿貸した本、もう読んだ？",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "前几天（口语）",
+          "answers": [
+            "こないだ"
+          ],
+          "explanation": "「こないだ」表示前几天（口语）。こないだ貸した本、もう読んだ？"
+        },
+        {
+          "type": "nuance",
+          "prompt": "朋友闲聊，选出「この間」的口语缩略形式。",
+          "text": "「＿＿はありがとうね。」",
+          "explanation": "「こないだ」是「このあいだ」的口语形式。",
+          "answer": "こないだ",
+          "choices": [
+            "先般",
+            "昨年度",
+            "こないだ"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "バンド",
+      "reading": "バンド",
+      "meaning": "乐队",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "友達とロック＿＿を組んだ。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "乐队",
+          "answers": [
+            "バンド"
+          ],
+          "explanation": "「バンド」表示乐队。友達とロックバンドを組んだ。"
+        }
+      ]
+    },
+    {
+      "word": "うっかり",
+      "reading": "うっかり",
+      "meaning": "一不留神",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "＿＿財布を家に忘れた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "一不留神",
+          "answers": [
+            "うっかり"
+          ],
+          "explanation": "「うっかり」表示一不留神。うっかり財布を家に忘れた。"
+        }
+      ]
+    },
+    {
+      "word": "暖める",
+      "reading": "あたためる",
+      "meaning": "使室内变暖",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "ストーブで部屋を＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "使室内变暖",
+          "answers": [
+            "暖める",
+            "あたためる"
+          ],
+          "explanation": "「暖める」表示使室内变暖。ストーブで部屋を暖める。"
+        }
+      ]
+    },
+    {
+      "word": "売上",
+      "reading": "うりあげ",
+      "meaning": "销售额",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "今月の【売上】は先月の二倍だ。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "うりかみ",
+            "ばいじょう",
+            "うりあげ"
+          ],
+          "answer": "うりあげ",
+          "explanation": "这里的「売上」读作「うりあげ」，表示销售额。"
+        }
+      ]
+    },
+    {
+      "word": "おとなしい",
+      "reading": "おとなしい",
+      "meaning": "老实安静的",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "この犬はとても＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "老实安静的",
+          "answers": [
+            "おとなしい"
+          ],
+          "explanation": "「おとなしい」表示老实安静的。この犬はとてもおとなしい。"
+        }
+      ]
+    },
+    {
+      "word": "どきどき",
+      "reading": "どきどき",
+      "meaning": "心怦怦跳",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "発表の前は胸が＿＿する。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "心怦怦跳",
+          "answers": [
+            "どきどき"
+          ],
+          "explanation": "「どきどき」表示心怦怦跳。発表の前は胸がどきどきする。"
+        }
+      ]
+    },
+    {
+      "word": "メニュー",
+      "reading": "メニュー",
+      "meaning": "菜单",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "店員に＿＿を見せてもらった。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "菜单",
+          "answers": [
+            "メニュー"
+          ],
+          "explanation": "「メニュー」表示菜单。店員にメニューを見せてもらった。"
+        }
+      ]
+    },
+    {
+      "word": "ぶつける",
+      "reading": "ぶつける",
+      "meaning": "碰撞",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "低い天井に頭を＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "碰撞",
+          "answers": [
+            "ぶつける"
+          ],
+          "explanation": "「ぶつける」表示碰撞。低い天井に頭をぶつける。"
+        }
+      ]
+    },
+    {
+      "word": "ためらう",
+      "reading": "ためらう",
+      "meaning": "犹豫",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "値段を見て、買うのを＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "犹豫",
+          "answers": [
+            "ためらう"
+          ],
+          "explanation": "「ためらう」表示犹豫。値段を見て、買うのをためらう。"
+        }
+      ]
+    },
+    {
+      "word": "しょうがない",
+      "reading": "しょうがない",
+      "meaning": "没办法",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "雨で中止なら＿＿ね。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "没办法",
+          "answers": [
+            "しょうがない"
+          ],
+          "explanation": "「しょうがない」表示没办法。雨で中止ならしょうがないね。"
+        }
+      ]
+    },
+    {
+      "word": "尻尾",
+      "reading": "しっぽ",
+      "meaning": "尾巴",
+      "questions": [
+        {
+          "type": "reading",
+          "text": "犬が【尻尾】を振っている。",
+          "prompt": "选择括号中词语在句中的读音。",
+          "choices": [
+            "しっぽう",
+            "しっぽ",
+            "しりお"
+          ],
+          "answer": "しっぽ",
+          "explanation": "这里的「尻尾」读作「しっぽ」，表示尾巴。"
+        }
+      ]
+    },
+    {
+      "word": "そのため",
+      "reading": "そのため",
+      "meaning": "因此",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "大雪が降った。＿＿、列車が遅れた。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "因此",
+          "answers": [
+            "そのため"
+          ],
+          "explanation": "「そのため」表示因此。大雪が降った。そのため、列車が遅れた。"
+        }
+      ]
+    },
+    {
+      "word": "チップ",
+      "reading": "チップ",
+      "meaning": "小费",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "ホテルで係の人に＿＿を渡した。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "小费",
+          "answers": [
+            "チップ"
+          ],
+          "explanation": "「チップ」表示小费。ホテルで係の人にチップを渡した。"
+        }
+      ]
+    },
+    {
+      "word": "住まい",
+      "reading": "すまい",
+      "meaning": "住所",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "お＿＿はどちらですか。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "住所",
+          "answers": [
+            "住まい",
+            "すまい"
+          ],
+          "explanation": "「住まい」表示住所。お住まいはどちらですか。"
+        }
+      ]
+    },
+    {
+      "word": "バケツ",
+      "reading": "バケツ",
+      "meaning": "水桶",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "＿＿に水をいっぱい入れる。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "水桶",
+          "answers": [
+            "バケツ"
+          ],
+          "explanation": "「バケツ」表示水桶。バケツに水をいっぱい入れる。"
+        }
+      ]
+    },
+    {
+      "word": "溜まる",
+      "reading": "たまる",
+      "meaning": "积存",
+      "questions": [
+        {
+          "type": "gloss",
+          "text": "雨が降るとここに水が＿＿。",
+          "prompt": "根据提示和读音补全句子。",
+          "hint": "积存",
+          "answers": [
+            "溜まる",
+            "たまる"
+          ],
+          "explanation": "「溜まる」表示积存。雨が降るとここに水が溜まる。"
+        },
+        {
+          "type": "verb-pair",
+          "prompt": "写出与「溜める」对应的自动词原形。",
+          "text": "洗濯物が＿＿。",
+          "explanation": "东西积压起来用「溜まる」。",
+          "answers": [
+            "溜まる",
+            "たまる"
+          ]
+        }
+      ]
+    }
+  ]
+}

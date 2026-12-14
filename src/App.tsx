@@ -1,3 +1,4 @@
+import { usePersonalData, initialAppearance } from './core/personalData';
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -44,6 +45,7 @@ import {
   formatReferences,
   hiragana,
   kanjiOf,
+  matchingReadings,
   normalize,
   wordReferences,
   Vocabulary,
@@ -108,7 +110,9 @@ function About({ vocab, onClose }: { vocab: Vocabulary; onClose: () => void }) {
       </p>
       <p>
         <b>标日词库：</b>
-        收录《标准日本语》初、中级词汇。课次来自教材词表，词典释义不等于教材原文。
+        收录《标准日本语》初、中级
+        {vocab.data.textbookIndex?.some((source) => source.level === '高级') && '和高级'}
+        词汇。课次来自教材词表，词典释义不等于教材原文。
       </p>
       {vocab.data.metadata.tomoshiVersion && (
         <p>
@@ -183,6 +187,8 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
   }, [filter, timeline]);
   const network = timeline.present;
   const [query, setQuery] = useState('');
+  const [composing, setComposing] = useState(false);
+  const [suggestionLimit, setSuggestionLimit] = useState(8);
   const [focused, setFocused] = useState(false);
   const [suggestionIndex, setSuggestionIndex] = useState(-1);
   const [showPartOfSpeech, setShowPartOfSpeech] = useState(initialDisplay.showPartOfSpeech);
@@ -219,11 +225,42 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [textbookQuery, setTextbookQuery] = useState<{ wordId: string; text: string }>();
+  const [removedWord, setRemovedWord] = useState<string | null>(null);
+  const notify = useCallback((value: string) => {
+    setRemovedWord(null);
+    setMessage(value);
+  }, []);
+  const [history, writeHistory] = usePersonalData('history', [], notify);
+  const [appearance, writeAppearance] = usePersonalData('appearance', initialAppearance, notify);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.colorScheme = appearance.theme === 'system' ? 'light dark' : appearance.theme;
+    root.style.fontSize = appearance.size + '%';
+    root.style.setProperty('--text-scale', String(appearance.size / 100));
+  }, [appearance]);
+  const recent = !query.trim() && !composing;
   const input = useRef<HTMLInputElement>(null);
-  const suggestions = useMemo(
-    () => vocab.search(query, filter, undefined, activeOrder),
-    [vocab, query, filter, activeOrder],
-  );
+  const results = useMemo(() => {
+    if (composing) return [];
+    if (recent)
+      return history
+        .map((id) => vocab.get(id))
+        .filter((word) => filter.scope === 'all' || vocab.inScope(filter).includes(word));
+    return vocab.search(query, filter, suggestionLimit + 1, activeOrder);
+  }, [vocab, query, filter, activeOrder, suggestionLimit, composing, history, recent]);
+  const suggestions = results.slice(0, suggestionLimit);
+  const normalizedQuery = hiragana(query).toLowerCase();
+  function showMoreSuggestions() {
+    input.current?.focus();
+    setSuggestionIndex(suggestionLimit);
+    setSuggestionLimit((limit) => limit + 8);
+  }
+  useEffect(() => {
+    if (focused && suggestionIndex >= 0)
+      document
+        .getElementById(`suggestion-${suggestionIndex}`)
+        ?.scrollIntoView({ block: 'nearest' });
+  }, [suggestionIndex, focused]);
   const graph = graphOf(network, vocab);
   const visibleNetwork = useMemo(
     () => (autoCollapse ? collapsedNetwork(network, vocab, visibleKanjiCount) : network),
@@ -240,14 +277,10 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
             future: [],
           },
     );
-  const [removedWord, setRemovedWord] = useState<string | null>(null);
-  const notify = useCallback((value: string) => {
-    setRemovedWord(null);
-    setMessage(value);
-  }, []);
   const notebook = useNotebook(notify);
   const dictionaries = useDictionaries(notify);
   const [notebookOpen, setNotebookOpen] = useState(false);
+  const [lesson, setLesson] = useState<string>();
   const [libraryOpen, setLibraryOpen] = useState(false);
   const selectedWord = vocab.get(network.selected);
   const speech = usePronunciation(
@@ -309,13 +342,23 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
     }
     let id = chosenId ?? exactMatches[0]?.id ?? wordId(text);
     if (!vocab.words.has(id) && !kanjiOf(text).length) {
-      const matches = vocab.search(text, filter, undefined, activeOrder);
+      const matches =
+        text === normalize(query) && !composing
+          ? results
+          : vocab.search(text, filter, undefined, activeOrder);
       if (matches.length) id = matches[0].id;
       else {
         notify('这个输入没有可连接的汉字。请从搜索建议选择词汇，或输入含汉字的日语词。');
         return;
       }
     }
+    if (filter.lessons && !vocab.inScope(filter).some((word) => word.id === id)) {
+      notify('这个词不在所选课次中，请选择课内词汇或切换词库范围。');
+      return;
+    }
+    if (query.trim() || focused)
+      writeHistory((rows) => [id, ...rows.filter((key) => key !== id)].slice(0, 30));
+    setSuggestionLimit(8);
     commit(startNetwork(id));
     setTextbookQuery({ wordId: id, text: hiragana(matchedQuery).toLowerCase() });
     setSpeechRequest((n) => n + 1);
@@ -368,6 +411,8 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
   };
   const changeFilter = (next: Filter) => {
     setFilter(next);
+    setSuggestionIndex(-1);
+    setSuggestionLimit(8);
     setTimeline({ present: startNetwork(network.selected), past: [], future: [] });
   };
   return (
@@ -387,13 +432,31 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
         </a>
         <h1 className="header-tagline">词汇成岛，汉字相连。</h1>
         <div className="header-actions">
-          <button className="about-button" onClick={() => setLibraryOpen(true)}>
+          <button
+            className="about-button"
+            onClick={() => {
+              speech.stop();
+              setLibraryOpen(true);
+            }}
+          >
             词本练习
           </button>
-          <button className="about-button" onClick={() => setNotebookOpen(true)}>
+          <button
+            className="about-button"
+            onClick={() => {
+              speech.stop();
+              setNotebookOpen(true);
+            }}
+          >
             生词本 · {notebook.words.size}
           </button>
-          <button className="about-button" onClick={() => setSettingsOpen(true)}>
+          <button
+            className="about-button"
+            onClick={() => {
+              if (speech.drill) speech.stop();
+              setSettingsOpen(true);
+            }}
+          >
             <Settings2 size={16} />
             设置
           </button>
@@ -409,6 +472,7 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
             className="search-form"
             onSubmit={(e) => {
               e.preventDefault();
+              if (composing) return;
               const suggestion = focused ? suggestions[suggestionIndex] : undefined;
               start(suggestion?.text ?? query, suggestion?.id, query);
             }}
@@ -432,7 +496,10 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
               aria-activedescendant={
                 suggestionIndex >= 0 ? `suggestion-${suggestionIndex}` : undefined
               }
+              onCompositionStart={() => setComposing(true)}
+              onCompositionEnd={() => setComposing(false)}
               onChange={(e) => {
+                setSuggestionLimit(8);
                 setQuery(e.target.value);
                 setSuggestionIndex(-1);
                 setFocused(true);
@@ -444,6 +511,7 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
                 }, 150)
               }
               onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing || composing) return;
                 if (e.key === 'Escape') {
                   setFocused(false);
                   setSuggestionIndex(-1);
@@ -451,10 +519,19 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
                 if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && suggestions.length) {
                   e.preventDefault();
                   setFocused(true);
-                  setSuggestionIndex(
-                    (i) =>
-                      (i + (e.key === 'ArrowDown' ? 1 : -1) + suggestions.length) %
-                      suggestions.length,
+                  if (
+                    e.key === 'ArrowDown' &&
+                    suggestionIndex === suggestionLimit - 1 &&
+                    results.length > suggestionLimit
+                  ) {
+                    showMoreSuggestions();
+                    return;
+                  }
+                  setSuggestionIndex((i) =>
+                    i === -1 && e.key === 'ArrowUp'
+                      ? suggestions.length - 1
+                      : (i + (e.key === 'ArrowDown' ? 1 : -1) + suggestions.length) %
+                        suggestions.length,
                   );
                 }
               }}
@@ -464,47 +541,90 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
               开始探索 <ArrowRight size={16} />
             </button>
             {focused && suggestions.length > 0 && (
-              <div
-                className="search-suggestions"
-                id="search-suggestions"
-                role="listbox"
-                aria-label="词库搜索结果"
-              >
-                {suggestions.map((word, i) => {
-                  const normalized = hiragana(query).toLowerCase();
-                  const links = (word.textbookLinks ?? []).filter(
-                    (link) =>
-                      hiragana(link.word).toLowerCase() === normalized ||
-                      hiragana(link.reading).toLowerCase() === normalized,
-                  );
-                  const matchedText = [...new Set(links.map((link) => link.word))]
-                    .filter((form) => form !== word.text)
-                    .join('、');
-                  const lessons = formatReferences(
-                    links.flatMap((link) => link.sources),
-                    filter,
-                  );
-                  return (
+              <div className="search-suggestions" key={query}>
+                {recent && (
+                  <div className="recent-header">
+                    <strong>搜索历史</strong>
                     <button
                       type="button"
-                      key={word.id}
-                      id={`suggestion-${i}`}
-                      role="option"
-                      aria-selected={i === suggestionIndex}
-                      className={i === suggestionIndex ? 'active' : ''}
+                      className="text-button"
                       onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => start(word.text, word.id, query)}
+                      onClick={() => {
+                        writeHistory(() => []);
+                        setSuggestionIndex(-1);
+                      }}
                     >
-                      <span lang="ja">{word.text}</span>
-                      <small>
-                        {showReading && entriesFor(word, filter)[0]?.reading_hiragana}{' '}
-                        {matchedText && <span lang="ja">{matchedText}</span>}
-                        <span>{lessons || wordReferences(word, filter)}</span>
-                      </small>
-                      <ArrowRight size={15} />
+                      清空历史
                     </button>
-                  );
-                })}
+                  </div>
+                )}
+                <div id="search-suggestions" role="listbox" aria-label="词库搜索结果">
+                  {suggestions.map((word, i) => {
+                    const entries = entriesFor(word, filter);
+                    const matched = matchingReadings(entries, normalizedQuery);
+                    const entry = matched[0] ?? entries[0];
+                    const senses = matched.length ? matched : entries;
+                    const zh = builtinMeanings.zh ? senses.flatMap((e) => e.meanings_zh) : [];
+                    const gloss = [
+                      ...new Set(
+                        zh.length
+                          ? zh
+                          : builtinMeanings.en
+                            ? senses.flatMap((e) => e.meanings_en)
+                            : [],
+                      ),
+                    ]
+                      .slice(0, 3)
+                      .join('；');
+                    const links = (word.textbookLinks ?? []).filter(
+                      (link) =>
+                        hiragana(link.word).toLowerCase() === normalizedQuery ||
+                        hiragana(link.reading).toLowerCase() === normalizedQuery,
+                    );
+                    const matchedText = [...new Set(links.map((link) => link.word))]
+                      .filter((form) => form !== word.text)
+                      .join('、');
+                    const lessons = formatReferences(
+                      links.flatMap((link) => link.sources),
+                      filter,
+                    );
+                    return (
+                      <button
+                        type="button"
+                        key={word.id}
+                        id={`suggestion-${i}`}
+                        role="option"
+                        aria-selected={i === suggestionIndex}
+                        className={i === suggestionIndex ? 'active' : ''}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => start(word.text, word.id, query)}
+                      >
+                        <span lang="ja">{word.text}</span>
+                        <small>
+                          {showReading && entry?.reading_hiragana}
+                          {gloss && (
+                            <span className="suggestion-meaning" title={gloss}>
+                              {gloss}
+                            </span>
+                          )}{' '}
+                          {matchedText && <span lang="ja">{matchedText}</span>}
+                          <span>{lessons || wordReferences(word, filter)}</span>
+                        </small>
+                        <ArrowRight size={15} />
+                      </button>
+                    );
+                  })}
+                </div>
+                {results.length > suggestionLimit && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={showMoreSuggestions}
+                  >
+                    查看更多结果
+                  </button>
+                )}
               </div>
             )}
           </form>
@@ -527,7 +647,9 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
                 className={filter.scope === scope ? 'active' : ''}
                 onClick={() => changeFilter({ scope })}
               >
-                {scopeNames[scope]}
+                {scope === 'textbook' && filter.lessons
+                  ? `标日 · ${filter.lessons.length}课 ×`
+                  : scopeNames[scope]}
               </button>
             ))}
           </div>
@@ -622,6 +744,17 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
             <NetworkCanvas
               vocab={vocab}
               network={visibleNetwork}
+              fullNetwork={network}
+              onPins={(pins) => commit({ ...network, pins })}
+              onOpen={(map) => {
+                speech.stop();
+                setFilter(map.filter);
+                setTimeline({ present: map.network, past: [], future: [] });
+                setTextbookQuery(undefined);
+                setQuery('');
+                setSuggestionIndex(-1);
+                setFocused(false);
+              }}
               notebookWords={notebook.words}
               onRemoveSaved={async (id) => {
                 if (await notebook.setSaved(id, false)) {
@@ -645,6 +778,11 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
             />
           </section>
           <WordDetails
+            onLesson={(id) => {
+              speech.stop();
+              setLesson(id);
+              setLibraryOpen(true);
+            }}
             dictionaries={dictionaries.dictionaries}
             builtinMeanings={builtinMeanings}
             vocab={vocab}
@@ -670,7 +808,12 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
           <div>
             <span className="live-dot" />
             <span>
-              {scopeNames[filter.scope]} · {scopeWords.toLocaleString()} 个词形
+              {filter.lessons?.length
+                ? filter.lessons.length === 1
+                  ? filter.lessons[0]
+                  : `标日选课 · ${filter.lessons.length} 课`
+                : scopeNames[filter.scope]}{' '}
+              · {scopeWords.toLocaleString()} 个词形
             </span>
           </div>
         </footer>
@@ -696,13 +839,26 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
       {libraryOpen && (
         <Suspense fallback={null}>
           <PracticeLibrary
+            initialLessons={lesson ? [lesson] : filter.lessons}
+            onExplore={(ids, word) => {
+              setLibraryOpen(false);
+              setLesson(undefined);
+              setFilter({ scope: 'textbook', lessons: ids });
+              setTimeline({ present: startNetwork(wordId(word)), past: [], future: [] });
+              setQuery('');
+              setTextbookQuery(undefined);
+              setSuggestionIndex(-1);
+            }}
             words={notebook.words}
             setSaved={notebook.setSaved}
             vocab={vocab}
             speech={speech}
             message={message}
             onNotify={notify}
-            onClose={() => setLibraryOpen(false)}
+            onClose={() => {
+              setLibraryOpen(false);
+              setLesson(undefined);
+            }}
           />
         </Suspense>
       )}
@@ -715,17 +871,24 @@ function Explorer({ vocab, recordings }: { vocab: Vocabulary; recordings: WordRe
           message={message}
           onNotify={notify}
           onImport={notebook.merge}
+          onRemoveMany={notebook.removeMany}
           onSelect={(id) => {
+            speech.stop();
             start(vocab.get(id).text, id);
             setNotebookOpen(false);
             setDetailsCollapsed(false);
           }}
-          onClose={() => setNotebookOpen(false)}
+          onClose={() => {
+            speech.stop();
+            setNotebookOpen(false);
+          }}
         />
       )}
       {about && <About vocab={vocab} onClose={() => setAbout(false)} />}
       {settingsOpen && (
         <Settings
+          appearance={appearance}
+          onAppearance={(value) => writeAppearance(() => value)}
           dictionaries={dictionaries}
           builtinMeanings={builtinMeanings}
           onBuiltinMeaningsChange={setBuiltinMeanings}

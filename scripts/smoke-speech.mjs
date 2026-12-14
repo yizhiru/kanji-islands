@@ -81,6 +81,7 @@ try {
   for (const engine of engines) {
     await choice.selectOption(engine);
     // Selection alone never starts the download.
+    await page.evaluate((name) => window.islands.warmLocalSpeech(name), engine);
     await page.getByRole('button', { name: '下载并试听' }).waitFor();
     assert.equal((await states())[engine].state, 'missing');
     await page.evaluate(() => delete document.documentElement.dataset.previewPlayed);
@@ -121,6 +122,7 @@ try {
   assert.equal(await page.getByRole('combobox', { name: '朗读引擎' }).inputValue(), engines.at(-1));
   for (const engine of engines) {
     assert.equal((await states())[engine].state, 'ready');
+    await page.evaluate((name) => window.islands.warmLocalSpeech(name), engine);
     await verifyAudio(page, engine);
   }
   if (engines.includes('voicevox')) {

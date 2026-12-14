@@ -5,6 +5,7 @@ import type { Entry } from './types';
 import type { Vocabulary } from './vocabulary';
 
 export interface PracticeCard {
+  lesson?: string;
   word: string;
   reading?: string;
   meaning?: string;
@@ -164,10 +165,13 @@ export async function setCardRemoved(bookId: string, key: string, removed: boole
 
 // Array keys sort after strings, so this range covers exactly this book's card keys.
 const removedRange = (bookId: string) => IDBKeyRange.bound([bookId], [bookId, []]);
-export const restorePracticeCards = (bookId: string) =>
-  withPracticeStore('removedCards', 'readwrite', (tx) =>
-    tx.objectStore('removedCards').delete(removedRange(bookId)),
-  );
+export const restorePracticeCards = (bookId: string, keys?: string[]) =>
+  practiceTransaction('removedCards', 'readwrite', async (tx) => {
+    const store = tx.objectStore('removedCards');
+    if (keys) {
+      for (const key of keys) store.delete([bookId, key]);
+    } else store.delete(removedRange(bookId));
+  });
 
 export const deletePracticeBook = (id: string) =>
   withPracticeStore(['books', 'removedCards', 'studyProgress'], 'readwrite', (tx) => {

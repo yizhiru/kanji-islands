@@ -1,4 +1,4 @@
-export type Level = '初级' | '中级';
+export type Level = '初级' | '中级' | '高级';
 export type Scope = 'all' | 'textbook' | 'beginner' | 'intermediate';
 export interface Lesson {
   lesson: number;
@@ -62,6 +62,7 @@ export interface Dataset {
     textbookEntries?: number;
     textbookWords?: number;
     textbookIndexRows?: number;
+    advancedTextbookWords?: number;
     englishOnlyEntries?: number;
     tomoshiVersion?: string;
     tomoshiChineseSenses?: number;
@@ -90,6 +91,7 @@ export interface Word {
   entries: Entry[];
 }
 export interface Filter {
+  lessons?: string[];
   scope: Scope;
 }
 export interface Expansion {
@@ -98,6 +100,7 @@ export interface Expansion {
   limit: number;
 }
 export interface Network {
+  pins?: Record<string, { x: number; y: number }>;
   root: string;
   selected: string;
   words: string[];
@@ -111,6 +114,9 @@ export type LocalSpeechStatus =
   | { state: 'error'; message: string };
 export interface AppBridge {
   localSpeechStatus: () => Promise<Record<LocalSpeechEngine, LocalSpeechStatus>>;
+  localSpeechSizes?: () => Promise<Record<LocalSpeechEngine, number | null>>;
+  removeLocalSpeech?: (engine: LocalSpeechEngine) => Promise<void>;
+  warmLocalSpeech?: (engine: LocalSpeechEngine) => Promise<void>;
   synthesizeLocal: (
     engine: LocalSpeechEngine,
     text: string,
@@ -119,7 +125,7 @@ export interface AppBridge {
   onLocalSpeechStatus: (
     listener: (engine: LocalSpeechEngine, status: LocalSpeechStatus) => void,
   ) => () => void;
-  openSource: (level: Level, page: number) => Promise<void>;
+  openSource: (level: Exclude<Level, '高级'>, page: number) => Promise<void>;
   copyText: (text: string) => Promise<void>;
 }
 declare global {

@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
@@ -178,7 +178,7 @@ try {
   await page.getByRole('button', { name: '开始练习', exact: true }).click();
   await page.getByRole('dialog', { name: 'practice-example' }).getByText('1 / 2').waitFor();
   await page.getByRole('button', { name: '退出练习' }).click();
-  for (const level of ['N5', 'N4']) {
+  for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
     await page.getByLabel('选择词本').selectOption(`shikken-${level.toLowerCase()}`);
     await page.getByRole('button', { name: '开始练习', exact: true }).click();
     const quiz = page.getByRole('dialog', { name: `${level} 核心词汇`, exact: true });
@@ -187,6 +187,29 @@ try {
     await types.locator('option[value="fill"]').waitFor({ state: 'attached' });
     await types.selectOption('fill');
     await quiz.getByLabel('答案', { exact: true }).waitFor();
+    if (level === 'N5') {
+      await types.selectOption('matching');
+      const words = quiz.getByRole('group', { name: '日语单词', exact: true });
+      await words.waitFor();
+      const word = words.getByRole('button', { name: '此の', exact: true });
+      const count = Number(
+        await quiz.getByRole('progressbar', { name: '练习进度' }).getAttribute('max'),
+      );
+      for (let skipped = 0; skipped < count - 1 && !(await word.count()); skipped++) {
+        await quiz.getByRole('button', { name: '跳过此题' }).click();
+        await quiz.getByRole('button', { name: '下一题' }).click();
+      }
+      const reading = word.locator('rt');
+      const ruby = quiz.getByRole('switch', { name: '假名注音' });
+      await expect(reading).toHaveText('こ');
+      await expect(words.getByRole('button', { name: '家', exact: true }).locator('rt')).toHaveText(
+        'いえ',
+      );
+      await ruby.uncheck();
+      await expect(words.locator('rt')).toHaveCount(0);
+      await ruby.check();
+      await expect(reading).toBeVisible();
+    }
     await quiz.getByRole('button', { name: '退出练习' }).click();
     assert.ok(
       requests.some((url) => url === `islands://app/shikken-${level.toLowerCase()}-quiz.json`),
@@ -264,12 +287,33 @@ try {
   );
   assert.deepEqual(await page.evaluate(() => Object.keys(window.islands)), [
     'localSpeechStatus',
+    'localSpeechSizes',
+    'removeLocalSpeech',
+    'warmLocalSpeech',
     'synthesizeLocal',
     'onLocalSpeechStatus',
     'openSource',
     'copyText',
   ]);
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
+  // Exercise deletion only against a disposable model inside this launch's isolated profile.
+  assert.equal(
+    await realpath(await desktop.evaluate(({ app }) => app.getPath('userData'))),
+    await realpath(profile),
+  );
+  const testModel = path.join(profile, 'speech', 'v1', 'kokoro');
+  await mkdir(testModel, { recursive: true });
+  await writeFile(path.join(testModel, 'fixture.bin'), Buffer.alloc(12000));
+  assert.equal((await page.evaluate(() => window.islands.localSpeechSizes())).kokoro, 12000);
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await page.getByText('管理离线语音 · 12 KB').click();
+  await page.getByRole('button', { name: '删除 Kokoro 模型' }).click();
+  await page.getByRole('button', { name: '确认删除模型' }).click();
+  await expect(page.getByRole('button', { name: '删除 Kokoro 模型' })).toBeDisabled();
+  await expect
+    .poll(() => page.evaluate(async () => (await window.islands.localSpeechSizes()).kokoro))
+    .toBe(0);
+  await page.getByRole('button', { name: '关闭设置' }).click();
   await page.getByRole('button', { name: '复制单词', exact: true }).click();
   assert.equal(await desktop.evaluate(({ clipboard }) => clipboard.readText()), '発表');
   await desktop.evaluate(({ shell }) => {
@@ -502,6 +546,7 @@ try {
           'context isolation',
           'offline vocabulary',
           'offline Shikken practice and local CSV practice',
+          'kana annotations in the packaged N5 matching exercise',
           'legacy localStorage study progress migration and study resumption after restarting',
           'two-hop expansion',
           'reading and automatic speech are enabled by default in one toolbar group',

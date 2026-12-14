@@ -1,4 +1,7 @@
+import { SpeechResources } from './SpeechResources';
+import { type Appearance, speechRates } from '../core/personalData';
 import { useEffect, useId, useRef, useState } from 'react';
+import { LearningBackupSettings } from './LearningBackup';
 import { X } from 'lucide-react';
 import voicevoxVoices from '../../electron/voicevox-voices.json';
 import type { DictionaryController } from '../core/dictionaries/useDictionaries';
@@ -15,6 +18,8 @@ const speechDownload = {
 };
 
 interface Props {
+  appearance: Appearance;
+  onAppearance: (value: Appearance) => void;
   dictionaries: DictionaryController;
   builtinMeanings: BuiltinMeanings;
   onBuiltinMeaningsChange: (value: BuiltinMeanings) => void;
@@ -29,6 +34,8 @@ interface Props {
 }
 
 export function Settings({
+  appearance,
+  onAppearance,
   dictionaries,
   builtinMeanings,
   onBuiltinMeaningsChange,
@@ -46,6 +53,7 @@ export function Settings({
   const helpId = useId();
   const posHelpId = useId();
   const meaningsHelpId = useId();
+  const [restoring, setRestoring] = useState(false);
   const [countInput, setCountInput] = useState(String(visibleKanjiCount));
   useEffect(() => {
     dialog.current?.showModal();
@@ -57,9 +65,9 @@ export function Settings({
       ref={dialog}
       className="settings-dialog"
       aria-labelledby={titleId}
-      onCancel={onClose}
+      onCancel={(event) => (restoring ? event.preventDefault() : onClose())}
       onClick={(event) => {
-        if (event.target !== event.currentTarget) return;
+        if (restoring || event.target !== event.currentTarget) return;
         const rect = event.currentTarget.getBoundingClientRect();
         if (
           event.clientX < rect.left ||
@@ -72,11 +80,63 @@ export function Settings({
     >
       <div className="modal-heading">
         <h2 id={titleId}>设置</h2>
-        <button className="icon-button" aria-label="关闭设置" onClick={onClose}>
+        <button
+          className="icon-button"
+          aria-label="关闭设置"
+          disabled={restoring}
+          onClick={onClose}
+        >
           <X size={19} />
         </button>
       </div>
-      <section className="settings-section" aria-label="词网显示">
+      <section inert={restoring} className="settings-section" aria-label="外观与快捷键">
+        <h3>外观与快捷键</h3>
+        <label className="speech-engine-choice">
+          外观
+          <select
+            value={appearance.theme}
+            onChange={(event) =>
+              onAppearance({ ...appearance, theme: event.target.value as Appearance['theme'] })
+            }
+          >
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+            <option value="system">跟随系统</option>
+          </select>
+        </label>
+        <label className="speech-engine-choice">
+          界面字号
+          <select
+            value={appearance.size}
+            onChange={(event) => onAppearance({ ...appearance, size: Number(event.target.value) })}
+          >
+            {[90, 100, 110, 120].map((n) => (
+              <option key={n} value={n}>
+                {n}%{n === 100 ? ' · 标准' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <details className="shortcut-list">
+          <summary>快捷键说明</summary>
+          {[
+            [/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K', '聚焦搜索'],
+            ['↑ ↓ / Enter', '选择搜索结果 / 开始探索'],
+            ['Alt R', '显示或隐藏词卡读音'],
+            ['A / S / D', '卡片假名 / 释义 / 朗读'],
+            ['1 – 4', '忘记了 / 有点难 / 记得 / 很简单'],
+            ['← / → 或 F', '上一词 / 记得并继续'],
+            ['G', '卡片练习快捷键'],
+            ['Esc', '关闭当前面板'],
+          ].map(([key, label]) => (
+            <p key={key}>
+              <kbd>{key}</kbd>
+              {label}
+            </p>
+          ))}
+        </details>
+      </section>
+      <section inert={restoring} className="settings-section" aria-label="词网显示">
         <h3>词网显示</h3>
         <label className="settings-toggle">
           <span>显示词性角标</span>
@@ -126,7 +186,11 @@ export function Settings({
         </label>
         <p>默认保留 2 个。当前词、共用词和必要连接始终保留；关闭自动折叠可显示全部词网。</p>
       </section>
-      <section className="settings-section settings-meanings" aria-label="内置释义">
+      <section
+        inert={restoring}
+        className="settings-section settings-meanings"
+        aria-label="内置释义"
+      >
         <h3>内置释义</h3>
         {(
           [
@@ -149,9 +213,22 @@ export function Settings({
         ))}
         <p id={meaningsHelpId}>仅控制词汇详情的内置释义。导入词典的内容按词典启用状态显示。</p>
       </section>
-      <section className="settings-section" aria-label="日语朗读">
+      <section inert={restoring} className="settings-section" aria-label="日语朗读">
         <h3>日语朗读</h3>
         <p>单词优先播放本地真人录音。缺少录音的单词和例句使用合成语音。</p>
+        <label className="speech-engine-choice">
+          朗读语速
+          <select
+            value={speech.rate}
+            onChange={(e) => speech.setRate(Number(e.currentTarget.value))}
+          >
+            {speechRates.map((n) => (
+              <option key={n} value={n}>
+                {n} ×
+              </option>
+            ))}
+          </select>
+        </label>
         {!window.islands?.synthesizeLocal ? (
           <p>系统日语语音：{speech.systemVoiceName || '未检测到'}</p>
         ) : (
@@ -230,8 +307,9 @@ export function Settings({
             )}
           </>
         )}
+        {window.islands?.localSpeechSizes && <SpeechResources speech={speech} />}
       </section>
-      <section className="settings-section" aria-label="用户词典">
+      <section inert={restoring} className="settings-section" aria-label="用户词典">
         <h3>用户词典</h3>
         <p>
           选择本地 Yomitan v3 ZIP
@@ -335,7 +413,11 @@ export function Settings({
           </div>
         ))}
       </section>
-      <p className="settings-note">更改立即生效。</p>
+      <LearningBackupSettings
+        onRestoring={setRestoring}
+        disabled={!!dictionaries.progress || dictionaries.changing}
+      />
+      <p className="settings-note">设置更改立即生效。</p>
     </dialog>
   );
 }

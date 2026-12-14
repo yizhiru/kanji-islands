@@ -11,7 +11,7 @@ import {
   restoreResources,
 } from '../scripts/cloud-build-data.mjs';
 
-test('resources round-trip with Unicode paths and reject corruption before extraction', async () => {
+test('resources exclude local PDF files and reject corruption before extraction', async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), 'kanji-cloud-'));
   try {
     const source = path.join(temporary, 'source');
@@ -28,6 +28,9 @@ test('resources round-trip with Unicode paths and reject corruption before extra
           : Buffer.from(`教材与许可：${name}\0\u00ff`),
       );
     }
+    await mkdir(path.join(source, 'public/sources'));
+    await writeFile(path.join(source, 'public/sources/beginner.pdf'), '%PDF-test');
+    assert(!bundlePaths.some((name) => /\.pdf$/i.test(name)));
     const key = randomBytes(32).toString('base64');
     const bundle = await packResources(source, key);
     assert.equal(bundle.includes(Buffer.from('学校')), false);
@@ -40,10 +43,7 @@ test('resources round-trip with Unicode paths and reject corruption before extra
         await readFile(path.join(restored, name)),
         await readFile(path.join(source, name)),
       );
-    assert.deepEqual(
-      await readFile(path.join(restored, '初级词汇表_完整校对文字版.pdf')),
-      await readFile(path.join(source, 'public/sources/beginner.pdf')),
-    );
+    assert(!(await readdir(restored, { recursive: true })).some((name) => /\.pdf$/i.test(name)));
     await assert.rejects(restoreResources(bundle, key, '0'.repeat(64), rejected), /SHA-256/);
     await assert.rejects(
       restoreResources(bundle, randomBytes(32).toString('base64'), digest(bundle), rejected),

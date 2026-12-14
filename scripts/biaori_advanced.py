@@ -153,8 +153,7 @@ def build_advanced_index(path, entries, senses):
                     SPELLING_CORRECTIONS.get(word, word), reading
                 )
                 group = groups.setdefault(lemma, {"words": [lemma], "level": "高级",
-                                                  "lessons": {}, "occurrences": {}})
-                group["occurrences"][row["row"]] = row
+                                                  "lessons": {}})
                 source = {"level": "高级", "lessons": row["lessons"]}
                 for ref in row["lessons"]:
                     group["lessons"][ref["lesson"], ref["symbol"]] = ref
@@ -175,5 +174,4 @@ def build_advanced_index(path, entries, senses):
 
     for group in groups.values():
         group["lessons"] = [ref for _, ref in sorted(group["lessons"].items())]
-        group["occurrences"] = list(group["occurrences"].values())
     return list(groups.values()), list(links.values()), skipped

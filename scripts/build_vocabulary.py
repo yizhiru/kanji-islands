@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from check_zhwiktionary_coverage import (
-    ROOT, SOURCES, HAN_RE, KANA_RE, canonical_surface, extract_pdfs, hira, norm, sha256,
+    WORD_TABLE,
+    ROOT, HAN_RE, KANA_RE, canonical_surface, load_word_table, hira, norm, sha256,
 )
 from check_jitendex_coverage import data_kind, load_dictionary, match_rows, text, walk
 from vocabulary_curation import inflection_for
@@ -438,7 +439,7 @@ def resources():
         "url": "https://github.com/greyindex/jitendex-yomitan-zh/blob/main/reports/2026-09-27/uncertain.csv",
         "sha256": sha256(ZH_DIR / "upstream-uncertain.csv"),
     }
-    result["pdfs"] = [{"level": level, "filename": name, "sha256": sha256(ROOT / name)} for level, name in SOURCES]
+    result["word_table"] = {"filename": WORD_TABLE.name, "sha256": sha256(WORD_TABLE)}
     return result
 
 
@@ -532,7 +533,7 @@ def main():
     previous = json.loads(REVIEW.read_text()) if REVIEW.exists() else {}
     resolutions = previous.get("resolutions", {})
     normalizations = previous.get("translation_normalizations", {})
-    rows, audits = extract_pdfs()
+    rows, audits = load_word_table()
     for row in rows:
         row["review_id"] = stable_id("review-", norm(row["surface"]))
         resolution = resolutions.get(row["review_id"], {})

@@ -13,7 +13,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
-from check_zhwiktionary_coverage import norm, hira, ruby_reading, canonical_surface, sha256, extract_pdfs
+from check_zhwiktionary_coverage import WORD_TABLE, norm, hira, ruby_reading, canonical_surface, sha256, load_word_table
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = '--zh-processed' in sys.argv
@@ -225,7 +225,7 @@ def main():
             x['unknown_pos_candidate'] = any(records[i]['pos'] == 'unknown' for i in x.get('matching_ids', []))
             x['reading_matched_structure_warning'] = any(records[i]['structure_warning'] for i in x.get('matching_ids', []))
         rows.append(row)
-    summary = {'application_input_hashes': {str(p.relative_to(ROOT)): sha256(p) for p in [ROOT / 'data/vocabulary/vocabulary.json', ROOT / 'data/vocabulary/standard.json', ROOT / '初级词汇表_完整校对文字版.pdf', ROOT / '中级词汇表_完整校对文字版.pdf']}, 'methodology': {
+    summary = {'application_input_hashes': {str(p.relative_to(ROOT)): sha256(p) for p in [ROOT / 'data/vocabulary/vocabulary.json', ROOT / 'data/vocabulary/standard.json', WORD_TABLE]}, 'methodology': {
         'reading_reference': 'Resolved application JMdict reading; not independently verified textbook pronunciation.',
         'surface': 'NFKC and whitespace normalization; headword or canonical spelling; independent lexical gloss required.',
         'reading': 'Kana normalization only; explicit canonical ruby/transliteration or kana headword; no romanization guessing.',
@@ -254,7 +254,7 @@ def main():
             unique = {(r['word'], r['reading']): r for r in rows if level == '合并' or level in r['levels']}
             summary['textbook_unique_word_readings'][language][level] = summarize(list(unique.values()), language)
     # Include unresolved PDF vocabulary, rather than inflating coverage by using only resolved entries.
-    pdf_rows, page_audits = extract_pdfs()
+    pdf_rows, page_audits = load_word_table()
     summary['pdf_page_audits'] = page_audits
     by_pdf_id = defaultdict(list)
     for e in entries:

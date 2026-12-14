@@ -1,19 +1,14 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'output/cloud-build');
-const magic = Buffer.from('KANJI-BUILD-1\n');
-const originalResourcePaths = [
-  'public/vocabulary.json',
-  'public/dictionary-notices.txt',
-  'public/sources/beginner.pdf',
-  'public/sources/intermediate.pdf',
-];
+const magic = Buffer.from('KANJI-BUILD-2\n');
+const originalResourcePaths = ['public/vocabulary.json', 'public/dictionary-notices.txt'];
 const recordingSourcePaths = ['data/kanji-alive/ka_data.csv', 'data/kanji-alive/audio-opus.zip'];
 export const resourcePaths = [
   ...originalResourcePaths,
@@ -38,7 +33,7 @@ export async function packResources(directory, key) {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', decodeKey(key), iv);
   cipher.setAAD(magic);
-  const compressed = gzipSync(JSON.stringify({ version: 3, files }));
+  const compressed = gzipSync(JSON.stringify({ version: 4, files }));
   const encrypted = Buffer.concat([cipher.update(compressed), cipher.final()]);
   return Buffer.concat([magic, iv, cipher.getAuthTag(), encrypted]);
 }
@@ -60,14 +55,9 @@ export async function restoreResources(bytes, key, expectedHash, directory) {
     decipher.final(),
   ]);
   const bundle = JSON.parse(gunzipSync(compressed).toString('utf8'));
-  const pathsByVersion = {
-    1: originalResourcePaths,
-    2: [...originalResourcePaths, ...recordingSourcePaths],
-    3: bundlePaths,
-  };
-  const expectedPaths = pathsByVersion[bundle.version];
+  const expectedPaths = bundlePaths;
   if (
-    ![1, 2, 3].includes(bundle.version) ||
+    bundle.version !== 4 ||
     !Array.isArray(bundle.files) ||
     bundle.files.length !== expectedPaths.length ||
     new Set(bundle.files.map((f) => f.name)).size !== expectedPaths.length
@@ -93,15 +83,6 @@ export async function restoreResources(bytes, key, expectedHash, directory) {
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, file.content);
   }
-  // electron-builder extraResources expects the original PDF names at the root.
-  await copyFile(
-    path.join(directory, 'public/sources/beginner.pdf'),
-    path.join(directory, '初级词汇表_完整校对文字版.pdf'),
-  );
-  await copyFile(
-    path.join(directory, 'public/sources/intermediate.pdf'),
-    path.join(directory, '中级词汇表_完整校对文字版.pdf'),
-  );
   return { version: dataset.version, entries: dataset.entries.length };
 }
 
@@ -140,6 +121,8 @@ async function upload(repository) {
   const key = (await readFile(path.join(output, 'build-data.key'), 'utf8')).trim();
   const manifest = JSON.parse(await readFile(path.join(output, 'manifest.json'), 'utf8'));
   if (digest(bytes) !== manifest.sha256) throw new Error('资源包已变化，请重新 prepare。');
+  if (!bytes.subarray(0, magic.length).equals(magic))
+    throw new Error('拒绝上传旧版资源包，请重新 prepare。');
   decodeKey(key);
   // Use a draft release: neither the release nor its encrypted asset is published.
   // Resume after partial uploads without replacing assets from another snapshot.

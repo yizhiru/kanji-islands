@@ -12,7 +12,7 @@ import zipfile
 from biaori_lessons import CSV_PATH, load_lesson_index
 from biaori_advanced import ADVANCED_PATH, build_advanced_index
 from build_vocabulary import ROOT, raw_senses, applies
-from check_zhwiktionary_coverage import SOURCES, canonical_surface, hira, sha256
+from check_zhwiktionary_coverage import WORD_TABLE, canonical_surface, hira, sha256
 from tomoshi_textbook import DATABASE, DATABASE_SHA256, VERSION, build_tomoshi_textbook
 from tomoshi_vocabulary import JMDICT, enrich_vocabulary
 
@@ -30,7 +30,7 @@ def main():
         "scripts/build_vocabulary.py", "scripts/check_zhwiktionary_coverage.py",
         "scripts/check_jitendex_coverage.py",
     )]
-    inputs.extend([CSV_PATH, ROOT / "scripts/biaori_lessons.py", *(ROOT / f for _, f in SOURCES)])
+    inputs.extend([CSV_PATH, ROOT / "scripts/biaori_lessons.py", WORD_TABLE])
     inputs.extend([ROOT / "scripts/tomoshi_textbook.py", JMDICT])
     if ADVANCED_PATH.is_file():
         inputs.extend([ADVANCED_PATH, ROOT / "scripts/biaori_advanced.py",
@@ -57,7 +57,7 @@ def main():
         for source in entry["sources"]:
             row = lesson_index[source["row_id"]]
             if replacement := corrections.get(source["review_key"]):
-                # Preserve the raw evidence in sources, but index the corrected spelling.
+                # Keep the evidence in the local word table, but index the corrected spelling.
                 row["words"] = canonical_surface(replacement).split("/")
             if entry["word"] not in row["words"]:
                 row["words"].append(entry["word"])
@@ -74,9 +74,6 @@ def main():
     def add_curated(e, priority=0):
         sources = [{
             "level": s["level"], "lessons": lesson_index[s["row_id"]]["lessons"],
-            "original_lessons": s["lessons"], "original_word": s["original_word"],
-            "raw_line": s["raw_line"], "pdf_page": s["pdf_page"], "book_page": s["book_page"],
-            **({"correction_note": s["correction_note"]} if "correction_note" in s else {}),
         } for s in e["sources"]]
         item = {"id": e["id"], "word": e["word"], "reading_hiragana": e["reading_hiragana"],
                 "jmdict_id": e["jmdict_id"], "sense_ids": [intern({k: s[k] for k in

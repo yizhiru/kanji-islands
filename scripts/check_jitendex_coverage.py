@@ -10,7 +10,8 @@ from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlparse
 
 from check_zhwiktionary_coverage import (
-    ROOT, SOURCES, HAN_RE, KANA_RE, extract_pdfs, hira, norm, sha256,
+    WORD_TABLE,
+    ROOT, SOURCES, HAN_RE, KANA_RE, load_word_table, hira, norm, sha256,
     statistics, write_json,
 )
 
@@ -283,7 +284,7 @@ def write_details(rows, records):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    rows, audits = extract_pdfs()
+    rows, audits = load_word_table()
     records, direct, reading, aliases, dictionary_stats = load_dictionary(rows)
     match_rows(rows, records, direct, reading, aliases)
     stats = {level: statistics([r for r in rows if r["level"] == level]) for level, _ in SOURCES}
@@ -291,7 +292,7 @@ def main():
     summary = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "dictionary": {**dictionary_stats, "metadata": json.loads((DATA / "metadata.json").read_text())},
-        "input_sha256": {name: sha256(ROOT / name) for _, name in SOURCES},
+        "input_sha256": {WORD_TABLE.name: sha256(WORD_TABLE)},
         "statistics": stats, "page_audits": audits,
         "query_method_counts": dict(Counter(m["method"] for r in rows for m in r["matches"])),
         "methodology": [

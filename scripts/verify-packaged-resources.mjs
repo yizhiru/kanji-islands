@@ -18,11 +18,6 @@ for (const source of [...resourcePaths, ...quizBooks]) {
   const packed = asar.extractFile(archive, path.normalize(source.replace(/^public\//, 'dist/')));
   assert.equal(digest(packed), digest(local), `安装包资源不匹配：${source}`);
 }
-for (const name of ['beginner.pdf', 'intermediate.pdf']) {
-  const external = await readFile(path.join(path.dirname(archive), 'sources', name));
-  const local = await readFile(path.join('public/sources', name));
-  assert.equal(digest(external), digest(local), `安装包 PDF 不匹配：${name}`);
-}
 const index = await readFile('public/recordings/index.json');
 assert.equal(
   digest(asar.extractFile(archive, path.join('dist', 'recordings', 'index.json'))),
@@ -62,8 +57,9 @@ const packedFiles = [
   ...asar.listPackage(archive),
   ...(await readdir(path.dirname(archive), { recursive: true })),
 ];
+assert(!packedFiles.some((name) => /\.pdf$/i.test(name)), '安装包中禁止包含 PDF。');
 assert(
   !packedFiles.some((name) => /\.(?:vvm|sbv2|onnx)$/i.test(name)),
   '安装包中含有应按需下载的语音模型。',
 );
-console.log('安装包中的词库、N5–N1 题库、真人录音、教材 PDF 和语音运行时及许可均已通过校验。');
+console.log('安装包中的词库、N5–N1 题库、真人录音和语音运行时及许可均已通过校验，未包含 PDF。');

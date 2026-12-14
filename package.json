@@ -63,14 +63,6 @@
     ],
     "extraResources": [
       {
-        "from": "初级词汇表_完整校对文字版.pdf",
-        "to": "sources/beginner.pdf"
-      },
-      {
-        "from": "中级词汇表_完整校对文字版.pdf",
-        "to": "sources/intermediate.pdf"
-      },
-      {
         "from": "tmp/speech-runtime/speech-worker",
         "to": "speech-worker",
         "filter": [

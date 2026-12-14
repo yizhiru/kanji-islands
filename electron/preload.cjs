@@ -11,6 +11,5 @@ contextBridge.exposeInMainWorld('islands', {
     ipcRenderer.on('speech:changed', listener);
     return () => ipcRenderer.removeListener('speech:changed', listener);
   },
-  openSource: (level, page) => ipcRenderer.invoke('sources:open', level, page),
   copyText: (text) => ipcRenderer.invoke('clipboard:copy', text),
 });

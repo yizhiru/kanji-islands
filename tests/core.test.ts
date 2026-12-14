@@ -27,10 +27,6 @@ const beginner: Filter = { scope: 'beginner' };
 const source = (level: '初级' | '中级', lesson: number, symbol = ''): Source => ({
   level,
   lessons: [{ lesson, symbol }],
-  original_word: '',
-  raw_line: '',
-  pdf_page: 1,
-  book_page: 1,
 });
 const entry = (word: string, sources = [source('初级', 1)], reading = 'かな'): Entry => ({
   id: `${word}-${reading}`,
@@ -495,12 +491,19 @@ describe('production vocabulary integrity', () => {
     expect(referencesFor([serving])).toContain('中级15');
     expect(data.textbookIndex!.some((row) => row.words.includes('指輸'))).toBe(false);
     const ring = data.entries.find((e) => e.word === '指輪' && e.jmdict_id === 1310050)!;
-    expect(ring.sources.some((s) => s.raw_line === '指輸 2※')).toBe(true);
+    expect(
+      ring.sources.some((s) => s.lessons.some((ref) => ref.lesson === 2 && ref.symbol === '※')),
+    ).toBe(true);
   });
-  it('keeps corrected references and original evidence and labels lemma meanings', () => {
+  it('ships only lesson references and labels lemma meanings', () => {
     const skate = data.entries.find((e) => e.word === 'スケート')!;
     expect(skate.sources[0].lessons[1].symbol).toBe('');
-    expect(skate.sources[0].raw_line).toContain('23ス');
+    const keys = new Set(
+      data.entries.flatMap((entry) => (entry.sources ?? []).flatMap(Object.keys)),
+    );
+    expect([...keys].sort()).toEqual(['lessons', 'level']);
+    const indexKeys = new Set(data.textbookIndex!.flatMap(Object.keys));
+    expect([...indexKeys].sort()).toEqual(['lessons', 'level', 'words']);
     for (const e of data.entries.filter((e) => e.inflection))
       expect(e.meanings_scope).toBe('lemma');
   });

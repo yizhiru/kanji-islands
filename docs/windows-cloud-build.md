@@ -6,14 +6,14 @@
 
 需要本机安装 GitHub CLI，并通过 `gh auth login` 登录对本仓库有写权限的账号。Actions 工作流和配套脚本需要提交并推送到默认分支，才能在 GitHub 的 Actions 页面手动触发。工作流默认不会在 push 或 PR 时运行。
 
-本机使用项目现有的完整源数据生成运行词库，再把运行词库、Wiktionary 近反义词索引、许可说明、两份教材词汇 PDF 和已校验的 Kanji alive 原始音频与词表加密上传：
+本机使用项目现有的完整源数据生成运行词库，再把运行词库、Wiktionary 近反义词索引、许可说明和已校验的 Kanji alive 原始音频与词表加密上传。教材 PDF、校对原表与原始页码留在本地。
 
 ```sh
 node scripts/cloud-build-data.mjs prepare
 node scripts/cloud-build-data.mjs upload yizhiru/kanji-islands
 ```
 
-`prepare` 会执行 `scripts/prepare-app-data.mjs`，因此需要与本地开发相同的 Python、`pypdf`、词典及教材源文件。生成的资源必须与随后推送的应用代码兼容；特别是 v2 全词典资源需要支持 v2 的应用代码，不能与旧版仅支持 v1 的代码混用。
+`prepare` 会执行 `scripts/prepare-app-data.mjs`，因此需要与本地开发相同的 Python、词典及本地词表。详见[开发与构建](development.md)。从 2.1.0 起，上传和恢复均拒绝旧版含 PDF 的资源包。生成的资源必须与随后推送的应用代码兼容；特别是 v2 全词典资源需要支持 v2 的应用代码，不能与旧版仅支持 v1 的代码混用。
 
 输出位于已被 Git 忽略的 `output/cloud-build/`：
 
@@ -29,7 +29,7 @@ node scripts/cloud-build-data.mjs upload yizhiru/kanji-islands
 | Variable | `WINDOWS_BUILD_DATA_ASSET_ID` | 同一仓库内的资源附件 ID            |
 | Variable | `WINDOWS_BUILD_DATA_SHA256`   | 固定资源包 SHA-256                 |
 
-上传过程可重试，不会覆盖已上传的同名快照。草稿应一直保持未发布状态。词库、PDF、密钥不加入 Git 历史；加密包也不是安装包的数据保护机制，最终 EXE 中仍包含可提取的运行词库和 PDF。
+上传过程可重试，不会覆盖已上传的同名快照。草稿应一直保持未发布状态。运行词库和密钥不加入 Git 历史。最终安装包中的运行词库可被提取，包含教材词头和课次，禁止随包附带 PDF。
 
 本仓库当前是公开仓库，Actions 日志与生成的安装包 artifact 也应视为可被其他有权访问者下载；不要在资源、日志或诊断文件中添加私人资料。
 
@@ -54,7 +54,7 @@ gh run download RUN_ID --repo yizhiru/kanji-islands --dir release/windows-cloud
 2. 下载加密资源、验证外层 SHA-256 与 GCM 认证标签，再按固定文件清单恢复资源。
 3. `npm ci`、从资源包恢复的 Kanji alive 音频和词表生成真人录音索引、资源工具检查、TypeScript 检查和单元测试。
 4. Vite 构建，electron-builder 生成 Windows x64 NSIS 安装包。
-5. 校验打包后词库、真人录音、许可与 PDF，启动已打包的 Windows 应用执行桌面检查。
+5. 校验打包后词库、题库、真人录音和许可，检查归档内外都没有 PDF，启动已打包的 Windows 应用执行桌面检查。
 6. 生成安装包校验和，上传 Actions artifact。
 
 云端直接使用本机已经构建好的运行词库，不运行 `npm run build` 或 `npm test` 中的数据重建步骤，因此无需上传完整上游词典 ZIP。工作流另用 Python 3.12 打包内置语音运行环境，安装桌面版的用户无需安装 Python。`contents: write` 权限用于读取仅对有推送权限身份可见的草稿附件，令牌只传给下载步骤；构建和打包不自动发布内容。
@@ -71,4 +71,4 @@ Windows 安装包构建成功后，`Clean old Windows build drafts` 会核对当
 node --test tests/cloud-build-data.test.mjs tests/prune-windows-build-drafts.test.mjs
 ```
 
-这些检查涵盖资源恢复、PDF 路径映射、完整性校验，以及旧草稿清理时对当前资源、并发构建和上传的保护。
+这些检查涵盖资源恢复、排除 PDF、完整性校验，以及旧草稿清理时对当前资源、并发构建和上传的保护。

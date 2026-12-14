@@ -3,7 +3,7 @@ import csv
 import re
 import sys
 
-from check_zhwiktionary_coverage import ROOT, canonical_surface, extract_pdfs, norm
+from check_zhwiktionary_coverage import ROOT, canonical_surface, load_word_table, norm
 
 CSV_PATH = ROOT / "data/biaori/标日四册总词汇表.csv"
 
@@ -25,7 +25,7 @@ def row_key(volume, headword, refs):
 
 
 def proofread_rows():
-    pdf_rows, _ = extract_pdfs()
+    pdf_rows, _ = load_word_table()
     for row in pdf_rows:
         word, refs = proofread_values(row)
         cutoff = 24 if row["level"] == "初级" else 16
@@ -61,7 +61,7 @@ def load_lesson_index():
     return rows
 
 if __name__ == "__main__":
-    # Reproduce the index from the local PDFs when setting up a fresh data directory.
+    # Reproduce the index from the extracted word table when setting up a fresh data directory.
     sys.stdout.reconfigure(encoding="utf-8-sig", newline="")
     writer = csv.writer(sys.stdout)
     writer.writerow(["册别", "词头", "课次"])

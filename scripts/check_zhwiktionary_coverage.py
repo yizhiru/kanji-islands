@@ -12,8 +12,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
-from pypdf import PdfReader
-
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/zhwiktionary"
 OUT = ROOT / "output/coverage"
@@ -54,7 +52,24 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+WORD_TABLE = ROOT / "data/biaori/source-rows.json"
+
+
+def load_word_table():
+    if not WORD_TABLE.is_file():
+        raise FileNotFoundError(f"缺少本地校对词表 {WORD_TABLE}，请恢复词表或运行 python3 scripts/extract_biaori.py")
+    data = json.loads(WORD_TABLE.read_text(encoding="utf-8"))
+    rows = data["rows"]
+    if (data["version"] != 1 or
+            Counter(r["level"] for r in rows) != {"初级": 2980, "中级": 4707} or
+            any(row["id"] != i for i, row in enumerate(rows, 1))):
+        raise ValueError("本地标日校对词表版本、条数或行号不正确")
+    return rows, data["audits"]
+
+
 def extract_pdfs():
+    from pypdf import PdfReader
+
     rows, audits = [], []
     for level, filename in SOURCES:
         path = ROOT / filename
@@ -258,14 +273,14 @@ def statistics(rows):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    rows, audits = extract_pdfs()
+    rows, audits = load_word_table()
     records, indexes, present, dictionary_stats = load_dictionary()
     match_rows(rows, records, indexes, present)
     summary = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "dictionary": {**dictionary_stats, "source_url": DOWNLOAD_URL,
                        "archive_sha256": sha256(ARCHIVE)},
-        "input_sha256": {filename: sha256(ROOT / filename) for _, filename in SOURCES},
+        "input_sha256": {WORD_TABLE.name: sha256(WORD_TABLE)},
         "methodology": [
             "逐页提取并与 PDF 页尾条目数校验；原始条目、课次、符号、页码全部保留。",
             "查询时使用 NFKC、去空白、去词性/用法/读音括注；首尾波浪线保留在去重键中，查询其对应词形时限制前后缀/量词词性；不改正疑似 OCR。",

@@ -12,7 +12,7 @@ import re
 import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
-from check_zhwiktionary_coverage import canonical_surface, extract_pdfs, hira, norm, sha256
+from check_zhwiktionary_coverage import WORD_TABLE, canonical_surface, load_word_table, hira, norm, sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / 'data/meikyo-yomitan/dictionary-1.4.4.zip'
@@ -231,7 +231,7 @@ def main():
         rows.append(row)
         for source in entry['sources']:
             by_pdf[source['row_id']].append(row['reading'])
-    pdfs, page_audits = extract_pdfs()
+    pdfs, page_audits = load_word_table()
     pdf_rows = []
     for entry in pdfs:
         expected = sorted(set(by_pdf.get(entry['id'], [])))
@@ -252,7 +252,7 @@ def main():
     matched_ids = {i for r in rows for i in r['match']['matching_sequences']}
     quality_flags = {k: sum(documents[i][k] for i in matched_ids) for k in ['supplement_marker', 'kana_in_chinese_definitions', 'replacement_character']}
     quality_flags.update(unique_matching_sequences=len(matched_ids), unpaired_definition_nodes=sum(documents[i]['unpaired_definitions'] for i in matched_ids))
-    summary = {'matched_document_flags': quality_flags, 'application_hashes': {str(p.relative_to(ROOT)): sha256(p) for p in [ROOT/'data/vocabulary/vocabulary.json', ROOT/'初级词汇表_完整校对文字版.pdf', ROOT/'中级词汇表_完整校对文字版.pdf']}, 'dictionary': metadata, 'archive': {'sha256': sha256(ARCHIVE), 'bytes': ARCHIVE.stat().st_size,
+    summary = {'matched_document_flags': quality_flags, 'application_hashes': {str(p.relative_to(ROOT)): sha256(p) for p in [ROOT/'data/vocabulary/vocabulary.json', WORD_TABLE]}, 'dictionary': metadata, 'archive': {'sha256': sha256(ARCHIVE), 'bytes': ARCHIVE.stat().st_size,
         'source_post': 'https://forum.freemdict.com/t/topic/38630',
         'source_url': 'https://forum.freemdict.com/uploads/short-url/qxfbMB2LwahQJPa2ojKaruyutfF.zip',
         'download_url': 'https://forumcdn.freemdict.com/uploads/short-url/qxfbMB2LwahQJPa2ojKaruyutfF.zip',

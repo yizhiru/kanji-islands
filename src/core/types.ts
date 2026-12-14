@@ -8,12 +8,7 @@ export interface LessonSource {
   level: Level;
   lessons: Lesson[];
 }
-export interface Source extends LessonSource {
-  original_word: string;
-  raw_line: string;
-  pdf_page: number;
-  book_page: number;
-}
+export type Source = LessonSource;
 export interface TextbookLink {
   entryId: string;
   word: string;
@@ -125,7 +120,7 @@ export interface AppBridge {
   onLocalSpeechStatus: (
     listener: (engine: LocalSpeechEngine, status: LocalSpeechStatus) => void,
   ) => () => void;
-  openSource: (level: Exclude<Level, '高级'>, page: number) => Promise<void>;
+
   copyText: (text: string) => Promise<void>;
 }
 declare global {

@@ -292,7 +292,6 @@ try {
     'warmLocalSpeech',
     'synthesizeLocal',
     'onLocalSpeechStatus',
-    'openSource',
     'copyText',
   ]);
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
@@ -376,13 +375,6 @@ try {
     (count) => document.querySelectorAll('[data-testid="word-node"]').length === count,
     fullCount,
   );
-  const pdfWindow = desktop.waitForEvent('window');
-  await page.evaluate(() => window.islands.openSource('初级', 1));
-  const viewer = await pdfWindow;
-  await viewer.waitForURL(/beginner\.pdf|chrome-extension:/);
-  // Chromium may wrap the local file in its built-in PDF viewer.
-  assert.match(viewer.url(), /beginner\.pdf|chrome-extension:/);
-  await viewer.close();
   await page.locator('.details-panel').evaluate((element) => {
     element.scrollTop = 0;
   });
@@ -551,7 +543,6 @@ try {
           'two-hop expansion',
           'reading and automatic speech are enabled by default in one toolbar group',
           'automatic folding is configurable in settings and defaults to two recent characters',
-          'local PDF',
           'restore expanded exploration after reload',
           'native clipboard from cards and details',
           'allowlisted dictionary opener',

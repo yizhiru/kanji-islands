@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,14 +58,9 @@ await writeFile(
   ].join('\n\n'),
 );
 await writeFile(path.join(out, 'vocabulary.json'), raw);
-// Browser preview can also inspect the exact source pages; production ships these locally.
-await mkdir(path.join(out, 'sources'), { recursive: true });
-await Promise.all(
-  [
-    ['初级词汇表_完整校对文字版.pdf', 'beginner.pdf'],
-    ['中级词汇表_完整校对文字版.pdf', 'intermediate.pdf'],
-  ].map(([from, to]) => copyFile(path.join(root, from), path.join(out, 'sources', to))),
-);
+// Vite copies all public files, including files left behind by older builds.
+const pdf = (await readdir(out, { recursive: true })).find((name) => /\.pdf$/i.test(name));
+if (pdf) throw new Error(`请先将 PDF 移出 public 目录再构建：${pdf}`);
 console.log(
   `Prepared ${dataset.metadata.entryCount.toLocaleString()} dictionary entries (${(raw.length / 1e6).toFixed(1)} MB), including verified textbook tags.`,
 );

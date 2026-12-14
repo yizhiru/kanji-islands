@@ -91,24 +91,6 @@ async function startApp() {
     if (!filename.startsWith(dist + path.sep)) return new Response('Forbidden', { status: 403 });
     return net.fetch(pathToFileURL(filename).href);
   });
-  ipcMain.handle('sources:open', async (event, level, page) => {
-    if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
-    const filename =
-      level === '初级' ? 'beginner.pdf' : level === '中级' ? 'intermediate.pdf' : null;
-    if (!filename || !Number.isInteger(page) || page < 1 || page > (level === '初级' ? 36 : 64))
-      throw new Error('Invalid source page');
-    const sources = app.isPackaged
-      ? path.join(process.resourcesPath, 'sources')
-      : path.join(root, 'public/sources');
-    const viewer = new BrowserWindow({
-      title: `${level}词汇来源 · 第 ${page} 页`,
-      width: 920,
-      height: 1000,
-      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
-    });
-    viewer.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    await viewer.loadFile(path.join(sources, filename), { hash: `page=${page}` });
-  });
   ipcMain.handle('clipboard:copy', (event, text) => {
     if (event.sender !== mainWindow?.webContents) throw new Error('Unknown sender');
     if (typeof text !== 'string' || !text || text.length > 256) throw new Error('Invalid text');

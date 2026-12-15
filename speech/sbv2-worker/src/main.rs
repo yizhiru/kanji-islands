@@ -31,7 +31,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     for line in io::stdin().lock().lines() {
         let request = serde_json::from_str::<Request>(&line?)?;
         let options = SynthesizeOptions {
-            length_scale: 1.0 / 0.9,
+            length_scale: 1.0,
             ..Default::default()
         };
         match model.easy_synthesize("tsukuyomi", &request.text, 0, 0, options) {

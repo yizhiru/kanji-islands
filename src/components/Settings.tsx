@@ -7,14 +7,12 @@ import voicevoxVoices from '../../electron/voicevox-voices.json';
 import type { DictionaryController } from '../core/dictionaries/useDictionaries';
 import type { BuiltinMeanings } from '../core/displaySettings';
 import type { PronunciationController } from '../core/usePronunciation';
-import type { SpeechEngine } from '../core/types';
+import type { LocalSpeechEngine } from '../core/types';
 import { MAX_WORDS } from '../core/network';
 
 const speechDownload = {
-  voicevox: '首次朗读将从官方 GitHub 下载模型和词典（约 83 MB），之后可离线使用。',
-  kokoro: '首次朗读将下载约 373 MB 的语音资源，之后可离线使用。',
-  openjtalk: '首次朗读将下载约 25 MB 的语音资源，之后可离线使用。',
-  stylebert: '首次朗读将下载约 1.55 GB 的声线和日语 BERT 模型，之后可离线使用。',
+  voicevox: '模型和词典约 83 MB，四个角色共用，下载后可离线使用。',
+  stylebert: '声线和日语 BERT 模型约 1.55 GB，下载后可离线使用。',
 };
 
 interface Props {
@@ -101,7 +99,6 @@ export function Settings({
           >
             <option value="light">浅色</option>
             <option value="dark">深色</option>
-            <option value="system">跟随系统</option>
           </select>
         </label>
         <label className="speech-engine-choice">
@@ -229,7 +226,7 @@ export function Settings({
             ))}
           </select>
         </label>
-        {!window.islands?.synthesizeLocal ? (
+        {speech.engine === 'system' ? (
           <p>系统日语语音：{speech.systemVoiceName || '未检测到'}</p>
         ) : (
           <>
@@ -237,12 +234,9 @@ export function Settings({
               <span>朗读引擎</span>
               <select
                 value={speech.engine}
-                onChange={(event) => speech.setEngine(event.target.value as SpeechEngine)}
+                onChange={(event) => speech.setEngine(event.target.value as LocalSpeechEngine)}
               >
-                <option value="system">系统日语语音</option>
                 <option value="voicevox">VOICEVOX</option>
-                <option value="kokoro">Kokoro · jf_alpha</option>
-                <option value="openjtalk">Open JTalk · Mei</option>
                 <option value="stylebert">Style-Bert-VITS2 · つくよみちゃん</option>
               </select>
             </label>
@@ -261,7 +255,7 @@ export function Settings({
                 </select>
               </label>
             )}
-            {speech.engine !== 'system' && speech.localStatus ? (
+            {speech.localStatus && (
               <>
                 <p className="speech-resource-status" role="status">
                   {speech.downloadMessage ||
@@ -290,19 +284,17 @@ export function Settings({
                       ? '重试并试听'
                       : '试听'}
                 </button>
-                {speech.engine === 'openjtalk' && (
-                  <p>HTS Voice “Mei” · Nagoya Institute of Technology · CC BY 3.0</p>
-                )}
                 {speech.engine === 'voicevox' && (
                   <p className="voicevox-credit">VOICEVOX:{speech.voicevoxVoice.name}</p>
                 )}
                 {speech.engine === 'stylebert' && <p>つくよみちゃん · CV 夢前黎</p>}
               </>
-            ) : (
+            )}
+            {speech.localStatus?.state !== 'ready' && (
               <p>
                 {speech.systemVoiceName
-                  ? `本机日语语音：${speech.systemVoiceName}`
-                  : '未检测到本机日语语音。可选择其他引擎下载离线语音。'}
+                  ? '模型未就绪时，自动使用本机日语语音。'
+                  : '本机暂无备用日语语音，请先下载模型。'}
               </p>
             )}
           </>

@@ -142,3 +142,31 @@ test('finds a word by its search-only kana without showing the kana as a reading
     await expect(options.getByRole('option').filter({ hasText: word })).toBeVisible();
   }
 });
+
+test('shares the two senses of 平均 while preserving both readings and the verified lesson', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const search = page.getByRole('combobox', { name: '输入起始词' });
+  await search.fill('平均');
+  await search.press('Enter');
+  const details = page.getByRole('complementary', { name: '词汇详情' });
+  for (const reading of ['へいきん', 'へいぎん']) {
+    await expect(
+      details.getByRole('button', { name: '朗读' + reading, exact: true }),
+    ).toBeVisible();
+  }
+  await expect(details.locator('.entry-meanings')).toHaveCount(1);
+  await expect(details.locator('.variant-label')).toHaveText([
+    'へいきん · 标日中级16※',
+    'へいぎん',
+  ]);
+  await expect(details.locator('.chinese-gloss')).toHaveText([
+    '平均；平均值；均值',
+    '平衡；均衡；均势',
+  ]);
+  await expect(details.locator('.english-gloss')).toHaveText([
+    'average; mean',
+    'balance; equilibrium',
+  ]);
+});

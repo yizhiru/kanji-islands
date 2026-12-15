@@ -81,24 +81,52 @@ it('releases idle workers and removes only a confirmed inactive engine directory
   const { createLocalSpeech } = require('../electron/local-speech.cjs');
   const speech = createLocalSpeech('worker', profile, () => {}, 20);
   try {
-    for (const name of ['kokoro', 'voicevox']) {
+    for (const name of ['stylebert', 'voicevox']) {
       await mkdir(join(profile, name));
       await writeFile(join(profile, name, 'ready.json'), '{}');
     }
-    expect(await speech.sizes()).toMatchObject({ kokoro: 2, voicevox: 2, stylebert: 0 });
-    const warming = speech.warmup('kokoro');
-    await expect(speech.remove('kokoro')).rejects.toThrow('正在工作');
+    expect(await speech.sizes()).toMatchObject({ stylebert: 2, voicevox: 2, kokoro: 0 });
+    const warming = speech.warmup('stylebert');
+    await expect(speech.remove('stylebert')).rejects.toThrow('正在工作');
     child.stdout.write('{"prepared":true}\n');
     await warming;
     await vi.waitFor(() => expect(child.kill).toHaveBeenCalledOnce());
-    expect(speech.statuses().kokoro.state).toBe('ready');
+    expect(speech.statuses().stylebert.state).toBe('ready');
     await expect(speech.remove('../')).rejects.toThrow('未知');
-    await speech.remove('kokoro');
-    expect(await speech.sizes()).toMatchObject({ kokoro: 0, voicevox: 2 });
-    expect(speech.statuses().kokoro.state).toBe('missing');
+    await speech.remove('stylebert');
+    expect(await speech.sizes()).toMatchObject({ stylebert: 0, voicevox: 2 });
+    expect(speech.statuses().stylebert.state).toBe('missing');
   } finally {
     speech.close();
     spawn.mockRestore();
+    await rm(profile, { recursive: true, force: true });
+  }
+});
+
+it('counts retired models only for cleanup and never starts their workers', async () => {
+  const profile = await mkdtemp(join(tmpdir(), 'islands-retired-'));
+  const notify = vi.fn();
+  const { createLocalSpeech } = require('../electron/local-speech.cjs');
+  const speech = createLocalSpeech('worker', profile, notify);
+  try {
+    for (const name of ['kokoro', 'openjtalk', 'voicevox', 'stylebert']) {
+      await mkdir(join(profile, name));
+      await writeFile(join(profile, name, 'ready.json'), '{}');
+    }
+    expect(speech.statuses()).toEqual({
+      voicevox: { state: 'ready' },
+      stylebert: { state: 'ready' },
+    });
+    expect(await speech.sizes()).toEqual({ kokoro: 2, openjtalk: 2, voicevox: 2, stylebert: 2 });
+    for (const name of ['kokoro', 'openjtalk']) {
+      await speech.warmup(name);
+      await expect(speech.synthesize(name, 'テスト')).rejects.toThrow('无效');
+      await speech.remove(name);
+    }
+    expect(notify).not.toHaveBeenCalled();
+    expect(await speech.sizes()).toEqual({ kokoro: 0, openjtalk: 0, voicevox: 2, stylebert: 2 });
+  } finally {
+    speech.close();
     await rm(profile, { recursive: true, force: true });
   }
 });

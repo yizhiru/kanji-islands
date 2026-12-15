@@ -308,7 +308,8 @@ try {
   await page.getByText('管理离线语音 · 12 KB').click();
   await page.getByRole('button', { name: '删除 Kokoro 模型' }).click();
   await page.getByRole('button', { name: '确认删除模型' }).click();
-  await expect(page.getByRole('button', { name: '删除 Kokoro 模型' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '删除 Kokoro 模型' })).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: '朗读引擎' })).toHaveValue('voicevox');
   await expect
     .poll(() => page.evaluate(async () => (await window.islands.localSpeechSizes()).kokoro))
     .toBe(0);

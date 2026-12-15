@@ -12,8 +12,6 @@ from urllib.request import urlopen
 
 import certifi
 
-KOKORO = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231"
-MEI = "https://raw.githubusercontent.com/r9y9/pyopenjtalk/0f0fc44e782a8134cd9a51d80b57b48a7c95bb80/pyopenjtalk/htsvoice"
 VOICEVOX_MODELS = "https://github.com/VOICEVOX/voicevox_vvm/releases/download/0.17.1"
 SBV2_MODELS = "https://huggingface.co/neody/sbv2-api-assets/resolve/595cc201719ee2315251f6418ea1616135a2a5ca"
 OPEN_JTALK_DICTIONARY = (
@@ -22,16 +20,6 @@ OPEN_JTALK_DICTIONARY = (
 )
 # Local name, immutable URL, compressed/download size, SHA-256.
 FILES = {
-    "kokoro": [
-        ("kokoro.onnx", f"{KOKORO}/onnx/model.onnx", 325532232, "8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb"),
-        ("jf_alpha.bin", f"{KOKORO}/voices/jf_alpha.bin", 522240, "56b479360aad9f367aeb8cef908f9201cf48b4555e488c5f4590c9dfcd978bb6"),
-        ("tokenizer.json", f"{KOKORO}/tokenizer.json", 3497, "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34"),
-        ("dictionary.tar.gz", "https://files.pythonhosted.org/packages/55/2b/8cf7514cb57d028abcef625afa847d60ff1ffbf0049c36b78faa7c35046f/unidic-lite-1.0.8.tar.gz", 47356746, "db9d4572d9fdd4d00a97949d4b0741ec480ee05a7e7e2e32f547500dae27b245"),
-    ],
-    "openjtalk": [
-        ("mei.htsvoice", f"{MEI}/mei_normal.htsvoice", 862503, "f3be49a6838904a6c218790b64e07c3e83c1886e995dca284b413caab19184de"),
-        OPEN_JTALK_DICTIONARY,
-    ],
     "voicevox": [
         ("0.vvm", f"{VOICEVOX_MODELS}/0.vvm", 59308488, "ecd35374d4182cd883cba5040376f7f888cc6ba248b1c2f4cea07cdb34bb1318"),
         OPEN_JTALK_DICTIONARY,
@@ -41,11 +29,6 @@ FILES = {
         ("tokenizer.json", f"{SBV2_MODELS}/deberta/tokenizer.json", 430981, "21a17e4d0032739e82dc60f155b4ae37e94519103e0d399657fdd249ec3e7905"),
         ("tsukuyomi.sbv2", f"{SBV2_MODELS}/model/tsukuyomi.sbv2", 231162487, "db58ba0a94a65c845bcadaa598e43d05ac97ee52f3560e6e9c397c274c68a70c"),
     ],
-}
-PREFIX = {
-    "kokoro": "unidic-lite-1.0.8/unidic_lite/dicdir",
-    "openjtalk": "open_jtalk_dic_utf_8-1.11",
-    "voicevox": "open_jtalk_dic_utf_8-1.11",
 }
 
 
@@ -77,7 +60,7 @@ def install(engine, progress, allow_download=True):
     files = FILES[engine]
     total = sum(size for _, _, size, _ in files)
     done = 0
-    prefix = PREFIX.get(engine)
+    prefix = "open_jtalk_dic_utf_8-1.11" if engine == "voicevox" else None
     directory = Path("dictionary")
     receipt = Path("ready.json")
     if prefix:
@@ -100,7 +83,6 @@ def install(engine, progress, allow_download=True):
             done += size
 
         # Only extract immediate dictionary data files from the verified archive.
-        # The UniDic source distribution also contains Python files outside dicdir.
         if not prefix:
             temp = stage / "ready.json"
             temp.write_text("{}")

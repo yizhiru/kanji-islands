@@ -15,7 +15,7 @@ import {
 } from '../core/vocabulary';
 import { partsOfSpeech } from '../core/partsOfSpeech';
 import { verbPairsFor } from '../core/verbPairs';
-import { EntryMeanings } from './EntryMeanings';
+import { EntryMeanings, useMeaningGroups } from './EntryMeanings';
 import type { BuiltinMeanings } from '../core/displaySettings';
 import type { DictionaryInfo } from '../core/dictionaries/types';
 import { CopyButton } from './CopyButton';
@@ -91,6 +91,7 @@ export function WordDetails({
     builtinMeanings.en ||
     dictionaries.some((dictionary) => dictionary.enabled);
   const relations = useWordRelations(entries, showMeaning && !collapsed);
+  const meaningGroups = useMeaningGroups(word, dictionaries, showMeaning);
   const scopedEntries = entriesFor(word, filter);
   const readings = [...new Set(entries.map((entry) => entry.reading_hiragana).filter(Boolean))];
   const indexedPolyphone = readings.length > 1 && !!word.lessonSources?.length;
@@ -341,23 +342,27 @@ export function WordDetails({
         ) : !canShowMeanings ? (
           <p className="muted">内置中文和英文释义已关闭。</p>
         ) : (
-          entries.map((entry) => {
-            const entryReferences = textbookReferences(referencesFor([entry], filter));
+          meaningGroups.map(({ variants, lookup }) => {
+            const entry = variants[0];
             return (
               <div className="entry-meanings" key={entry.id}>
-                {entries.length > 1 && (
-                  <span className="variant-label">
-                    {entry.reading_hiragana}
-                    {entry.supplementalReading && ' · Tomoshi 补充读音'}
-                    {entryReferences
-                      ? ' · ' + entryReferences
-                      : indexedPolyphone
-                        ? ''
-                        : word.lessonSources?.length && !entry.sources.length
-                          ? ' · 该读音的课次待核对'
-                          : ' · 未匹配标日课次'}
-                  </span>
-                )}
+                {entries.length > 1 &&
+                  variants.map((variant) => {
+                    const entryReferences = textbookReferences(referencesFor([variant], filter));
+                    return (
+                      <span className="variant-label" key={variant.id}>
+                        {variant.reading_hiragana}
+                        {variant.supplementalReading && ' · Tomoshi 补充读音'}
+                        {entryReferences
+                          ? ' · ' + entryReferences
+                          : indexedPolyphone
+                            ? ''
+                            : word.lessonSources?.length && !variant.sources.length
+                              ? ' · 该读音的课次待核对'
+                              : ' · 未匹配标日课次'}
+                      </span>
+                    );
+                  })}
                 {entry.inflection && (
                   <div className="inflection-note">
                     <b>{formNames[entry.inflection.form] || entry.inflection.form}</b>
@@ -368,10 +373,9 @@ export function WordDetails({
                   </div>
                 )}
                 <EntryMeanings
-                  word={word.text}
+                  lookup={lookup}
                   entry={entry}
                   chineseVersion={vocab.data.metadata.chineseVersion}
-                  dictionaries={dictionaries}
                   builtinMeanings={builtinMeanings}
                   speech={speech}
                 />

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { _electron as electron } from 'playwright';
 import voicevoxVoices from '../electron/voicevox-voices.json' with { type: 'json' };
 
-const allEngines = ['openjtalk', 'kokoro', 'voicevox', 'stylebert'];
+const allEngines = ['voicevox', 'stylebert'];
 const engines = process.argv.length > 2 ? process.argv.slice(2) : allEngines;
 assert(
   engines.every((engine) => allEngines.includes(engine)),
@@ -67,6 +67,14 @@ async function verifyAudio(page, engine, style) {
 
 try {
   let page = await launch(true);
+  const selector = page.getByRole('combobox', { name: '朗读引擎' });
+  assert.equal(await selector.inputValue(), 'voicevox');
+  assert.deepEqual(
+    await selector
+      .locator('option')
+      .evaluateAll((options) => options.map((option) => option.value)),
+    allEngines,
+  );
   await page.getByRole('combobox', { name: '朗读引擎' }).selectOption(engines.at(-1));
   await page.getByRole('button', { name: '下载并试听' }).click();
   await page.getByRole('button', { name: '重试并试听' }).waitFor();
@@ -85,13 +93,7 @@ try {
     await page.getByRole('button', { name: '下载并试听' }).waitFor();
     assert.equal((await states())[engine].state, 'missing');
     await page.evaluate(() => delete document.documentElement.dataset.previewPlayed);
-    if (engine === 'openjtalk') {
-      await page.getByRole('button', { name: '关闭设置', exact: true }).click();
-      await page.getByRole('button', { name: '朗读はっぴょう', exact: true }).click();
-      await page.getByRole('button', { name: '设置', exact: true }).click();
-    } else {
-      await page.getByRole('button', { name: '下载并试听' }).click();
-    }
+    await page.getByRole('button', { name: '下载并试听' }).click();
     await page
       .getByRole('region', { name: '日语朗读' })
       .getByText('语音资源已就绪，可离线朗读。')

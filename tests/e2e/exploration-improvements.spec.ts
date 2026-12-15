@@ -288,7 +288,7 @@ test('automatically folds by recent character count, supports custom counts and 
   await expect(page.locator('[data-word="表面"]')).toBeVisible();
 });
 
-test('defaults to system Japanese and tries local VOICEVOX before falling back on the same word', async ({
+test('defaults to VOICEVOX, using system speech before download and after a synthesis failure', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -297,9 +297,8 @@ test('defaults to system Japanese and tries local VOICEVOX before falling back o
     Object.defineProperty(window, 'islands', {
       value: {
         localSpeechStatus: async () => ({
-          kokoro: { state: 'missing' },
-          openjtalk: { state: 'missing' },
-          voicevox: { state: 'missing' },
+          stylebert: { state: 'missing' },
+          voicevox: { state: localStorage.getItem('test-ready') ? 'ready' : 'missing' },
         }),
         onLocalSpeechStatus: (listener: Listener) => {
           changed = listener;
@@ -326,19 +325,25 @@ test('defaults to system Japanese and tries local VOICEVOX before falling back o
   const settings = page.getByRole('button', { name: '设置', exact: true });
   const preference = page.getByRole('combobox', { name: '朗读引擎' });
   await settings.click();
-  await expect(preference).toHaveValue('system');
-  await preference.selectOption('voicevox');
+  await expect(preference).toHaveValue('voicevox');
+  await expect(preference.getByRole('option')).toHaveText([
+    'VOICEVOX',
+    'Style-Bert-VITS2 · つくよみちゃん',
+  ]);
   const voice = page.getByRole('combobox', { name: '角色', exact: true });
   await expect(voice.getByRole('option')).toHaveCount(4);
   await expect(voice).toHaveValue('2');
   await voice.selectOption('3');
   await expect(page.getByRole('button', { name: '下载并试听' })).toBeEnabled();
   await expect(page.locator('html')).not.toHaveAttribute('data-vox', /./);
+  await page.evaluate(() => localStorage.setItem('test-ready', '1'));
   await page.reload();
   await settings.click();
   await expect(preference).toHaveValue('voicevox');
   await expect(voice).toHaveValue('3');
-  await expect(page.getByText('VOICEVOX:ずんだもん', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('dialog').getByText('VOICEVOX:ずんだもん', { exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: '关闭设置' }).click();
   await read.click();
   await expect(page.locator('html')).toHaveAttribute('data-vox', 'voicevox:3:はっぴょう');
@@ -354,13 +359,10 @@ test('prepares the selected installed voice without synthesizing or starting an 
   page,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('kanji-islands.speech-engine', 'voicevox');
     Object.defineProperty(window, 'islands', {
       value: {
         localSpeechStatus: async () => ({
           voicevox: { state: 'ready' },
-          kokoro: { state: 'missing' },
-          openjtalk: { state: 'ready' },
           stylebert: { state: 'missing' },
         }),
         onLocalSpeechStatus: () => () => {},
@@ -382,9 +384,114 @@ test('prepares the selected installed voice without synthesizing or starting an 
   await expect(state).toHaveAttribute('data-warmed', 'voicevox');
   await page.getByRole('button', { name: '设置', exact: true }).click();
   const preference = page.getByRole('combobox', { name: '朗读引擎' });
-  await preference.selectOption('kokoro');
+  await preference.selectOption('stylebert');
   await expect(page.getByRole('button', { name: '下载并试听' })).toBeEnabled();
-  await preference.selectOption('openjtalk');
-  await expect(state).toHaveAttribute('data-warmed', 'voicevox,openjtalk');
+  await expect(state).toHaveAttribute('data-warmed', 'voicevox');
+  await page.reload();
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await expect(preference).toHaveValue('stylebert');
+  await expect(state).not.toHaveAttribute('data-warmed', /.+/);
   await expect(state).not.toHaveAttribute('data-synthesized', /.+/);
+});
+
+test('migrates retired and system preferences without changing voice, speed or web preferences', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('browser-only')) return;
+    Object.defineProperty(window, 'islands', {
+      value: {
+        localSpeechStatus: async () => ({
+          voicevox: { state: 'missing' },
+          stylebert: { state: 'missing' },
+        }),
+        onLocalSpeechStatus: () => () => {},
+        synthesizeLocal: async () => {
+          throw new Error('Unexpected download');
+        },
+      },
+    });
+  });
+  await page.goto('/');
+  for (const previous of ['openjtalk', 'system', 'kokoro', 'stylebert', 'voicevox', null]) {
+    await page.evaluate((previous) => {
+      const key = 'kanji-islands.speech-engine';
+      if (previous) localStorage.setItem(key, previous);
+      else localStorage.removeItem(key);
+      localStorage.setItem('kanji-islands.prefer-voicevox', 'false');
+      localStorage.setItem('kanji-islands.voicevox-voice', '3');
+      localStorage.setItem('kanji-islands.rate.v1', '1.25');
+    }, previous);
+    await page.reload();
+    await page.getByRole('button', { name: '设置', exact: true }).click();
+    const expected = previous === 'stylebert' ? 'stylebert' : 'voicevox';
+    await expect(page.getByLabel('朗读引擎')).toHaveValue(expected);
+    await expect(page.getByLabel('朗读语速')).toHaveValue('1.25');
+    if (expected === 'voicevox')
+      await expect(page.getByRole('combobox', { name: '角色', exact: true })).toHaveValue('3');
+    expect(
+      await page.evaluate(() => [
+        localStorage.getItem('kanji-islands.speech-engine'),
+        localStorage.getItem('kanji-islands.prefer-voicevox'),
+      ]),
+    ).toEqual([expected, null]);
+  }
+  await page.evaluate(() => {
+    localStorage.setItem('browser-only', 'true');
+    localStorage.setItem('kanji-islands.speech-engine', 'stylebert');
+  });
+  await page.reload();
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await expect(page.getByLabel('朗读引擎')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('kanji-islands.speech-engine'))).toBe(
+    'stylebert',
+  );
+});
+
+test('deleting the selected voice preserves the choice and never starts a download on replay', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let changed: (name: string, status: LocalSpeechStatus) => void;
+    let installed = true;
+    Object.defineProperty(window, 'islands', {
+      value: {
+        localSpeechStatus: async () => ({
+          voicevox: { state: 'ready' },
+          stylebert: { state: 'missing' },
+        }),
+        localSpeechSizes: async () => ({
+          voicevox: installed ? 83000000 : 0,
+          stylebert: 0,
+          kokoro: 0,
+          openjtalk: 0,
+        }),
+        onLocalSpeechStatus: (listener: typeof changed) => {
+          changed = listener;
+          return () => {};
+        },
+        removeLocalSpeech: async (name: string) => {
+          installed = false;
+          changed(name, { state: 'missing' });
+        },
+        synthesizeLocal: async () => {
+          document.documentElement.dataset.synthesized = 'true';
+          throw new Error('Unexpected download');
+        },
+      },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await page.getByText('管理离线语音 · 83.0 MB').click();
+  await page.getByRole('button', { name: '删除 VOICEVOX 模型' }).click();
+  await page.getByRole('button', { name: '确认删除模型' }).click();
+  await expect(page.getByRole('button', { name: '下载并试听' })).toBeEnabled();
+  await expect(page.getByLabel('朗读引擎')).toHaveValue('voicevox');
+  await page.getByRole('button', { name: '关闭设置', exact: true }).click();
+  await page.getByRole('button', { name: '朗读はっぴょう', exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken))
+    .toEqual(['はっぴょう']);
+  await expect(page.locator('html')).not.toHaveAttribute('data-synthesized', /.+/);
 });

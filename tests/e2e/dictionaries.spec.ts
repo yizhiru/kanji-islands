@@ -9,9 +9,17 @@ const words = [
   ['研究する', 'けんきゅうする'],
   ['土曜日', 'どようび'],
   ['食べる', 'たべる'],
+  ['平均', 'へいきん'],
+  ['平均', 'へいぎん'],
 ];
 const node = (name: string, content: unknown[]) => ({ tag: 'div', data: { class: name }, content });
-function glossary(word: string, ja: string, zh: string, types = '名') {
+function glossary(
+  word: string,
+  ja: string,
+  zh: string,
+  types = '名',
+  example = '結果を発表する。',
+) {
   return [
     {
       type: 'structured-content',
@@ -21,12 +29,7 @@ function glossary(word: string, ja: string, zh: string, types = '名') {
           node('num', [word === '発展' ? '◯ ' : '①']),
           node('def2', [ja, { tag: 'span', lang: 'zh', content: zh }]),
           ...(word === '発表' && ja === '発表の日本語説明。'
-            ? [
-                node('exam', [
-                  '結果を発表する。',
-                  { tag: 'span', lang: 'zh', content: '公布结果。' },
-                ]),
-              ]
+            ? [node('exam', [example, { tag: 'span', lang: 'zh', content: '公布结果。' }])]
             : []),
         ]),
         ...(word === '発表' && ja === '発表の日本語説明。'
@@ -61,7 +64,8 @@ const term = (
   ja: string,
   zh: string,
   types?: string,
-) => [word, reading, '', '', 0, glossary(word, ja, zh, types), seq, ''];
+  example?: string,
+) => [word, reading, '', '', 0, glossary(word, ja, zh, types, example), seq, ''];
 const pack = (rows: unknown[], name = title, targetLanguage = 'zh') =>
   Buffer.from(
     zipSync(
@@ -117,14 +121,14 @@ test.beforeEach(async ({ page }) => {
           id: `e:${i}`,
           word,
           reading_hiragana: reading,
-          jmdict_id: i,
+          jmdict_id: word === '平均' ? 1583870 : i,
           meanings_zh: [`内置中文${word}`],
           meanings_en: [`builtin English ${word}`],
           references: '初级1',
           sources: [{ level: '初级', lessons: [{ lesson: 1, symbol: '' }], original_word: word }],
           senses: [
             {
-              id: `s:${i}`,
+              id: `s:${word}`,
               zh: [`内置中文${word}`],
               en: [`builtin English ${word}`],
               pos: ['n'],
@@ -470,4 +474,133 @@ test('chooses sources per language and follows only unambiguous explicit referen
   await select(page, '土曜日');
   await expect(meanings).toContainText('参照「土曜」');
   await expect(meanings).toContainText('星期六。');
+});
+
+test('plays the first clip while synthesizing the next, resumes on failure and discards stale audio', async ({
+  page,
+}) => {
+  const first = '明日の朝は早く起きて図書館まで行きます。';
+  const second = '駅の近くで友達と待ち合わせをします。';
+  const third = '昼ご飯の後は家に帰ってゆっくり休むつもりです。';
+  const example = first + second + third;
+  await page.addInitScript(
+    ({ second }) => {
+      localStorage.setItem('kanji-islands.speech-engine', 'voicevox');
+      const log = (item: string) => {
+        document.documentElement.dataset.events =
+          (document.documentElement.dataset.events ?? '') + item;
+      };
+      Object.defineProperty(window, 'islands', {
+        value: {
+          localSpeechStatus: async () => ({
+            voicevox: { state: 'ready' },
+            stylebert: { state: 'missing' },
+          }),
+          onLocalSpeechStatus: () => () => {},
+          async synthesizeLocal(_engine: string, text: string) {
+            log('合成' + text);
+            if (text === second) {
+              await new Promise<void>((resolve, reject) => {
+                window.addEventListener('resolve-clip', () => resolve(), { once: true });
+                window.addEventListener('reject-clip', () => reject(new Error()), { once: true });
+              });
+            }
+            return new ArrayBuffer(44);
+          },
+        },
+      });
+      Object.defineProperty(window, 'Audio', {
+        value: class {
+          playbackRate = 0;
+          onended?: () => void;
+          async play() {
+            log('播放' + this.playbackRate);
+            window.addEventListener('end-clip', () => this.onended?.(), { once: true });
+          }
+          pause() {}
+          removeAttribute() {}
+        },
+      });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+        value: class {
+          constructor(public text: string) {}
+        },
+      });
+      Object.defineProperty(window, 'speechSynthesis', {
+        value: {
+          getVoices: () => [{ lang: 'ja-JP', localService: true }],
+          cancel() {},
+          addEventListener() {},
+          removeEventListener() {},
+          speak(utterance: SpeechSynthesisUtterance) {
+            log('系统' + utterance.text);
+            queueMicrotask(() => utterance.onend?.({} as SpeechSynthesisEvent));
+          },
+        },
+      });
+    },
+    { second },
+  );
+  await page.reload();
+  const row = term('発表', 'はっぴょう', 1, '発表の日本語説明。', '公布。', '名', example);
+  await settings(page);
+  await importPack(page, pack([row]));
+  await expect(page.locator('.user-dictionary strong')).toHaveText(title);
+  await close(page);
+  const read = page.getByRole('button', { name: '朗读例句 ' + example });
+  const events = page.locator('html');
+  const signal = (name: string) =>
+    page.evaluate((event) => window.dispatchEvent(new Event(event)), name);
+  const start = '合成' + first + '播放1合成' + second;
+  await read.click();
+  await expect(events).toHaveAttribute('data-events', start);
+  await signal('resolve-clip');
+  await signal('end-clip');
+  await expect(events).toHaveAttribute('data-events', start + '播放1合成' + third);
+  await signal('end-clip');
+  await expect(events).toHaveAttribute('data-events', start + '播放1合成' + third + '播放1');
+  await signal('end-clip');
+
+  await page.evaluate(() => delete document.documentElement.dataset.events);
+  await read.click();
+  await signal('reject-clip');
+  await expect(events).toHaveAttribute('data-events', start);
+  await signal('end-clip');
+  await expect(events).toHaveAttribute('data-events', start + '系统' + second + '系统' + third);
+
+  await page.evaluate(() => delete document.documentElement.dataset.events);
+  await read.click();
+  await signal('end-clip');
+  await page.getByRole('button', { name: '朗读例句 第二の例文。' }).click();
+  await signal('resolve-clip');
+  await signal('end-clip');
+  await expect(events).toHaveAttribute('data-events', start + '合成第二の例文。播放1');
+});
+
+test('keeps reading-specific imported definitions separate and merges shared fallback senses', async ({
+  page,
+}) => {
+  await settings(page);
+  await importPack(page, pack([term('平均', 'へいぎん', 1, '別の読み。', '仅用于第二种读音。')]));
+  await expect(page.locator('.user-dictionary strong')).toHaveText(title);
+  await close(page);
+  await select(page, '平均');
+  const groups = page.locator('.entry-meanings');
+  await expect(groups.filter({ hasText: 'へいぎん' })).toContainText('仅用于第二种读音。');
+  await expect(groups.filter({ hasText: 'へいきん' })).toContainText('内置中文平均');
+  await expect(groups.filter({ hasText: 'へいきん' })).not.toContainText('仅用于第二种读音。');
+  await settings(page);
+  await importPack(
+    page,
+    pack(
+      [
+        term('平均', 'へいきん', 1, '同じ意味。', '共同释义。'),
+        term('平均', 'へいぎん', 1, '同じ意味。', '共同释义。'),
+      ],
+      '共用词典',
+    ),
+  );
+  await expect(page.locator('.user-dictionary strong').first()).toHaveText('共用词典');
+  await close(page);
+  await expect(groups.locator('.imported-definition')).toHaveText(/共同释义/);
 });

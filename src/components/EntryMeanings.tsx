@@ -2,7 +2,7 @@ import { isMeikyo, MeikyoMeanings } from './MeikyoMeanings';
 import { Volume2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { PronunciationController } from '../core/usePronunciation';
-import type { Entry } from '../core/types';
+import type { Entry, Word } from '../core/types';
 import type { BuiltinMeanings } from '../core/displaySettings';
 import { hasLanguage, lookupDictionaries } from '../core/dictionaries/storage';
 import type {
@@ -60,41 +60,7 @@ function ImportedLanguage({
   );
 }
 
-export function EntryMeanings({
-  word,
-  entry,
-  chineseVersion,
-  dictionaries,
-  builtinMeanings,
-  speech,
-}: {
-  word: string;
-  entry: Entry;
-  chineseVersion: string;
-  dictionaries: DictionaryInfo[];
-  builtinMeanings: BuiltinMeanings;
-  speech: PronunciationController;
-}) {
-  const queryKey = `${entry.id}:${word}:${dictionaries.map((d) => `${d.id}:${d.enabled}`).join(',')}`;
-  const [state, setState] = useState<{ key: string; matches: DictionaryMatch[]; error?: string }>({
-    key: '',
-    matches: [],
-  });
-  useEffect(() => {
-    let active = true;
-    if (!dictionaries.some((d) => d.enabled)) return;
-    lookupDictionaries(word, entry, dictionaries)
-      .then((matches) => {
-        if (active) setState({ key: queryKey, matches });
-      })
-      .catch(() => {
-        if (active) setState({ key: queryKey, matches: [], error: '用户词典读取失败。' });
-      });
-    return () => {
-      active = false;
-    };
-  }, [entry, word, dictionaries, queryKey]);
-  const matches = state.key === queryKey ? state.matches : [];
+function selectDefinitions(matches: DictionaryMatch[]) {
   const choose = (language: DictionaryLanguage) => {
     const first = matches.find((m) => hasLanguage(m.entry, language));
     return first
@@ -107,19 +73,87 @@ export function EntryMeanings({
     japanese = choose('ja'),
     english = choose('en');
   const imported = [chinese, japanese, english];
+  return {
+    imported,
+    matches: matches.filter((match) => imported.some((selected) => selected.includes(match))),
+  };
+}
+type Lookup = ReturnType<typeof selectDefinitions> & { error?: string };
+
+export function useMeaningGroups(word: Word, dictionaries: DictionaryInfo[], enabled: boolean) {
+  const [result, setResult] = useState<{
+    word: Word;
+    dictionaries: DictionaryInfo[];
+    lookups: Lookup[];
+  }>();
+  useEffect(() => {
+    if (!enabled || !word.entries.length || !dictionaries.some((d) => d.enabled)) return;
+    let active = true;
+    // Imported dictionaries can restrict a definition to a single reading.
+    void Promise.all(
+      word.entries.map(async (entry) => {
+        try {
+          return selectDefinitions(await lookupDictionaries(word.text, entry, dictionaries));
+        } catch {
+          return { ...selectDefinitions([]), error: '用户词典读取失败。' };
+        }
+      }),
+    ).then((lookups) => {
+      if (active) setResult({ word, dictionaries, lookups });
+    });
+    return () => {
+      active = false;
+    };
+  }, [word, dictionaries, enabled]);
+
+  const lookups =
+    result?.word === word && result.dictionaries === dictionaries ? result.lookups : undefined;
+  const groups = new Map<string, { variants: Entry[]; lookup?: Lookup }>();
+  word.entries.forEach((entry, i) => {
+    const lookup = lookups?.[i];
+    const key = JSON.stringify([
+      entry.dictionarySource,
+      entry.jmdict_id,
+      entry.senses.map((sense) => sense.id),
+      entry.inflection,
+      lookup?.matches.map((m) => [m.dictionary.id, m.entry.id, m.via, m.term.text]),
+      lookup?.error,
+    ]);
+    const group = groups.get(key);
+    if (group) group.variants.push(entry);
+    else groups.set(key, { variants: [entry], lookup });
+  });
+  return [...groups.values()];
+}
+
+export function EntryMeanings({
+  entry,
+  chineseVersion,
+  lookup,
+  builtinMeanings,
+  speech,
+}: {
+  entry: Entry;
+  chineseVersion: string;
+  lookup?: Lookup;
+  builtinMeanings: BuiltinMeanings;
+  speech: PronunciationController;
+}) {
+  const { matches, imported } = lookup ?? selectDefinitions([]);
+  const [chinese, japanese, english] = imported;
   const structured = imported.filter((selected) => selected.some((match) => isMeikyo(match.entry)));
   const structuredIds = new Set(structured.map((selected) => selected[0].dictionary.id));
   const hasStructured = (selected: DictionaryMatch[]) =>
     selected.length > 0 && structuredIds.has(selected[0].dictionary.id);
   return (
     <>
-      {state.key === queryKey && state.error && (
+      {lookup?.error && (
         <p role="status" className="sense-note">
-          {state.error}
+          {lookup.error}
         </p>
       )}
-      {state.key === queryKey &&
-        !state.error &&
+      {lookup &&
+        !lookup.error &&
         !builtinMeanings.zh &&
         !builtinMeanings.en &&
         imported.every((selected) => !selected.length) && (
@@ -128,10 +162,7 @@ export function EntryMeanings({
       {[...structuredIds].map((id) => (
         <MeikyoMeanings
           key={id}
-          matches={matches.filter(
-            (match) =>
-              match.dictionary.id === id && imported.some((selected) => selected.includes(match)),
-          )}
+          matches={matches.filter((match) => match.dictionary.id === id)}
           speech={speech}
         />
       ))}

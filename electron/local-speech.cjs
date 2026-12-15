@@ -5,7 +5,9 @@ const path = require('node:path');
 const { createInterface } = require('node:readline');
 const voicevoxVoices = require('./voicevox-voices.json');
 
-const engines = ['kokoro', 'openjtalk', 'voicevox', 'stylebert'];
+const engines = ['voicevox', 'stylebert'];
+// Retired model directories are visible only to disk accounting and removal.
+const modelDirectories = [...engines, 'kokoro', 'openjtalk'];
 const maxCachedBytes = 12 * 1024 * 1024;
 const maxCachedClips = 64;
 
@@ -145,7 +147,7 @@ function createLocalSpeech(executable, cache, notify, idleMs = 300_000) {
     statuses: () => Object.fromEntries(engines.map((engine) => [engine, status(engine)])),
     async sizes() {
       const rows = await Promise.all(
-        engines.map(async (engine) => {
+        modelDirectories.map(async (engine) => {
           try {
             return [engine, await diskBytes(path.join(cache, engine))];
           } catch (err) {
@@ -156,7 +158,7 @@ function createLocalSpeech(executable, cache, notify, idleMs = 300_000) {
       return Object.fromEntries(rows);
     },
     async remove(engine) {
-      if (!engines.includes(engine)) throw new Error('未知语音引擎。');
+      if (!modelDirectories.includes(engine)) throw new Error('未知语音引擎。');
       const worker = workers.get(engine);
       if (deleting.has(engine) || worker?.active) throw new Error('引擎正在工作，请稍后再试。');
       deleting.add(engine);
@@ -172,9 +174,10 @@ function createLocalSpeech(executable, cache, notify, idleMs = 300_000) {
           audioCache.delete(key);
         }
         await rm(path.join(cache, engine), { recursive: true, force: true, maxRetries: 3 });
-        update(engine, { state: 'missing' });
+        if (engines.includes(engine)) update(engine, { state: 'missing' });
       } catch (error) {
-        update(engine, { state: 'error', message: '删除失败，请重试或重新下载。' });
+        if (engines.includes(engine))
+          update(engine, { state: 'error', message: '删除失败，请重试或重新下载。' });
         throw error;
       } finally {
         deleting.delete(engine);

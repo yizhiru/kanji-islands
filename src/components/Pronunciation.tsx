@@ -122,7 +122,7 @@ export function Pronunciation({
                 ? `${hasRecordedReading ? '缺少录音时使用' : ''}${engineName === '系统日语语音' ? '系统' : engineName}合成语音，仅供读音参考。`
                 : readings.some((reading) => !hasRecording(word, reading))
                   ? window.islands
-                    ? '可在设置中选择离线朗读引擎。'
+                    ? '请在「设置 → 日语朗读」中下载语音模型。'
                     : '本机未检测到日语语音。'
                   : ''}
             </p>

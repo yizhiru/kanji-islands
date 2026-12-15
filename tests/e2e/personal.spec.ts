@@ -145,7 +145,7 @@ test('cycles a word at the chosen rate and pauses for imitation between notebook
   await button(page, '循环播放单词').click();
   await expect(page.locator('html')).toHaveAttribute('data-plays', '2');
   await button(page, '停止循环').click();
-  await expect(page.locator('html')).toHaveAttribute('data-rate', '43');
+  await expect(page.locator('html')).toHaveAttribute('data-rate', '50');
   await button(page, '生词本 · 2').click();
   await button(page, '连续跟读').click();
   await expect(page.getByText(/1 \/ 2 · 発音.*请跟读/)).toBeVisible();
@@ -154,16 +154,14 @@ test('cycles a word at the chosen rate and pauses for imitation between notebook
   await expect(page.locator('html')).toHaveAttribute('data-plays', '4');
 });
 
-test('displays offline storage and confirms deletion before switching to system voice', async ({
+test('removes a retired model only after confirmation and preserves the new preference', async ({
   page,
 }) => {
   await page.addInitScript(() => {
     let removed = false;
     const statuses = {
-      kokoro: { state: 'ready' },
       voicevox: { state: 'missing' },
       stylebert: { state: 'missing' },
-      openjtalk: { state: 'missing' },
     };
     localStorage.setItem('kanji-islands.speech-engine', 'kokoro');
     Object.defineProperty(window, 'islands', {
@@ -193,6 +191,8 @@ test('displays offline storage and confirms deletion before switching to system 
   await button(page, '删除 Kokoro 模型').click();
   await button(page, '确认删除模型').click();
   await expect(page.locator('html')).toHaveAttribute('data-removed', 'kokoro');
-  await expect(page.getByLabel('朗读引擎')).toHaveValue('system');
-  await expect(button(page, '删除 Kokoro 模型')).toBeDisabled();
+  await expect(page.getByLabel('朗读引擎')).toHaveValue('voicevox');
+  await expect(button(page, '删除 Kokoro 模型')).toHaveCount(0);
+  await expect(button(page, '删除 Open JTalk 模型')).toHaveCount(0);
+  await expect(page.getByText('管理离线语音 · 0 KB')).toBeVisible();
 });

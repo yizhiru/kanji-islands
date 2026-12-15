@@ -101,7 +101,8 @@ export interface Network {
   words: string[];
   expansions: Expansion[];
 }
-export type LocalSpeechEngine = 'openjtalk' | 'kokoro' | 'voicevox' | 'stylebert';
+export type LocalSpeechEngine = 'voicevox' | 'stylebert';
+export type SpeechModel = LocalSpeechEngine | 'kokoro' | 'openjtalk';
 export type SpeechEngine = 'system' | LocalSpeechEngine;
 export type LocalSpeechStatus =
   | { state: 'missing' | 'preparing' | 'ready' }
@@ -109,8 +110,8 @@ export type LocalSpeechStatus =
   | { state: 'error'; message: string };
 export interface AppBridge {
   localSpeechStatus: () => Promise<Record<LocalSpeechEngine, LocalSpeechStatus>>;
-  localSpeechSizes?: () => Promise<Record<LocalSpeechEngine, number | null>>;
-  removeLocalSpeech?: (engine: LocalSpeechEngine) => Promise<void>;
+  localSpeechSizes?: () => Promise<Record<SpeechModel, number | null>>;
+  removeLocalSpeech?: (engine: SpeechModel) => Promise<void>;
   warmLocalSpeech?: (engine: LocalSpeechEngine) => Promise<void>;
   synthesizeLocal: (
     engine: LocalSpeechEngine,

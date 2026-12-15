@@ -1,6 +1,8 @@
 # 开发与构建
 
-需要 Node.js 22.12+、Python 3.10+。仅首次从本地教材 PDF 提取校对词表时需安装 `pypdf`。桌面开发与打包使用目标系统、目标架构的 Python 3.12 和 Rust 1.97.1 或更新版，并需要系统 C/C++ 构建工具。可用 `KANJI_BUILD_PYTHON` 指定 Python 解释器。首次构建需要联网，后续复用 `tmp/speech-runtime/`。Style-Bert-VITS2 推理程序与日语分词词典随安装包发布，复用 Kokoro 所用的 ONNX Runtime。声线和日语 BERT 模型在使用时下载。
+需要 Node.js 22.12+、Python 3.10+。仅首次从本地教材 PDF 提取校对词表时需安装 `pypdf`。桌面开发与打包使用目标系统、目标架构的 Python 3.12 和 Rust 1.97.1 或更新版，并需要系统 C/C++ 构建工具。可用 `KANJI_BUILD_PYTHON` 指定 Python 解释器。首次构建需要联网，后续复用 `tmp/speech-runtime/`。Style-Bert-VITS2 推理程序与日语分词词典随安装包发布，直接加载 ONNX Runtime 动态库。VOICEVOX 使用独立的官方运行库，保留其所需的 Open JTalk 分词词典。
+
+桌面版默认选择 VOICEVOX，保留已选的 Style-Bert-VITS2、角色和语速。旧版系统语音、Kokoro 和 Open JTalk 偏好在桌面启动时迁移到 VOICEVOX。模型通过「下载并试听」安装，常规朗读在模型未就绪或合成失败时尝试本机日语语音。网页版仅使用系统合成语音，不改写桌面引擎偏好。旧模型目录仅允许查询占用和确认后删除。[历史语音评测](ja-tts-benchmark.md)
 
 以下本地数据不纳入 Git，克隆后需自行准备。开发、打包和云端构建均无需教材 PDF。
 

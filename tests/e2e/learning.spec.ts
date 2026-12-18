@@ -114,7 +114,7 @@ test('imports a new bank, grades it and shows weaknesses and outstanding mistake
   await open(page);
   await page.getByLabel('选择练习词本文件').setInputFiles('public/shikken-n2-quiz.json');
   const selector = page.getByLabel('选择词本');
-  await expect(selector.locator('option:checked')).toContainText('Shikken N2 语境精选');
+  await expect(selector.locator('option:checked')).toContainText('Shikken N2 全词题库');
   const id = await selector.inputValue();
   await page.getByLabel('每日词量').fill('1');
   await expect(page.getByText('已完成 0 / 1 词 · 待学 1 词')).toBeVisible();

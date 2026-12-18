@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { schedule, recordActivity, addDays, dueCards } from '../src/core/review';
 import { lessonKey, mixLessons, validLessons } from '../src/core/lessons';
-import { parseQuizBook } from '../src/core/quizBook';
+import { wordReadingKey } from '../src/core/japaneseText';
+import { parseQuizBook, quizAnswerSentence } from '../src/core/quizBook';
 import { bundledQuizzes, quizCoverage } from '../src/core/quizSources';
 import { shikkenBooks } from '../src/core/shikken';
 
@@ -54,17 +55,32 @@ it('keeps the same spelling independent across lessons and mixes lessons from th
   expect(validLessons(['高级第25课'])).toBe(false);
 });
 for (const level of ['N3', 'N2', 'N1']) {
-  it('validates the ' + level + ' bank and aligns it with the first 100 study cards', () => {
+  it('validates the ' + level + ' bank and aligns it with the entire core vocabulary', () => {
     const book = shikkenBooks.find((item) => item.level === level)!;
     const quiz = parseQuizBook(readFileSync('public/' + bundledQuizzes.get(book.id), 'utf8'));
-    const available = book.cards.map((card, i) => ({ card, key: String(i) }));
-    expect(quizCoverage(available, [quiz]).covered).toBe(100);
-    expect(quiz.cards).toHaveLength(100);
+    const available = book.cards.map((card) => ({
+      card,
+      key: wordReadingKey(card.word, card.reading!),
+    }));
+    expect(quizCoverage(available, [quiz]).covered).toBe(book.cards.length);
+    expect(quiz.cards).toHaveLength(book.cards.length);
     quiz.cards.forEach(({ word, reading, questions }, i) => {
       expect(book.cards[i]).toMatchObject({ word, reading });
+      expect(questions.some((q) => q.type === 'gloss' || q.type === 'reading')).toBe(true);
       for (const q of questions) {
+        if (q.type === 'gloss' || q.type === 'reading') {
+          expect(quizAnswerSentence(q, word, reading)?.spoken, word).toContain(reading);
+        }
+        if (q.type === 'gloss') {
+          expect(q.text.match(/＿+/gu), word).toEqual(['＿＿']);
+          expect(q.hint, word).toBeTruthy();
+          for (const answer of q.answers) expect(q.text, word).not.toContain(answer);
+        }
         if ('choices' in q) expect(q.choices.filter((x) => x === q.answer)).toHaveLength(1);
-        if (q.type === 'reading') expect(q.answer).toBe(reading);
+        if (q.type === 'reading') {
+          expect(q.text).toContain(`【${word}】`);
+          expect(q.answer).toBe(reading);
+        }
         if ('answers' in q) expect(q.answers).toContain(reading);
       }
     });

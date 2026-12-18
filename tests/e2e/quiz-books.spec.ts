@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator } from '@playwright/test';
+import { wordReadingKey } from '../../src/core/japaneseText';
 import { parsePracticeCsv } from '../../src/core/practiceBooks';
 import {
   parseQuizBook,
@@ -44,7 +45,7 @@ test('shows whole-book coverage inside practice and omits it from book selection
   page,
 }, testInfo) => {
   await page.addInitScript(() => {
-    localStorage.setItem('kanji-islands.notebook.v1', JSON.stringify(['word:発表', 'word:する']));
+    localStorage.setItem('kanji-islands.notebook.v1', JSON.stringify(['word:東京', 'word:する']));
   });
   await page.goto('/');
   await page.getByRole('button', { name: '词本练习', exact: true }).click();
@@ -57,7 +58,7 @@ test('shows whole-book coverage inside practice and omits it from book selection
   await start.click();
   const core = page.getByRole('dialog', { name: 'N2 核心词汇', exact: true });
   await core.getByText('语境练习', { exact: true }).click();
-  await expect(core.getByText(coverage)).toContainText('100 / 1,739 词');
+  await expect(core.getByText(coverage)).toContainText('1,739 / 1,739 词');
   await core.getByRole('button', { name: '退出练习' }).click();
   await selector.selectOption('shikken-n4');
   await expect(start).toBeEnabled();
@@ -77,7 +78,7 @@ test('shows whole-book coverage inside practice and omits it from book selection
     practice.getByRole('status').filter({ hasText: '这一组暂无可用题目' }),
   ).toBeVisible();
   await practice.getByText('卡片复习', { exact: true }).click();
-  await expect(practice.getByRole('button', { name: '朗读発表' })).toBeVisible();
+  await expect(practice.getByRole('button', { name: '朗读東京' })).toBeVisible();
   await practice.getByRole('button', { name: '完成练习' }).click();
   await practice.getByRole('button', { name: '返回词本选择' }).click();
   await expect(library.getByText('已完成 1 / 1 词')).toBeVisible();
@@ -103,7 +104,7 @@ test('shows whole-book coverage inside practice and omits it from book selection
   await file.setInputFiles({
     name: '覆盖统计.csv',
     mimeType: 'text/csv',
-    buffer: Buffer.from('word,reading\nする,する\n発表,はっぴょう\nする,しる'),
+    buffer: Buffer.from('word,reading\nする,する\n東京,とうきょう\nする,しる'),
   });
   await expect(selector.locator('option:checked')).toHaveText('覆盖统计 · 3 条');
   const csv = page.getByRole('dialog', { name: '覆盖统计', exact: true });
@@ -112,26 +113,26 @@ test('shows whole-book coverage inside practice and omits it from book selection
   await expect(csv.getByText(coverage)).toContainText('1 / 3 词');
   await csv.getByRole('button', { name: '退出练习' }).click();
   await file.setInputFiles({
-    name: '发表题库.json',
+    name: '东京题库.json',
     mimeType: 'application/json',
     buffer: Buffer.from(
       JSON.stringify({
         format: 'kanji-islands-quiz-book',
         version: 1,
-        name: '发表题库',
+        name: '东京题库',
         source: '测试题库',
         cards: [
           {
-            word: '発表',
-            reading: 'はっぴょう',
-            meaning: '发布',
+            word: '東京',
+            reading: 'とうきょう',
+            meaning: '东京',
             questions: [
               {
                 type: 'gloss',
                 prompt: '可填词形或假名。',
-                text: '結果を＿＿する。',
-                answers: ['発表'],
-                explanation: '发布结果。',
+                text: '明日は＿＿に行く。',
+                answers: ['東京'],
+                explanation: '明天去东京。',
               },
             ],
           },
@@ -139,7 +140,7 @@ test('shows whole-book coverage inside practice and omits it from book selection
       }),
     ),
   });
-  await expect(selector.locator('option:checked')).toHaveText('发表题库 · 1 条');
+  await expect(selector.locator('option:checked')).toHaveText('东京题库 · 1 条');
   await selector.selectOption({ label: '覆盖统计 · 3 条' });
   await start.click();
   await expect(csv.getByText(coverage)).toContainText('2 / 3 词');
@@ -245,6 +246,37 @@ test('interleaves four kinds of interactions at the start of a mixed round', asy
     ),
   ).toHaveLength(1);
 });
+
+for (const level of ['n3', 'n2', 'n1']) {
+  test(`grades the last new word in the ${level.toUpperCase()} core book`, async ({ page }) => {
+    const cards = parsePracticeCsv(readFileSync(`src/assets/shikken-jlpt-${level}-en.csv`, 'utf8'));
+    const learned = cards.slice(0, -1).map(({ word, reading }) => wordReadingKey(word, reading!));
+    await page.addInitScript(
+      ({ level, learned }) => {
+        localStorage.setItem(
+          `kanji-islands.study-progress.shikken-${level}`,
+          JSON.stringify({ goal: 1, learned }),
+        );
+      },
+      { level, learned },
+    );
+    await page.goto('/');
+    await page.getByRole('button', { name: '词本练习', exact: true }).click();
+    await page.getByLabel('选择词本').selectOption(`shikken-${level}`);
+    await page.getByRole('button', { name: /开始练习|继续上次练习/ }).click();
+    const practice = page.getByRole('dialog', { name: `${level.toUpperCase()} 核心词汇` });
+    await practice.getByText('语境练习', { exact: true }).click();
+    const total = cards.length.toLocaleString('en-US');
+    await expect(practice.getByText(/^语境题库覆盖 /)).toHaveText(
+      `语境题库覆盖 ${total} / ${total} 词`,
+    );
+    await practice.getByLabel('练习题型').selectOption('fill');
+    await practice.getByLabel('答案', { exact: true }).fill(cards.at(-1)!.reading!);
+    await practice.getByRole('button', { name: '提交答案' }).click();
+    await expect(practice.getByText('答对了', { exact: true })).toBeVisible();
+    await expect(practice.getByText('今日进度 1 / 1 词')).toBeVisible();
+  });
+}
 
 for (const level of ['n5', 'n4']) {
   test(`offers the complete ${level.toUpperCase()} quiz in the built-in vocabulary book`, async ({
